@@ -33,8 +33,7 @@ public sealed class JellystatClient
         ValidateApiKey(apiKey);
 
         using var request = CreateRequest(HttpMethod.Get, new Uri(baseUri, "api/getLibraries"), apiKey);
-        using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
-            .ConfigureAwait(false);
+        using var response = await SendAsync(request, cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -125,6 +124,29 @@ public sealed class JellystatClient
         }
 
         return all;
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new JellystatApiException(
+                "No se puede acceder a Jellystat. Comprueba que la dirección y el puerto sean accesibles desde el contenedor de Jellyfin.",
+                null,
+                exception);
+        }
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new JellystatApiException(
+                "Jellystat no ha respondido dentro del tiempo de espera. Comprueba la red y vuelve a probar.",
+                null,
+                exception);
+        }
     }
 
     private static HttpRequestMessage CreateRequest(HttpMethod method, Uri uri, string apiKey)
