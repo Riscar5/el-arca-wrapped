@@ -83,7 +83,12 @@ public sealed class ElArcaWrappedController : ControllerBase
         try
         {
             var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
-            return report is null ? NotFound() : Ok(report);
+            if (report is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(report);
         }
         catch (JellystatApiException exception)
         {
