@@ -54,3 +54,12 @@ The administrator confirmed Jellyfin 12.4 and Docker image reference `jellyfin/j
 ## Confirmed image identifier (2026-11-24)
 
 The administrator additionally supplied the running image details: jellyfin/jellyfin:latest, Jellyfin 12.4, image creation date 2026-10-26, size 1.6 GiB, and short image ID 995797bf8759. This is a short identifier, not a full immutable digest. Before installation or container recreation, inspect and record the full image ID/digest from Container Manager; do not pull or update latest as part of validation.
+
+## Current validation package and exact container image (2026-11-24)
+
+- Latest successful workflow run: `45342017861`, commit `bf3cabc4a5891d644d48e2769f021f884164cf34`; 29/29 tests passed and the build reported 0 warnings and 0 errors.
+- Latest artifact: `el-arca-wrapped-validation-package`, artifact ID `14897155521`, expiry `2026-12-08T06:39:35Z`.
+- Outer ZIP SHA-256: `62644ceec09ca04b1c365c647dd006dedc3f73edc109233fc0d85748f4156495`.
+- Inner plugin ZIP SHA-256: `1968902020d55a625bc2d70fe6de29212cdf987a9595fc0d85e383384248b963`.
+- The plugin package is Linux x64 and its `meta.json` declares ABI `12.4.0.0`; it is a validation build, not a stable release.
+- Full running image ID supplied by the administrator: `sha256:995797bf87597b4247190e0034827f7887b34e75a4f603374591eab4f44172cb`. Keep using this exact image; do not pull, retag, recreate, or update Jellyfin during plugin validation.
