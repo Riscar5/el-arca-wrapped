@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace Jellyfin.Plugin.ElArcaWrapped.Services;
 
 /// <summary>Read-only HTTP client for Jellystat's public API.</summary>
-public sealed class JellystatClient
+public sealed class JellystatClient : IDisposable
 {
     private const int PageSize = 200;
     private const int MaximumPages = 500;
@@ -146,6 +146,11 @@ public sealed class JellystatClient
                 null,
                 exception);
         }
+    }
+
+    public void Dispose()
+    {
+        _httpClient.Dispose();
     }
 
     private static HttpRequestMessage CreateRequest(HttpMethod method, Uri uri, string apiKey)
