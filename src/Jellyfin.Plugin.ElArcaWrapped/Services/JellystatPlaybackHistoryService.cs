@@ -101,7 +101,7 @@ public sealed class JellystatPlaybackHistoryService
             // EpisodeId is the actual Jellyfin episode item ID.
             if (!isEpisode && !isMovie)
             {
-                skippedMissingLibraryItems++;
+                continue;
                 continue;
             }
 
