@@ -80,8 +80,15 @@ public sealed class ElArcaWrappedController : ControllerBase
         [FromQuery, Range(1900, 9998)] int year,
         CancellationToken cancellationToken)
     {
-        var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
-        return report is null ? NotFound() : Ok(report);
+        try
+        {
+            var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+            return report is null ? NotFound() : Ok(report);
+        }
+        catch (JellystatApiException exception)
+        {
+            return StatusCode(502, new { message = exception.Message });
+        }
     }
 
     /// <summary>Downloads a self-contained HTML recap for the selected user and year.</summary>
@@ -92,16 +99,23 @@ public sealed class ElArcaWrappedController : ControllerBase
         [FromQuery, Range(1900, 9998)] int year,
         CancellationToken cancellationToken)
     {
-        var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
-        if (report is null)
+        try
         {
-            return NotFound();
-        }
+            var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+            if (report is null)
+            {
+                return NotFound();
+            }
 
-        report = await _artworkEmbedder.EmbedAsync(report).ConfigureAwait(false);
-        var html = _renderer.Render(report);
-        var filename = $"El-Arca-Wrapped-{year}-{SafeFilename(report.DisplayName)}.html";
-        return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", filename);
+            report = await _artworkEmbedder.EmbedAsync(report).ConfigureAwait(false);
+            var html = _renderer.Render(report);
+            var filename = $"El-Arca-Wrapped-{year}-{SafeFilename(report.DisplayName)}.html";
+            return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", filename);
+        }
+        catch (JellystatApiException exception)
+        {
+            return StatusCode(502, new { message = exception.Message });
+        }
     }
 
     private async Task<WrappedReportData?> CreateReportAsync(
