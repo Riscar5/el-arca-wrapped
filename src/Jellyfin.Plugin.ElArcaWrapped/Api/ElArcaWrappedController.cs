@@ -152,7 +152,8 @@ public sealed class ElArcaWrappedController : ControllerBase
         var userKey = userId.ToString("N");
         var statistics = WrappedStatisticsCalculator.Calculate(loaded.Records, userKey, year);
         var coverageNote = "El historial de reproducciones procede de Jellystat; Jellyfin aporta el catálogo y los metadatos de las películas, episodios y carátulas. " +
-            "La cobertura depende del historial que Jellystat haya conservado y sincronizado.";
+            "La cobertura depende del historial que Jellystat haya conservado y sincronizado. Jellystat puede agrupar reproducciones cercanas del mismo contenido en un único registro; los contadores corresponden a registros históricos y no siempre a sesiones separadas. " +
+            "La hora de inicio se estima restando la duración al timestamp registrado, por lo que las agrupaciones horarias son aproximadas.";
         if (loaded.SkippedMissingLibraryItems > 0)
         {
             coverageNote += $" Se han omitido {loaded.SkippedMissingLibraryItems:N0} registros cuyo elemento no se ha podido localizar en la biblioteca actual de Jellyfin.";
