@@ -45,7 +45,7 @@ public sealed class JellystatPlaybackHistoryService
         }
 
         var records = new List<PlaybackRecord>(raw.Count);
-        var skippedMissingLibraryItems = 0;
+        var missingMetadataRecords = 0;
 
         foreach (var entry in raw)
         {
@@ -81,11 +81,16 @@ public sealed class JellystatPlaybackHistoryService
             var mediaId = episodeId ?? ParseGuid(entry.NowPlayingItemId);
             if (mediaId is null)
             {
-                skippedMissingLibraryItems++;
+                missingMetadataRecords++;
                 continue;
             }
 
             var item = _libraryManager.GetItemById(mediaId.Value);
+            if (item is null)
+            {
+                missingMetadataRecords++;
+            }
+
             var episode = item as Episode;
             var isEpisode = episodeId is not null;
             var isMovie = !isEpisode
@@ -120,15 +125,15 @@ public sealed class JellystatPlaybackHistoryService
                     ? FirstNonEmpty(episode?.SeriesName, entry.SeriesName)
                     : null,
                 ProductionYear = item?.ProductionYear,
-                SeasonNumber = episode?.ParentIndexNumber,
-                EpisodeNumber = episode?.IndexNumber,
+                SeasonNumber = episode?.ParentIndexNumber ?? entry.SeasonNumber,
+                EpisodeNumber = episode?.IndexNumber ?? entry.EpisodeNumber,
                 PrimaryImagePath = $"/Items/{mediaId.Value:N}/Images/Primary",
                 Genres = item?.Genres?.Where(genre => !string.IsNullOrWhiteSpace(genre)).ToArray()
                     ?? Array.Empty<string>()
             });
         }
 
-        return new PlaybackHistoryLoadResult(records, skippedMissingLibraryItems, raw.Count);
+        return new PlaybackHistoryLoadResult(records, missingMetadataRecords, raw.Count);
     }
 
     private static bool TryParseUtc(string? value, out DateTimeOffset result)
@@ -153,5 +158,5 @@ public sealed class JellystatPlaybackHistoryService
 
 public sealed record PlaybackHistoryLoadResult(
     IReadOnlyList<PlaybackRecord> Records,
-    int SkippedMissingLibraryItems,
+    int MissingMetadataRecords,
     int SourceRecordCount);
