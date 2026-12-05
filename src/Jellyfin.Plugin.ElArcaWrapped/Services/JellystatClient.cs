@@ -162,11 +162,11 @@ public sealed class JellystatClient
         }
     }
 
-    private static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    private static Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         if (response.IsSuccessStatusCode)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         var status = response.StatusCode;
@@ -182,7 +182,6 @@ public sealed class JellystatClient
         };
 
         // Do not include response bodies: some reverse proxies may echo request details.
-        await Task.CompletedTask.ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         throw new JellystatApiException(message, status);
     }
