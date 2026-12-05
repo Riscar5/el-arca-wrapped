@@ -2,14 +2,12 @@ using MediaBrowser.Model.Plugins;
 
 namespace Jellyfin.Plugin.ElArcaWrapped.Configuration;
 
-/// <summary>
-/// Persistent configuration for El Arca Wrapped.
-/// </summary>
+/// <summary>Connection settings for the read-only Jellystat history source.</summary>
 public sealed class PluginConfiguration : BasePluginConfiguration
 {
-    /// <summary>
-    /// Gets or sets whether playback tracking is enabled.
-    /// Disabled by default until playback capture is validated on a live Jellyfin server.
-    /// </summary>
-    public bool TrackingEnabled { get; set; } = false;
+    /// <summary>Base URL of the Jellystat web/API service, for example http://nas:3000/.</summary>
+    public string JellystatBaseUrl { get; set; } = string.Empty;
+
+    /// <summary>Jellystat API key. It is sent only in the X-API-Token request header.</summary>
+    public string JellystatApiKey { get; set; } = string.Empty;
 }
