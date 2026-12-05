@@ -29,7 +29,7 @@ Create a personalized, story-driven annual viewing recap for each Jellyfin user.
 - Admin-only API endpoints to list users, preview reports and export HTML. User-scoped data retrieval and admin authorization audited.
 - Admin configuration UI for tracking control, user/year selection, preview and export.
 - Linux x64 validation ZIP includes the plugin assembly, all required managed SQLite assemblies, native `libe_sqlite3.so`, and Jellyfin plugin metadata.
-- Latest CI run passed: compilation with 0 warnings/errors, 28/28 automated tests, JPRM package generation, Linux x64 native publish, package dependency verification, and artifact upload.
+- Latest successful CI validation run (45342017861, commit `bf3cabc4a5891d644d48e2769f021f884164cf34`) passed compilation with 0 warnings and 0 errors, all 29/29 automated tests, JPRM package generation, Linux x64 native SQLite publish, package dependency verification, and artifact upload.
 
 ## Current known limitations
 
@@ -97,3 +97,14 @@ The detailed checklist is in [REAL_SERVER_VALIDATION.md](REAL_SERVER_VALIDATION.
 - Downloaded and inspected the latest outer and inner ZIP layers. Outer SHA-256: 00f3c3df5e263bf7603c7fcfe3b2546df996fe2b8233ccdcfc5b1067e164d88e. Inner plugin ZIP SHA-256: 6655f07be0c875f208ccb97b1ad8a5598d5195875b4b823e2177f81a4fe953ae.
 - Package contains Jellyfin.Plugin.ElArcaWrapped.dll, meta.json, Microsoft.Data.Sqlite.dll, SQLitePCLRaw managed dependencies and libe_sqlite3.so. Native SQLite binary hash remains a5e8aed525023e6c209d37d3e762e2e76ed3a830464569a419abfc3cf12d7a6c; ELF e_machine is x86-64.
 - Metadata timestamp is 2026-11-24T06:35:51Z, version 0.1.0.0, target ABI 12.4.0.0. This is the freshest validation package; it remains a development build, not a stable release.
+
+## Current validation package refresh (2026-11-24)
+
+- Current `develop` branch head: `bf3cabc4a5891d644d48e2769f021f884164cf34` (`docs: record latest verified validation package`).
+- Workflow run `45342017861` completed successfully. Build: 0 warnings, 0 errors; tests: 29 passed, 0 failed, 0 skipped.
+- Latest artifact: `el-arca-wrapped-validation-package`, artifact ID `14897155521`, expires `2026-12-08T06:39:35Z`.
+- Outer Actions artifact ZIP SHA-256: `62644ceec09ca04b1c365c647dd006dedc3f73edc109233fc0d85748f4156495` (matches GitHub's uploaded artifact digest).
+- Inner JPRM plugin ZIP SHA-256: `1968902020d55a625bc2d70fe6de29212cdf987a9595fc0d85e383384248b963`.
+- Package contains `Jellyfin.Plugin.ElArcaWrapped.dll`, `meta.json`, `Microsoft.Data.Sqlite.dll`, SQLitePCLRaw managed dependencies and `libe_sqlite3.so`. Native SQLite SHA-256: `a5e8aed525023e6c209d37d3e762e2e76ed3a830464569a419abfc3cf12d7a6c`; binary verified as ELF x86-64.
+- Metadata declares plugin version `0.1.0.0`, target ABI `12.4.0.0`, build timestamp `2026-11-24T06:39:32Z`, and states that this is a development validation build pending live-server validation.
+- The package was downloaded and both ZIP layers inspected successfully. No live installation has been performed.
