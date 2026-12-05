@@ -8,13 +8,18 @@ public sealed record WrappedReportData
     public required int Year { get; init; }
     public required DateTimeOffset GeneratedAtUtc { get; init; }
     public required WrappedStatistics Statistics { get; init; }
-    public string CoverageNote { get; init; } = "Solo se incluye la actividad capturada por El Arca Wrapped; puede haber periodos sin datos.";
+    public string CoverageNote { get; init; } =
+        "El historial de reproducciones procede de Jellystat; Jellyfin aporta el catálogo y los metadatos de los elementos.";
 }
 
 /// <summary>Creates report payloads from already calculated user-scoped statistics.</summary>
 public static class WrappedReportDataFactory
 {
-    public static WrappedReportData Create(WrappedStatistics statistics, string displayName, DateTimeOffset generatedAtUtc)
+    public static WrappedReportData Create(
+        WrappedStatistics statistics,
+        string displayName,
+        DateTimeOffset generatedAtUtc,
+        string? coverageNote = null)
     {
         ArgumentNullException.ThrowIfNull(statistics);
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
@@ -24,7 +29,10 @@ public static class WrappedReportDataFactory
             DisplayName = displayName.Trim(),
             Year = statistics.Year,
             GeneratedAtUtc = generatedAtUtc.ToUniversalTime(),
-            Statistics = statistics
+            Statistics = statistics,
+            CoverageNote = string.IsNullOrWhiteSpace(coverageNote)
+                ? "El historial de reproducciones procede de Jellystat; Jellyfin aporta el catálogo y los metadatos de los elementos."
+                : coverageNote.Trim()
         };
     }
 }
