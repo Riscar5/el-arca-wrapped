@@ -66,8 +66,8 @@ public sealed class JellystatClient
 
         // Jellystat timestamps a playback when the activity is flushed/ended. A small
         // buffer on both sides lets the normalizer include sessions that cross New Year.
-        var start = new DateTimeOffset(year, 1, 1, 0, 0, 0, TimeSpan.Zero).AddDays(-2);
-        var end = new DateTimeOffset(year + 1, 1, 1, 0, 0, 0, TimeSpan.Zero).AddDays(2);
+        var start = new DateTimeOffset(year, 1, 1, 0, 0, 0, TimeSpan.Zero).AddDays(-7);
+        var end = new DateTimeOffset(year + 1, 1, 1, 0, 0, 0, TimeSpan.Zero).AddDays(7);
         var filters = JsonSerializer.Serialize(new[]
         {
             new
