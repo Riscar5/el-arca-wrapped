@@ -68,17 +68,13 @@ public sealed class JellystatPlaybackHistoryService
                 continue;
             }
 
-            if (!string.IsNullOrWhiteSpace(entry.UserId)
-                && !Guid.TryParse(entry.UserId, out var rowUserId))
+            if (!string.IsNullOrWhiteSpace(entry.UserId))
             {
-                continue;
-            }
-            else if (!string.IsNullOrWhiteSpace(entry.UserId)
-                     && Guid.TryParse(entry.UserId, out rowUserId)
-                     && rowUserId != userId)
-            {
-                // Extra guard: never mix another user's row into the selected report.
-                continue;
+                if (!Guid.TryParse(entry.UserId, out var rowUserId) || rowUserId != userId)
+                {
+                    // Extra guard: never mix another user's row into the selected report.
+                    continue;
+                }
             }
 
             var episodeId = ParseGuid(entry.EpisodeId);
