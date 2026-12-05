@@ -9,6 +9,7 @@ description: >
   history and Jellyfin library metadata. No plugin-owned database is created.
 category: "General"
 owner: "Riscar5"
+imageUrl: "https://raw.githubusercontent.com/Riscar5/el-arca-wrapped/c8fc440706d09688ab30f4cb05fc7b8585906d62/docs/prototype/logo.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
