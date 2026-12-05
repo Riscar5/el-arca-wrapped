@@ -17,14 +17,21 @@ namespace Jellyfin.Plugin.ElArcaWrapped.Api;
 [Produces(MediaTypeNames.Application.Json)]
 public sealed class ElArcaWrappedController : ControllerBase
 {
-    private readonly PlaybackSessionStore _store;
+    private readonly JellystatClient _jellystatClient;
+    private readonly JellystatPlaybackHistoryService _historyService;
     private readonly IUserManager _userManager;
     private readonly StandaloneHtmlRenderer _renderer;
     private readonly ArtworkEmbedder _artworkEmbedder;
 
-    public ElArcaWrappedController(PlaybackSessionStore store, IUserManager userManager, StandaloneHtmlRenderer renderer, ArtworkEmbedder artworkEmbedder)
+    public ElArcaWrappedController(
+        JellystatClient jellystatClient,
+        JellystatPlaybackHistoryService historyService,
+        IUserManager userManager,
+        StandaloneHtmlRenderer renderer,
+        ArtworkEmbedder artworkEmbedder)
     {
-        _store = store;
+        _jellystatClient = jellystatClient;
+        _historyService = historyService;
         _userManager = userManager;
         _renderer = renderer;
         _artworkEmbedder = artworkEmbedder;
@@ -40,45 +47,116 @@ public sealed class ElArcaWrappedController : ControllerBase
             .ToArray();
     }
 
+    /// <summary>Tests a Jellystat URL and API key without saving either value.</summary>
+    [HttpPost("TestConnection")]
+    public async Task<IActionResult> TestConnectionAsync(
+        [FromBody, Required] JellystatConnectionTestRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var libraryCount = await _jellystatClient
+                .TestConnectionAsync(request.BaseUrl, request.ApiKey, cancellationToken)
+                .ConfigureAwait(false);
+            return Ok(new JellystatConnectionTestResult(
+                true,
+                $"Conexión correcta. Jellystat ha devuelto {libraryCount} bibliotecas.",
+                libraryCount));
+        }
+        catch (JellystatApiException exception)
+        {
+            return StatusCode(502, new JellystatConnectionTestResult(false, exception.Message, 0));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new JellystatConnectionTestResult(false, exception.Message, 0));
+        }
+    }
+
     /// <summary>Returns the calculated statistics for the selected user and year.</summary>
     [HttpGet("Preview")]
-    public async Task<ActionResult<WrappedReportData>> PreviewAsync([FromQuery, Required] Guid userId, [FromQuery, Range(1900, 9999)] int year)
+    public async Task<ActionResult<WrappedReportData>> PreviewAsync(
+        [FromQuery, Required] Guid userId,
+        [FromQuery, Range(1900, 9998)] int year,
+        CancellationToken cancellationToken)
     {
-        var user = _userManager.GetUserById(userId);
-        if (user is null) return NotFound();
-        var records = await _store.GetRecordsAsync(userId.ToString("N"), year).ConfigureAwait(false);
-        var stats = WrappedStatisticsCalculator.Calculate(records, userId.ToString("N"), year);
-        return WrappedReportDataFactory.Create(stats, user.Username ?? "Usuario", DateTimeOffset.UtcNow);
+        var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+        return report is null ? NotFound() : Ok(report);
     }
 
     /// <summary>Downloads a self-contained HTML recap for the selected user and year.</summary>
     [HttpGet("Export")]
     [Produces(MediaTypeNames.Text.Html)]
-    public async Task<IActionResult> ExportAsync([FromQuery, Required] Guid userId, [FromQuery, Range(1900, 9999)] int year)
+    public async Task<IActionResult> ExportAsync(
+        [FromQuery, Required] Guid userId,
+        [FromQuery, Range(1900, 9998)] int year,
+        CancellationToken cancellationToken)
     {
-        var report = await PreviewReportAsync(userId, year).ConfigureAwait(false);
-        if (report is null) return NotFound();
+        var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+        if (report is null)
+        {
+            return NotFound();
+        }
+
         report = await _artworkEmbedder.EmbedAsync(report).ConfigureAwait(false);
         var html = _renderer.Render(report);
         var filename = $"El-Arca-Wrapped-{year}-{SafeFilename(report.DisplayName)}.html";
         return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", filename);
     }
 
-    private async Task<WrappedReportData?> PreviewReportAsync(Guid userId, int year)
+    private async Task<WrappedReportData?> CreateReportAsync(
+        Guid userId,
+        int year,
+        CancellationToken cancellationToken)
     {
         var user = _userManager.GetUserById(userId);
-        if (user is null) return null;
-        var records = await _store.GetRecordsAsync(userId.ToString("N"), year).ConfigureAwait(false);
-        var stats = WrappedStatisticsCalculator.Calculate(records, userId.ToString("N"), year);
-        return WrappedReportDataFactory.Create(stats, user.Username ?? "Usuario", DateTimeOffset.UtcNow);
+        if (user is null)
+        {
+            return null;
+        }
+
+        var configuration = Plugin.Instance?.Configuration
+            ?? throw new JellystatApiException("No se ha podido leer la configuración de El Arca Wrapped.");
+        if (string.IsNullOrWhiteSpace(configuration.JellystatBaseUrl)
+            || string.IsNullOrWhiteSpace(configuration.JellystatApiKey))
+        {
+            throw new JellystatApiException("Configura la URL y la clave API de Jellystat y prueba la conexión antes de generar el informe.");
+        }
+
+        var loaded = await _historyService.GetRecordsAsync(
+            configuration.JellystatBaseUrl,
+            configuration.JellystatApiKey,
+            userId,
+            year,
+            cancellationToken).ConfigureAwait(false);
+
+        var userKey = userId.ToString("N");
+        var statistics = WrappedStatisticsCalculator.Calculate(loaded.Records, userKey, year);
+        var coverageNote = "El historial de reproducciones procede de Jellystat; Jellyfin aporta el catálogo y los metadatos de las películas, episodios y carátulas. " +
+            "La cobertura depende del historial que Jellystat haya conservado y sincronizado.";
+        if (loaded.SkippedMissingLibraryItems > 0)
+        {
+            coverageNote += $" Se han omitido {loaded.SkippedMissingLibraryItems:N0} registros cuyo elemento no se ha podido localizar en la biblioteca actual de Jellyfin.";
+        }
+
+        return WrappedReportDataFactory.Create(
+            statistics,
+            user.Username ?? "Usuario",
+            DateTimeOffset.UtcNow,
+            coverageNote);
     }
 
     private static string SafeFilename(string name)
     {
-        var safe = string.Concat(name.Select(character => char.IsLetterOrDigit(character) || character is '-' or '_' ? character : '-'));
+        var safe = string.Concat(name.Select(character =>
+            char.IsLetterOrDigit(character) || character is '-' or '_' ? character : '-'));
         return string.IsNullOrWhiteSpace(safe) ? "usuario" : safe.Trim('-');
     }
 }
 
 /// <summary>Small user selector DTO that does not expose unrelated user properties.</summary>
 public sealed record WrappedUserOption(Guid Id, string Name);
+
+public sealed record JellystatConnectionTestRequest(string BaseUrl, string ApiKey);
+
+public sealed record JellystatConnectionTestResult(bool Success, string Message, int LibraryCount);
