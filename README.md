@@ -1,44 +1,52 @@
 # El Arca Wrapped
 
-A Jellyfin plugin for creating personalized annual viewing recaps for each server user.
+A Jellyfin plugin that creates an individual, story-driven annual viewing recap for each server user. It can preview the report in Jellyfin and export it as a self-contained HTML file that can be opened offline or shared.
 
-The report is designed to feel like a yearly recap: viewing time, films and episodes, series rankings, genres, viewing patterns, personal milestones and records, with a self-contained HTML export that can be opened offline.
+## Data architecture
+
+- **Jellystat is the playback-history source.** The plugin reads a user's history through Jellystat's HTTP API (POST /api/getUserHistory).
+- **Jellyfin supplies the library context.** The plugin resolves movie and episode IDs against the current Jellyfin library to obtain media type, runtime, genres, production year and artwork.
+- **No plugin-owned database.** The plugin does not create SQLite files, connect directly to PostgreSQL, subscribe to playback events, or write to Jellyfin/Jellystat databases.
+- API access is read-only. Jellystat's API key is sent in the X-API-Token HTTP header; it is not embedded in exported reports.
+- Reports are user-scoped and admin-only. The selected Jellyfin user is cross-checked against the user ID in each history row.
+
+## Current development build
+
+Version 0.2.0.0 is an experimental integration build for Jellyfin Server 12.4 / .NET 10. It is not a stable release and has not yet been validated against the administrator's live Jellystat/Jellyfin instances.
+
+### Configuration
+
+1. In Jellystat, create a dedicated API key under its API Keys settings.
+2. In Jellyfin, open **Dashboard → Plugins → El Arca Wrapped → Settings**.
+3. Enter the Jellystat base URL reachable from the Jellyfin container, such as http://NAS:3000/, and the API key.
+4. Use **Probar conexión**. The plugin checks the key against Jellystat's read-only /api/getLibraries endpoint.
+5. Save the settings, choose a Jellyfin user and year, then preview or export the HTML report.
+
+Do not paste the API key into chat, screenshots, issue reports or public logs. Keep the key private and use a dedicated key for this integration.
+
+### Report calculations and coverage
+
+- The source duration in Jellystat is used to calculate watched time; the activity timestamp is treated as the end of the recorded playback, so the report derives its start time from duration.
+- Calendar grouping is currently in UTC.
+- Jellystat does not provide a definitive completion flag for every historical activity row. “Completed” is therefore shown only as an estimate when a recorded playback reaches at least 90% of the current Jellyfin runtime.
+- Music, extras and unsupported item types are excluded. Rows whose media item can no longer be resolved in the current Jellyfin library are omitted and counted in the report's coverage note.
+- The report can only include history that Jellystat has retained and synchronized. It does not infer a full year of activity when coverage is incomplete.
+- Standalone HTML embeds bounded-size JPEG artwork where Jellyfin can provide it. Missing artwork falls back to placeholders.
+
+## Compatibility and safety
+
+- Target: Jellyfin 12.4.0 API ABI, .NET 10, Linux x64 package intended for the Synology DS224+.
+- The plugin only calls Jellystat read endpoints. No SQL connection string or PostgreSQL credentials are required.
+- The plugin does not change library metadata, media files, Jellystat settings, or existing databases.
+- Any old playback-sessions.db left by earlier development versions is not read or modified by this version. Remove it manually only after deciding it is no longer needed.
+
+## Build and tests
+
+The GitHub Actions workflow restores, builds, runs automated tests and creates a validation package. It does not perform installation on a Jellyfin server.
 
 ## Project status
 
-**Validation package built — live Jellyfin testing is the remaining major milestone.**
-
-The `develop` branch contains playback capture, local SQLite persistence, statistics, admin preview/export endpoints, and a responsive standalone HTML renderer. The latest CI run passed compilation, all 28 automated tests, package generation, SQLite dependency bundling, and package-content verification.
-
-A validation ZIP is generated for Linux x64, including the managed SQLite assemblies and native `libe_sqlite3.so`. It is intended for the target Synology x86-64 server. It is not a stable release and has not yet been tested inside a live Jellyfin instance.
-
-## Features implemented
-
-- Local SQLite storage in the plugin data directory; no extra Docker container.
-- Tracking toggle disabled by default; data capture begins only after enabling it.
-- Per-user annual report; user activity is isolated.
-- Films and TV episodes only (other item types are excluded from recap totals).
-- Stats for playback time/counts, monthly activity, top films and series, genres, decades, UTC patterns, active days/streaks, completion, repeats and personal records.
-- Offline HTML export with optional embedded artwork.
-- Admin-only configuration, preview and export.
-- Packaged SQLite managed dependencies and Linux x64 native runtime.
-
-## Compatibility
-
-Built against Jellyfin Server 12.4.0 API packages and .NET 10. The target server is Jellyfin 12.4 running in Docker on Synology. The current validation package targets Linux x64. Actual event capture, configuration-page behavior, and export still require a reversible live-server test.
-
-## Known limitations
-
-- No retroactive history; capture starts when the plugin is installed and tracking is enabled.
-- Time/day/hour groupings use UTC.
-- Playback event timing, pause/resume/seek behavior, report totals, and offline HTML have not yet been validated against a real Jellyfin server.
-- No stable release or public plugin repository manifest yet.
-
-## Development
-
-See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) for progress, [docs/REAL_SERVER_VALIDATION.md](docs/REAL_SERVER_VALIDATION.md) for the live-server test checklist, and [docs/MOBILE_VALIDATION_AND_ROLLBACK.md](docs/MOBILE_VALIDATION_AND_ROLLBACK.md) for phone-friendly package download and rollback steps.
-
-**Do not enable tracking until the administrator has reviewed the configuration page and is ready to perform the short validation test.**
+The active integration work is on feature/jellystat-history-source. Do not merge it into develop/main or publish it as stable until CI and the reversible live-server checklist in docs/REAL_SERVER_VALIDATION.md pass.
 
 ## License
 
