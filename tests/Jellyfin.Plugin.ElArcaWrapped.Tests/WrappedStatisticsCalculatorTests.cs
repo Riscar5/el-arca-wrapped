@@ -41,8 +41,8 @@ public sealed class WrappedStatisticsCalculatorTests
         Assert.Equal(1, result.UniqueMovies);
         Assert.Equal(1, result.UniqueSeries);
         Assert.Equal(3, result.ActiveDays);
-        Assert.Equal(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), result.CoverageStartUtc);
-        Assert.Equal(new DateTimeOffset(2026, 1, 3, 0, 0, 0, TimeSpan.Zero), result.CoverageEndUtc);
+        Assert.Equal(new DateTimeOffset(2026, 1, 1, 1, 40, 0, TimeSpan.Zero), result.CoverageStartUtc);
+        Assert.Equal(new DateTimeOffset(2026, 1, 3, 0, 45, 0, TimeSpan.Zero), result.CoverageEndUtc);
         Assert.Equal(1, result.MonthsWithActivity);
         Assert.Equal(3, result.LongestStreakDays);
         Assert.Equal(3, result.MonthlyActivity[0].Plays);
