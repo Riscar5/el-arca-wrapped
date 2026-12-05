@@ -5,20 +5,31 @@
     <title>El Arca Wrapped</title>
 </head>
 <body>
-    <div id="ElArcaWrappedConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <div id="ElArcaWrappedConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button">
         <div data-role="content">
             <div class="content-primary">
                 <h2>El Arca Wrapped</h2>
                 <p>Resumen anual y privado de la actividad de visionado de cada usuario.</p>
-                <p><strong>Estado de desarrollo:</strong> la captura de reproducciones está implementada en esta versión de desarrollo, pero todavía debe validarse en un servidor real. Actívala solo cuando quieras comenzar a registrar actividad desde ese momento.</p>
+                <p>El historial de reproducciones se consulta en Jellystat. Jellyfin se utiliza para identificar películas y episodios y recuperar sus metadatos y carátulas. El plugin no crea una base de datos propia ni modifica las bases de datos de Jellyfin o Jellystat.</p>
+
                 <form id="ElArcaWrappedConfigForm">
-                    <div class="checkboxContainer checkboxContainer-withDescription">
-                        <label class="emby-checkbox-label">
-                            <input id="TrackingEnabled" name="TrackingEnabled" type="checkbox" is="emby-checkbox" />
-                            <span>Activar captura de actividad</span>
-                        </label>
-                        <div class="fieldDescription">Al activarla, se guardarán localmente los eventos de reproducción recibidos por Jellyfin. No recupera actividad anterior a su instalación.</div>
+                    <h3>Conexión con Jellystat</h3>
+                    <div class="inputContainer">
+                        <label class="inputLabel" for="JellystatBaseUrl">URL base de Jellystat</label>
+                        <input id="JellystatBaseUrl" name="JellystatBaseUrl" type="url" is="emby-input" placeholder="http://NAS:3000/" autocomplete="url" />
+                        <div class="fieldDescription">Introduce la dirección accesible desde el contenedor de Jellyfin, incluyendo el puerto si es necesario. Puedes usar una URL local o un proxy inverso HTTPS.</div>
                     </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel" for="JellystatApiKey">Clave API de Jellystat</label>
+                        <input id="JellystatApiKey" name="JellystatApiKey" type="password" is="emby-input" autocomplete="new-password" />
+                        <div class="fieldDescription">Crea una clave en la sección API Keys de Jellystat. El plugin la envía en la cabecera X-API-Token y no la muestra en los informes.</div>
+                    </div>
+                    <div class="flex align-items-center">
+                        <button id="TestJellystatConnection" is="emby-button" type="button" class="raised emby-button">
+                            <span>Probar conexión</span>
+                        </button>
+                    </div>
+                    <p id="ConnectionStatus" class="fieldDescription" aria-live="polite"></p>
 
                     <hr />
                     <h3>Generar Wrapped</h3>
@@ -29,7 +40,7 @@
                     </div>
                     <div class="inputContainer">
                         <label class="inputLabel" for="ReportYear">Año</label>
-                        <input id="ReportYear" type="number" is="emby-input" min="1900" max="9999" />
+                        <input id="ReportYear" type="number" is="emby-input" min="1900" max="9998" />
                     </div>
                     <div class="flex align-items-center">
                         <button id="ReportPreview" is="emby-button" type="button" class="raised emby-button">
@@ -41,7 +52,7 @@
                     </div>
                     <p id="ReportStatus" class="fieldDescription" aria-live="polite"></p>
                     <button is="emby-button" type="submit" class="raised button-submit block emby-button">
-                        <span>Guardar</span>
+                        <span>Guardar configuración</span>
                     </button>
                 </form>
             </div>
@@ -51,15 +62,22 @@
                 pluginUniqueId: '9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7'
             };
 
+            function setStatus(elementId, message) {
+                document.querySelector('#' + elementId).textContent = message || '';
+            }
+
             document.querySelector('#ElArcaWrappedConfigPage')
                 .addEventListener('pageshow', function () {
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(ElArcaWrappedConfig.pluginUniqueId).then(function (config) {
-                        document.querySelector('#TrackingEnabled').checked = config.TrackingEnabled === true;
+                        document.querySelector('#JellystatBaseUrl').value = config.JellystatBaseUrl || '';
+                        document.querySelector('#JellystatApiKey').value = config.JellystatApiKey || '';
+                    }).catch(function () {
+                        setStatus('ConnectionStatus', 'No se pudo cargar la configuración.');
+                    }).finally(function () {
                         Dashboard.hideLoadingMsg();
                     });
                 });
-
 
             function loadWrappedUsers() {
                 const select = document.querySelector('#ReportUser');
@@ -71,60 +89,105 @@
                         option.textContent = user.Name;
                         select.appendChild(option);
                     });
-                    if (!users.length) document.querySelector('#ReportStatus').textContent = 'No se encontraron usuarios.';
+                    if (!users.length) setStatus('ReportStatus', 'No se encontraron usuarios.');
                 }).catch(function () {
-                    document.querySelector('#ReportStatus').textContent = 'No se pudieron cargar los usuarios.';
+                    setStatus('ReportStatus', 'No se pudieron cargar los usuarios.');
                 });
             }
 
             function createWrappedHtmlUrl() {
                 const userId = document.querySelector('#ReportUser').value;
                 const year = Number(document.querySelector('#ReportYear').value);
-                if (!userId || !Number.isInteger(year) || year < 1900 || year > 9999) {
+                if (!userId || !Number.isInteger(year) || year < 1900 || year > 9998) {
                     throw new Error('Selecciona un usuario y un año válido.');
                 }
                 return ApiClient.getUrl('ElArcaWrapped/Export', { userId: userId, year: year });
             }
 
             function fetchWrappedHtml() {
-                const url = createWrappedHtmlUrl();
-                return ApiClient.ajax({ url: url, type: 'GET', dataType: 'text' });
+                return ApiClient.ajax({
+                    url: createWrappedHtmlUrl(),
+                    type: 'GET',
+                    dataType: 'text'
+                });
             }
 
-            document.querySelector('#ReportPreview').addEventListener('click', function () {
-                const previewWindow = window.open('', '_blank');
-                if (!previewWindow) {
-                    document.querySelector('#ReportStatus').textContent = 'El navegador bloqueó la ventana de vista previa. Permite ventanas emergentes y vuelve a intentarlo.';
+            document.querySelector('#TestJellystatConnection').addEventListener('click', function () {
+                const baseUrl = document.querySelector('#JellystatBaseUrl').value.trim();
+                const apiKey = document.querySelector('#JellystatApiKey').value;
+                if (!baseUrl || !apiKey) {
+                    setStatus('ConnectionStatus', 'Introduce la URL y la clave API antes de probar la conexión.');
                     return;
                 }
-                document.querySelector('#ReportStatus').textContent = 'Generando vista previa…';
-                fetchWrappedHtml().then(function (html) {
-                    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
-                    previewWindow.addEventListener('load', function () {
-                        URL.revokeObjectURL(url);
-                    }, { once: true });
-                    previewWindow.location.href = url;
-                    document.querySelector('#ReportStatus').textContent = 'Vista previa generada.';
+
+                setStatus('ConnectionStatus', 'Comprobando acceso a Jellystat…');
+                ApiClient.ajax({
+                    url: ApiClient.getUrl('ElArcaWrapped/TestConnection'),
+                    type: 'POST',
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    data: JSON.stringify({ BaseUrl: baseUrl, ApiKey: apiKey })
+                }).then(function (result) {
+                    setStatus('ConnectionStatus', result.Message || 'Conexión correcta.');
                 }).catch(function (error) {
-                    previewWindow.close();
-                    document.querySelector('#ReportStatus').textContent = error.message || 'No se pudo generar el informe.';
+                    const response = error && error.responseJSON;
+                    setStatus('ConnectionStatus',
+                        (response && response.message) ||
+                        (response && response.Message) ||
+                        (error && error.statusText) ||
+                        'No se pudo conectar con Jellystat. Revisa la URL, el puerto y la clave API.');
                 });
             });
 
+            document.querySelector('#ReportPreview').addEventListener('click', function () {
+                let url;
+                try {
+                    url = createWrappedHtmlUrl();
+                } catch (error) {
+                    setStatus('ReportStatus', error.message);
+                    return;
+                }
+
+                const previewWindow = window.open('', '_blank');
+                if (!previewWindow) {
+                    setStatus('ReportStatus', 'El navegador bloqueó la ventana de vista previa. Permite ventanas emergentes y vuelve a intentarlo.');
+                    return;
+                }
+                setStatus('ReportStatus', 'Generando vista previa desde Jellystat…');
+                ApiClient.ajax({ url: url, type: 'GET', dataType: 'text' }).then(function (html) {
+                    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    const blobUrl = URL.createObjectURL(blob);
+                    previewWindow.addEventListener('load', function () {
+                        URL.revokeObjectURL(blobUrl);
+                    }, { once: true });
+                    previewWindow.location.href = blobUrl;
+                    setStatus('ReportStatus', 'Vista previa generada.');
+                }).catch(function (error) {
+                    previewWindow.close();
+                    setStatus('ReportStatus', getRequestError(error));
+                });
+            });
+
+            function getRequestError(error) {
+                const response = error && error.responseJSON;
+                return (response && (response.message || response.Message || response.title)) ||
+                    (error && error.statusText) ||
+                    'No se pudo generar el informe. Comprueba la conexión con Jellystat.';
+            }
+
             document.querySelector('#ReportDownload').addEventListener('click', function () {
-                document.querySelector('#ReportStatus').textContent = 'Preparando descarga…';
+                setStatus('ReportStatus', 'Preparando descarga…');
                 fetchWrappedHtml().then(function (html) {
                     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
+                    const blobUrl = URL.createObjectURL(blob);
                     const anchor = document.createElement('a');
-                    anchor.href = url;
+                    anchor.href = blobUrl;
                     anchor.download = 'El-Arca-Wrapped-' + document.querySelector('#ReportYear').value + '.html';
                     anchor.click();
-                    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
-                    document.querySelector('#ReportStatus').textContent = 'Descarga iniciada.';
+                    setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 30000);
+                    setStatus('ReportStatus', 'Descarga iniciada.');
                 }).catch(function (error) {
-                    document.querySelector('#ReportStatus').textContent = error.message || 'No se pudo descargar el informe.';
+                    setStatus('ReportStatus', getRequestError(error));
                 });
             });
 
@@ -136,10 +199,14 @@
                     event.preventDefault();
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(ElArcaWrappedConfig.pluginUniqueId).then(function (config) {
-                        config.TrackingEnabled = document.querySelector('#TrackingEnabled').checked;
+                        config.JellystatBaseUrl = document.querySelector('#JellystatBaseUrl').value.trim();
+                        config.JellystatApiKey = document.querySelector('#JellystatApiKey').value;
                         return ApiClient.updatePluginConfiguration(ElArcaWrappedConfig.pluginUniqueId, config);
                     }).then(function (result) {
                         Dashboard.processPluginConfigurationUpdateResult(result);
+                    }).catch(function (error) {
+                        setStatus('ConnectionStatus', getRequestError(error));
+                        Dashboard.hideLoadingMsg();
                     });
                     return false;
                 });
