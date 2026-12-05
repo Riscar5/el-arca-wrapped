@@ -102,7 +102,6 @@ public sealed class JellystatPlaybackHistoryService
             if (!isEpisode && !isMovie)
             {
                 continue;
-                continue;
             }
 
             var runtimeTicks = item?.RunTimeTicks;
