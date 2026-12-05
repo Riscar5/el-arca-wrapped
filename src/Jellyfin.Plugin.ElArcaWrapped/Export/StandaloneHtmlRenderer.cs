@@ -23,7 +23,7 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(E(report.DisplayName));
         sb.Append("</strong>.</p></section><section class=\"stats\">");
         Stat(sb, FormatHours(stats.TotalMinutesWatched), "horas de visionado");
-        Stat(sb, stats.TotalPlays.ToString("N0", CultureInfo.InvariantCulture), "reproducciones");
+        Stat(sb, stats.TotalPlays.ToString("N0", CultureInfo.InvariantCulture), "registros de visionado");
         Stat(sb, stats.ActiveDays.ToString("N0", CultureInfo.InvariantCulture), "días activos");
         Stat(sb, stats.UniqueMovies.ToString("N0", CultureInfo.InvariantCulture), "películas distintas");
         sb.Append("</section><section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart\"><div class=\"bars\">");
@@ -45,10 +45,10 @@ public sealed class StandaloneHtmlRenderer
         RenderRank(sb, "02 / Tus películas", "Películas que más tiempo ocuparon tu pantalla", stats.TopMovies);
         RenderRank(sb, "03 / Tus series", "Series con más tiempo de visionado registrado", stats.TopSeries);
         sb.Append("<section class=\"story\"><p class=\"kicker\">04 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
-        Tile(sb, FormatMinutes(stats.LongestPlayMinutes), "Tu reproducción más larga", stats.LongestPlayItemName);
+        Tile(sb, FormatMinutes(stats.LongestPlayMinutes), "Registro con más minutos", stats.LongestPlayItemName);
         Tile(sb, stats.LongestStreakDays.ToString(CultureInfo.InvariantCulture) + " días", "Tu racha más larga", null);
         Tile(sb, stats.CompletionRatePercent.ToString("0", CultureInfo.InvariantCulture) + "%", "Reproducciones con al menos el 90 % de la duración registrada (estimación)", null);
-        Tile(sb, FormatMinutes(stats.LongestViewingDayMinutes), "Tu día de mayor visionado", null);
+        Tile(sb, FormatMinutes(stats.LongestViewingDayMinutes), "Tu día con más minutos registrados", null);
         sb.Append("</div></section><section class=\"story\"><p class=\"kicker\">05 / Cobertura</p><h2>El historial disponible.</h2><p class=\"muted\">");
         if (stats.CoverageStartUtc is { } start && stats.CoverageEndUtc is { } end)
         {
@@ -58,8 +58,8 @@ public sealed class StandaloneHtmlRenderer
         sb.Append("</p></section>");
         RenderInsightBars(sb, "06 / Tus géneros", "Los géneros que más te acompañaron", stats.TopGenres.Select(item => (item.Genre, item.MinutesWatched, item.Plays)));
         RenderInsightBars(sb, "07 / Décadas", "De qué décadas fueron tus películas", stats.MovieDecades.Select(item => ($"{item.Decade}s", item.MinutesWatched, item.Plays)));
-        RenderInsightBars(sb, "08 / Tu horario UTC", "En qué horas UTC empezaste más reproducciones", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
-        RenderInsightBars(sb, "09 / Tus días UTC", "Los días de la semana con más visionado (UTC)", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
+        RenderInsightBars(sb, "08 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
+        RenderInsightBars(sb, "09 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
         sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>El Arca Wrapped · Informe individual · Historial de Jellystat y metadatos de Jellyfin</footer></main></body></html>");
         return sb.ToString();
     }
@@ -77,7 +77,7 @@ public sealed class StandaloneHtmlRenderer
                 sb.Append("<img class=\"poster\" src=\""); sb.Append(E(item.ArtworkDataUri)); sb.Append("\" alt=\""); sb.Append(E(item.Name)); sb.Append("\" loading=\"lazy\">");
             }
             else sb.Append("<span class=\"poster-placeholder\" aria-hidden=\"true\"></span>");
-            sb.Append("<span class=\"num\">"); sb.Append((i + 1).ToString("00", CultureInfo.InvariantCulture)); sb.Append("</span><div><strong>"); sb.Append(E(item.Name)); sb.Append("</strong><small>"); sb.Append(item.Plays.ToString(CultureInfo.InvariantCulture)); sb.Append(" reproducciones</small></div><b class=\"mins\">"); sb.Append(FormatMinutes(item.MinutesWatched)); sb.Append("</b></article>");
+            sb.Append("<span class=\"num\">"); sb.Append((i + 1).ToString("00", CultureInfo.InvariantCulture)); sb.Append("</span><div><strong>"); sb.Append(E(item.Name)); sb.Append("</strong><small>"); sb.Append(item.Plays.ToString(CultureInfo.InvariantCulture)); sb.Append(" registros</small></div><b class=\"mins\">"); sb.Append(FormatMinutes(item.MinutesWatched)); sb.Append("</b></article>");
         }
         sb.Append("</div></section>");
     }
@@ -96,7 +96,7 @@ public sealed class StandaloneHtmlRenderer
         foreach (var item in items)
         {
             var width = Math.Clamp(item.Minutes / max * 100, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
-            sb.Append("<div class=\"insight-row\"><div class=\"insight-label\"><strong>"); sb.Append(E(item.Label)); sb.Append("</strong><small>"); sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture)); sb.Append(" reproducciones · "); sb.Append(FormatMinutes(item.Minutes)); sb.Append("</small></div><div class=\"insight-track\"><div class=\"insight-fill\" style=\"width:");
+            sb.Append("<div class=\"insight-row\"><div class=\"insight-label\"><strong>"); sb.Append(E(item.Label)); sb.Append("</strong><small>"); sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture)); sb.Append(" registros · "); sb.Append(FormatMinutes(item.Minutes)); sb.Append("</small></div><div class=\"insight-track\"><div class=\"insight-fill\" style=\"width:");
             sb.Append(width);
             sb.Append("%\"></div></div></div>");
         }
