@@ -30,7 +30,7 @@ Do not paste the API key into chat, screenshots, issue reports or public logs. K
 - Calendar grouping is currently in UTC.
 - Jellystat does not provide a definitive completion flag for every historical activity row. “Completed” is therefore shown only as an estimate when a recorded playback reaches at least 90% of the current Jellyfin runtime.
 - Music, extras and unsupported item types are excluded. An episode can still be counted when Jellystat supplies its EpisodeId even if that episode has disappeared from the current Jellyfin library; missing title metadata, artwork, genre or runtime is then flagged in the report's coverage note. A movie or unknown item that cannot be resolved/classified is omitted.
-- Jellystat may merge nearby playback sessions for the same item into one activity row. Counts are therefore counts of available history records, not guaranteed separate sessions; estimated start times and hour/day groupings are approximate. The report can only include history that Jellystat has retained and synchronized. It does not infer a full year of activity when coverage is incomplete.
+- The report counts the activity rows returned by Jellystat; it does not merge or invent sessions. The estimated start time is calculated by subtracting PlaybackDuration from ActivityDateInserted, so hour/day groupings depend on the accuracy of those source fields. The report can only include history that Jellystat has retained and synchronized. It does not infer a full year of activity when coverage is incomplete.
 - Standalone HTML embeds bounded-size JPEG artwork where Jellyfin can provide it. Missing artwork falls back to placeholders.
 
 ## Compatibility and safety
