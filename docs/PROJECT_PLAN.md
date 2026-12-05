@@ -28,7 +28,7 @@ Create an individual, story-driven annual viewing recap for each Jellyfin user. 
 ## Source/API assumptions to validate
 
 1. Jellystat's /api/getUserHistory returns a pages count and results array and accepts the ActivityDateInserted date-range filter.
-2. The Jellystat row uses PlaybackDuration in seconds and ActivityDateInserted as its end/flush timestamp. Jellystat may merge nearby sessions for the same item, so derived start times and individual-session counts are approximate.
+2. The Jellystat row uses PlaybackDuration in seconds and ActivityDateInserted as its activity timestamp. The report treats each returned row as one activity record and estimates its start by subtracting PlaybackDuration; hour/day groupings depend on the accuracy of those source fields.
 3. Movies use NowPlayingItemId; episode rows use EpisodeId for the actual episode and NowPlayingItemId for its series.
 4. Jellystat's UserId format may be GUID with or without hyphens; the adapter tries the standard form and retries the compact form only when the first query returns no rows.
 5. Jellyfin's current library may no longer contain items that were played historically. Episode rows can still be classified from Jellystat's EpisodeId and retained with reduced metadata; unknown items and movies that cannot be classified are excluded and surfaced in the coverage note.
@@ -46,7 +46,7 @@ The assumptions above are confirmed against the Jellystat public source/API impl
 ## Known limitations
 
 - No reliable completion flag is exposed by Jellystat for every activity row; completion is estimated at 90% of the current Jellyfin runtime.
-- Activity start time is derived by subtracting Jellystat's recorded duration from its activity timestamp. Jellystat can merge nearby sessions for the same item, so this start time and hour/day groupings are approximate; counts represent available activity rows, not guaranteed separate sessions.
+- Activity start time is derived by subtracting Jellystat's recorded duration from its activity timestamp. Counts represent the activity rows returned by Jellystat; the plugin does not merge or invent sessions. Hour/day groupings depend on the accuracy of the source timestamp and duration.
 - Calendar buckets use UTC; local timezone support is a later improvement.
 - Library metadata comes from the current Jellyfin library. Historical episodes can still be counted when Jellystat retains EpisodeId, but removed items may lack current title, runtime, genres and artwork. Unclassifiable items are omitted.
 - Maximum history page count is bounded to prevent an unexpectedly large response from exhausting Jellyfin resources.
