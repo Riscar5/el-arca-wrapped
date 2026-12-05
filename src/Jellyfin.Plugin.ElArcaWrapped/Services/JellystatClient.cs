@@ -251,6 +251,12 @@ public sealed class JellystatHistoryEntry
     [JsonPropertyName("SeriesName")]
     public string? SeriesName { get; init; }
 
+    [JsonPropertyName("SeasonNumber")]
+    public int? SeasonNumber { get; init; }
+
+    [JsonPropertyName("EpisodeNumber")]
+    public int? EpisodeNumber { get; init; }
+
     [JsonPropertyName("PlaybackDuration")]
     public long? PlaybackDurationSeconds { get; init; }
 
