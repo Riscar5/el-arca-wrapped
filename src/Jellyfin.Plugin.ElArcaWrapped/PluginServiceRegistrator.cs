@@ -11,7 +11,7 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
-        serviceCollection.AddSingleton(_ => new HttpClient
+        serviceCollection.AddSingleton<HttpClient>(_ => new HttpClient
         {
             Timeout = TimeSpan.FromSeconds(60)
         });
