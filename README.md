@@ -26,11 +26,11 @@ Do not paste the API key into chat, screenshots, issue reports or public logs. K
 
 ### Report calculations and coverage
 
-- The source duration in Jellystat is used to calculate watched time; the activity timestamp is treated as the end of the recorded playback, so the report derives its start time from duration.
+- The source duration in Jellystat is used to calculate watched time; the activity timestamp is treated as the end/flush time, so the report estimates its start time by subtracting duration.
 - Calendar grouping is currently in UTC.
 - Jellystat does not provide a definitive completion flag for every historical activity row. “Completed” is therefore shown only as an estimate when a recorded playback reaches at least 90% of the current Jellyfin runtime.
 - Music, extras and unsupported item types are excluded. Rows whose media item can no longer be resolved in the current Jellyfin library are omitted and counted in the report's coverage note.
-- The report can only include history that Jellystat has retained and synchronized. It does not infer a full year of activity when coverage is incomplete.
+- Jellystat may merge nearby playback sessions for the same item into one activity row. Counts are therefore counts of available history records, not guaranteed separate sessions; estimated start times and hour/day groupings are approximate. The report can only include history that Jellystat has retained and synchronized. It does not infer a full year of activity when coverage is incomplete.
 - Standalone HTML embeds bounded-size JPEG artwork where Jellyfin can provide it. Missing artwork falls back to placeholders.
 
 ## Compatibility and safety
