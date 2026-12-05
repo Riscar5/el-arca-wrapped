@@ -80,6 +80,10 @@ public static class WrappedStatisticsCalculator
         var distinctItems = records.Select(r => r.ItemId).Distinct(StringComparer.Ordinal).Count();
         var totalMinutes = minutes.Sum();
         var completed = records.Count(r => r.PlayedToCompletion);
+        var activityTimestamps = records
+            .Select(record => record.EndedAtUtc ?? record.StartedAtUtc)
+            .OrderBy(timestamp => timestamp)
+            .ToArray();
         var longestPlay = indexed
             .OrderByDescending(item => item.Minutes)
             .ThenBy(item => item.Record.StartedAtUtc)
@@ -107,8 +111,8 @@ public static class WrappedStatisticsCalculator
                 .Select(item => item.Record.SeriesName!)
                 .Distinct(StringComparer.OrdinalIgnoreCase).Count(),
             ActiveDays = activeDates.Length,
-            CoverageStartUtc = records.Length == 0 ? null : records[0].StartedAtUtc.ToUniversalTime(),
-            CoverageEndUtc = records.Length == 0 ? null : records[^1].StartedAtUtc.ToUniversalTime(),
+            CoverageStartUtc = activityTimestamps.Length == 0 ? null : activityTimestamps[0].ToUniversalTime(),
+            CoverageEndUtc = activityTimestamps.Length == 0 ? null : activityTimestamps[^1].ToUniversalTime(),
             MonthsWithActivity = monthly.Count(item => item.Plays > 0),
             LongestStreakDays = GetLongestStreak(activeDates),
             CompletedPlays = completed,
