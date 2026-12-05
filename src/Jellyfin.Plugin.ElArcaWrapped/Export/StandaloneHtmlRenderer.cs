@@ -47,7 +47,7 @@ public sealed class StandaloneHtmlRenderer
         sb.Append("<section class=\"story\"><p class=\"kicker\">04 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
         Tile(sb, FormatMinutes(stats.LongestPlayMinutes), "Tu reproducción más larga", stats.LongestPlayItemName);
         Tile(sb, stats.LongestStreakDays.ToString(CultureInfo.InvariantCulture) + " días", "Tu racha más larga", null);
-        Tile(sb, stats.CompletionRatePercent.ToString("0", CultureInfo.InvariantCulture) + "%", "Reproducciones completadas", null);
+        Tile(sb, stats.CompletionRatePercent.ToString("0", CultureInfo.InvariantCulture) + "%", "Reproducciones con al menos el 90 % de la duración registrada (estimación)", null);
         Tile(sb, FormatMinutes(stats.LongestViewingDayMinutes), "Tu día de mayor visionado", null);
         sb.Append("</div></section><section class=\"story\"><p class=\"kicker\">05 / Cobertura</p><h2>El historial disponible.</h2><p class=\"muted\">");
         if (stats.CoverageStartUtc is { } start && stats.CoverageEndUtc is { } end)
@@ -60,7 +60,7 @@ public sealed class StandaloneHtmlRenderer
         RenderInsightBars(sb, "07 / Décadas", "De qué décadas fueron tus películas", stats.MovieDecades.Select(item => ($"{item.Decade}s", item.MinutesWatched, item.Plays)));
         RenderInsightBars(sb, "08 / Tu horario UTC", "En qué horas UTC empezaste más reproducciones", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
         RenderInsightBars(sb, "09 / Tus días UTC", "Los días de la semana con más visionado (UTC)", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
-        sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>El Arca Wrapped · Informe individual · Datos calculados localmente en Jellyfin</footer></main></body></html>");
+        sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>El Arca Wrapped · Informe individual · Historial de Jellystat y metadatos de Jellyfin</footer></main></body></html>");
         return sb.ToString();
     }
 
