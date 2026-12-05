@@ -1,65 +1,57 @@
-# El Arca Wrapped — first real-server validation checklist
+# El Arca Wrapped — Jellystat integration validation
 
-This checklist is for the first installation on the target Jellyfin server. It is intentionally a reversible, small-scale test. Do not enable tracking until the plugin has been installed and the administrator has reviewed the configuration page.
+This checklist is for the first live test of the **development** integration branch. It is designed to be reversible and read-only with respect to Jellystat, PostgreSQL, Jellyfin history, media files and library metadata.
+
+## Target environment already identified
+
+- Jellyfin Server: **12.4**
+- Container image reference: jellyfin/jellyfin:latest
+- Full running image ID recorded previously: sha256:995797bf87597b4247190e0034827f7887b34e75a4f603374591eab4f44172cb
+- Target platform: Synology DS224+ / Linux x64
+- Keep the exact existing Jellyfin image. Do not pull latest, upgrade Jellyfin, recreate the production container or change media/library configuration as part of this test.
+- The administrator has already been creating a backup of the Jellyfin configuration directory. Verify that archive is complete before installing any test build.
 
 ## Before installation
 
-- [x] Confirmed target server: Jellyfin **12.4**.
-- [x] Confirmed current container image reference: `jellyfin/jellyfin:latest`.
-- [ ] Before installation, capture the running container's exact image ID/digest as well as the `latest` tag. The tag is mutable, so rollback must use the exact currently running image, not whatever `latest` points to later.
-- [ ] Back up the Jellyfin configuration/data directory and note the current container image ID/digest.
-- [ ] Keep the existing media library and metadata unchanged.
-- [ ] Install only a build explicitly marked for this validation; do not replace the production image or update Jellyfin as part of the test.
-- [ ] Confirm the plugin's tracking setting is **disabled** after installation.
-- [ ] Verify that the configuration page loads, user list populates, and Preview/Export endpoints are available to an administrator.
-- [ ] Confirm non-administrator accounts cannot access plugin endpoints.
+- [ ] Verify CI succeeded for the exact feature-branch commit being tested.
+- [ ] Keep the existing Jellyfin container image and configuration backup unchanged.
+- [ ] Install only the explicitly marked validation package; do not install a stable/public release.
+- [ ] Confirm the plugin loads and its settings page opens.
+- [ ] Confirm the existing Jellyfin user selector populates.
+- [ ] Confirm normal non-admin users cannot call the plugin preview/export/test endpoints.
 
-## Minimal capture test
+## Configure Jellystat
 
-Choose a test user and one short film or episode. Keep the test playback device/client consistent.
+- [ ] In Jellystat, create a dedicated API key from its API Keys settings.
+- [ ] Copy the key directly into the plugin settings; do not paste it into chat, screenshots or logs.
+- [ ] Enter a Jellystat URL that is reachable **from inside the Jellyfin container**. Use the NAS LAN address and Jellystat's published port if container DNS/network routing does not resolve the service name.
+- [ ] Click **Probar conexión**. Expected result: a successful response and the count of libraries returned by GET /api/getLibraries.
+- [ ] Save the configuration only after the connection test succeeds.
+- [ ] Do not change Jellystat's PostgreSQL settings or database. The plugin does not connect to PostgreSQL directly.
 
-1. [ ] Enable tracking; record the exact UTC time.
-2. [ ] Start playback and let it run for approximately 2 minutes without seeking.
-3. [ ] Pause for about 30 seconds; resume and play another minute.
-4. [ ] Seek forward once by a noticeable amount, then play another minute.
-5. [ ] Stop playback normally. Note the stop time and approximate media position.
-6. [ ] Disable tracking after the test to prevent accidental capture during review.
-7. [ ] Preview the selected test user's report for the current year.
-8. [ ] Confirm there is one session for the test item, not multiple duplicate rows; watched time should be a reasonable approximation of active playback and should not include the pause or seek jump.
-9. [ ] Export HTML and open it on a phone with network disconnected. Check layout, rankings, images, and text.
+## Report verification
 
-## Data-isolation and resilience checks
+1. [ ] Select one Jellyfin user whose playback history is visible in Jellystat.
+2. [ ] Select a year with known activity and generate the preview.
+3. [ ] Compare the report's film/episode counts and watched minutes with the corresponding Jellystat history rows. Jellystat's activity timestamp represents the recorded activity end/flush time; watched minutes are subtracted to derive the approximate start.
+4. [ ] Check a film row: NowPlayingItemId should resolve to a Jellyfin Movie.
+5. [ ] Check an episode row: EpisodeId should resolve to the actual Jellyfin Episode; NowPlayingItemId may refer to the parent series.
+6. [ ] Check at least one repeated play, a user with no activity, and a session close to New Year's Day.
+7. [ ] Confirm selecting another user changes the report and does not leak rows from the first user.
+8. [ ] Confirm non-movie/non-episode activity is excluded.
+9. [ ] Confirm removed/missing library items are mentioned in the report coverage note rather than silently misclassified.
+10. [ ] Confirm estimated completion is visibly labelled as an estimate; do not treat it as an exact Jellystat field.
+11. [ ] Export the HTML and open it on a phone with network disconnected. Check layout, text and embedded poster artwork.
 
-- [ ] Select a second user and confirm the first user's test playback is absent.
-- [ ] Test an empty user/year: report should render with no-data wording and no fabricated statistics.
-- [ ] Confirm missing artwork is handled as a text placeholder without export failure.
-- [ ] Check the server log for plugin exceptions after start, progress, pause/resume, seek, and stop.
-- [ ] Verify exported HTML is standalone: it should not request authenticated Jellyfin image URLs or other external assets.
-- [ ] Confirm generated filenames are safe for user names containing punctuation/non-ASCII characters.
+## Safety and rollback
 
-## Stop / rollback
+- [ ] No new plugin database file should be created. The build must not contain SQLite assemblies/native SQLite runtime.
+- [ ] No writes should be made to Jellystat's PostgreSQL data or Jellyfin's history/library.
+- [ ] The API key must not appear in the report, URL query string or application logs. It should only be sent in the X-API-Token header.
+- [ ] If the plugin fails to load or affects Jellyfin stability, remove its plugin folder and restore the known-good Jellyfin config backup if needed.
+- [ ] Do not delete any old playback-sessions.db files automatically. They may be retained until the administrator decides they are no longer needed.
+- [ ] Do not merge to develop/main or publish as stable until all checks pass.
 
-- [ ] Disable tracking immediately if capture results look wrong.
-- [ ] Remove the plugin and restore the Jellyfin configuration/data backup if the server becomes unstable.
-- [ ] Do not publish or install broadly until the capture test, user isolation, and offline HTML test pass.
+## Record test results
 
-## Record results
-
-Capture: Jellyfin version, plugin build/commit, client/device used, test item type, test sequence, approximate active watch time, report totals, log errors, and whether the exported HTML worked offline. Use this to decide which behavior needs adjustment before the first public release.
-
-
-## Target server details confirmed (2026-11-23)
-
-The administrator confirmed Jellyfin 12.4 and Docker image reference `jellyfin/jellyfin:latest`. This matches the plugin's declared 12.4.0.0 target ABI. Because `latest` can move, the exact running image ID/digest must be recorded before any plugin installation or container recreation; do not pull a newer image as part of this test.
-## Confirmed image identifier (2026-11-24)
-
-The administrator additionally supplied the running image details: jellyfin/jellyfin:latest, Jellyfin 12.4, image creation date 2026-10-26, size 1.6 GiB, and short image ID 995797bf8759. This is a short identifier, not a full immutable digest. Before installation or container recreation, inspect and record the full image ID/digest from Container Manager; do not pull or update latest as part of validation.
-
-## Current validation package and exact container image (2026-11-24)
-
-- Latest successful workflow run: `45342017861`, commit `bf3cabc4a5891d644d48e2769f021f884164cf34`; 29/29 tests passed and the build reported 0 warnings and 0 errors.
-- Latest artifact: `el-arca-wrapped-validation-package`, artifact ID `14897155521`, expiry `2026-12-08T06:39:35Z`.
-- Outer ZIP SHA-256: `62644ceec09ca04b1c365c647dd006dedc3f73edc109233fc0d85748f4156495`.
-- Inner plugin ZIP SHA-256: `1968902020d55a625bc2d70fe6de29212cdf987a9595fc0d85e383384248b963`.
-- The plugin package is Linux x64 and its `meta.json` declares ABI `12.4.0.0`; it is a validation build, not a stable release.
-- Full running image ID supplied by the administrator: `sha256:995797bf87597b4247190e0034827f7887b34e75a4f603374591eab4f44172cb`. Keep using this exact image; do not pull, retag, recreate, or update Jellyfin during plugin validation.
+Record the plugin commit, Jellyfin version/image ID, Jellystat version, URL form used (without the API key), selected year/user label, known source row counts, Wrapped totals, skipped library items, test result and any sanitized error messages. Never record the API key itself.
