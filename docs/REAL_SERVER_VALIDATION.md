@@ -6,7 +6,7 @@ This checklist is for the first live test of the **development** integration bra
 
 - Jellyfin Server: **12.4**
 - Container image reference: jellyfin/jellyfin:latest
-- Full running image ID recorded previously: sha256:995797bf87597b4247190e0034827f7887b34e75a4f603374591eab4f44172cb
+- Recorded running image ID prefix: `995797bf8759` (only this 12-character prefix was retained; do not treat it as a complete SHA-256 digest).
 - Target platform: Synology DS224+ / Linux x64
 - Keep the exact existing Jellyfin image. Do not pull latest, upgrade Jellyfin, recreate the production container or change media/library configuration as part of this test.
 - The administrator has already been creating a backup of the Jellyfin configuration directory. Verify that archive is complete before installing any test build.
