@@ -52,6 +52,55 @@ public sealed class JellystatClientTests
     }
 
     [Fact]
+    public async Task ParsesEpisodeMetadataFieldsReturnedByJellystat()
+    {
+        const string episodeId = "33333333-3333-3333-3333-333333333333";
+        var handler = new RecordingHandler(_ => JsonResponse(
+            """{"pages":1,"results":[{"UserId":"9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7","NowPlayingItemId":"44444444-4444-4444-4444-444444444444","EpisodeId":"33333333-3333-3333-3333-333333333333","NowPlayingItemName":"The Episode","SeriesName":"The Series","SeasonNumber":2,"EpisodeNumber":7,"PlaybackDuration":2400,"ActivityDateInserted":"2026-06-01T21:00:00Z"}]}"""));
+        var client = new JellystatClient(new HttpClient(handler));
+
+        var rows = await client.GetUserHistoryAsync(
+            "http://127.0.0.1:3000", "secret-key",
+            "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7", 2026);
+
+        var row = Assert.Single(rows);
+        Assert.Equal(episodeId, row.EpisodeId);
+        Assert.Equal("The Series", row.SeriesName);
+        Assert.Equal(2, row.SeasonNumber);
+        Assert.Equal(7, row.EpisodeNumber);
+        Assert.Equal(2400, row.PlaybackDurationSeconds);
+    }
+
+    [Fact]
+    public async Task RejectsHistoryLargerThanConfiguredSafetyLimit()
+    {
+        var handler = new RecordingHandler(_ => JsonResponse(
+            """{"pages":501,"results":[]}"""));
+        var client = new JellystatClient(new HttpClient(handler));
+
+        var exception = await Assert.ThrowsAsync<JellystatApiException>(() =>
+            client.GetUserHistoryAsync(
+                "http://127.0.0.1:3000", "secret-key",
+                "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7", 2026));
+
+        Assert.Contains("límite de seguridad", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task MapsUnauthorizedConnectionTestToSafeApiError()
+    {
+        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized));
+        var client = new JellystatClient(new HttpClient(handler));
+
+        var exception = await Assert.ThrowsAsync<JellystatApiException>(() =>
+            client.TestConnectionAsync("http://127.0.0.1:3000", "invalid-key"));
+
+        Assert.Contains("clave API", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("invalid-key", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RejectsNonHttpBaseUrlBeforeSendingRequest()
     {
         var handler = new RecordingHandler(_ => JsonResponse("[]"));
