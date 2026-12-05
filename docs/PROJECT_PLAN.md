@@ -28,7 +28,7 @@ Create an individual, story-driven annual viewing recap for each Jellyfin user. 
 ## Source/API assumptions to validate
 
 1. Jellystat's /api/getUserHistory returns a pages count and results array and accepts the ActivityDateInserted date-range filter.
-2. The Jellystat row uses PlaybackDuration in seconds and ActivityDateInserted as its end/flush timestamp.
+2. The Jellystat row uses PlaybackDuration in seconds and ActivityDateInserted as its end/flush timestamp. Jellystat may merge nearby sessions for the same item, so derived start times and individual-session counts are approximate.
 3. Movies use NowPlayingItemId; episode rows use EpisodeId for the actual episode and NowPlayingItemId for its series.
 4. Jellystat's UserId format may be GUID with or without hyphens; the adapter tries the standard form and retries the compact form only when the first query returns no rows.
 5. Jellyfin's current library may not contain items that were played historically. These cannot be reliably classified or supplied with metadata, so they are excluded and surfaced in the coverage note.
@@ -46,7 +46,7 @@ The assumptions above are confirmed against the Jellystat public source/API impl
 ## Known limitations
 
 - No reliable completion flag is exposed by Jellystat for every activity row; completion is estimated at 90% of the current Jellyfin runtime.
-- Activity start time is derived by subtracting Jellystat's recorded duration from its activity timestamp. The result is only as accurate as Jellystat's monitoring/synchronization.
+- Activity start time is derived by subtracting Jellystat's recorded duration from its activity timestamp. Jellystat can merge nearby sessions for the same item, so this start time and hour/day groupings are approximate; counts represent available activity rows, not guaranteed separate sessions.
 - Calendar buckets use UTC; local timezone support is a later improvement.
 - Library metadata comes from the current Jellyfin library. Items removed since playback may not appear in reports.
 - Maximum history page count is bounded to prevent an unexpectedly large response from exhausting Jellyfin resources.
