@@ -11,11 +11,8 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
-        serviceCollection.AddSingleton<HttpClient>(_ => new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(60)
-        });
-        serviceCollection.AddSingleton<JellystatClient>();
+        serviceCollection.AddSingleton<JellystatClient>(_ =>
+            new JellystatClient(new HttpClient { Timeout = TimeSpan.FromSeconds(60) }));
         serviceCollection.AddSingleton<JellystatPlaybackHistoryService>();
         serviceCollection.AddSingleton<StandaloneHtmlRenderer>();
         serviceCollection.AddSingleton<ArtworkEmbedder>();
