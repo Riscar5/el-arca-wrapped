@@ -113,7 +113,7 @@ public sealed class ElArcaWrappedController : ControllerBase
             }
 
             report = await _artworkEmbedder.EmbedAsync(report).ConfigureAwait(false);
-            var html = _renderer.Render(report);
+            var html = _renderer.Render(report, configuration.ServerLogoDataUri);
             var filename = $"El-Arca-Wrapped-{year}-{SafeFilename(report.DisplayName)}.html";
             return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", filename);
         }
