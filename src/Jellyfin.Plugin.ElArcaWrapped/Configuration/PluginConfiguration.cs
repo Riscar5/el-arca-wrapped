@@ -10,4 +10,7 @@ public sealed class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Jellystat API key. It is sent only in the X-API-Token request header.</summary>
     public string JellystatApiKey { get; set; } = string.Empty;
+
+    /// <summary>Optional server logo, normalized to a PNG data URI and embedded in exported HTML.</summary>
+    public string ServerLogoDataUri { get; set; } = string.Empty;
 }
