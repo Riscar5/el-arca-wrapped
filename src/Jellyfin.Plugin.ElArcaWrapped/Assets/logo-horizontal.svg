@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300">
+<defs>
+  <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff74dc"/><stop offset=".55" stop-color="#e72fc6"/><stop offset="1" stop-color="#a21acb"/></linearGradient>
+  <linearGradient id="jelly" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff22c8"/><stop offset=".53" stop-color="#a95cff"/><stop offset="1" stop-color="#16e7ed"/></linearGradient>
+  <linearGradient id="word" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e22bc2"/><stop offset=".55" stop-color="#8f71e8"/><stop offset="1" stop-color="#23d8e6"/></linearGradient>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(14 0) scale(.56)">
+  <path d="M256 35 405 83v133c0 104-64 176-149 217-85-41-149-113-149-217V83Z" fill="#0d0812" stroke="#791a73" stroke-width="31" opacity=".55" filter="url(#glow)"/>
+  <path d="M256 35 405 83v133c0 104-64 176-149 217-85-41-149-113-149-217V83Z" fill="#100b17" stroke="url(#shield)" stroke-width="17" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M256 105c-40 0-67 31-87 73-12 25-18 45-6 55 10 8 24 11 42 11h102c18 0 32-3 42-11 12-10 6-30-6-55-20-42-47-73-87-73Z" fill="url(#jelly)" filter="url(#glow)"/>
+  <path d="M220 238c-2 37-19 63-48 73M255 240c-1 35 8 62 29 81M290 238c4 31 16 50 42 57" fill="none" stroke="url(#jelly)" stroke-width="22" stroke-linecap="round" filter="url(#glow)"/>
+</g>
+<text x="340" y="139" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="94" font-weight="800" letter-spacing="2">JELLYFIN</text>
+<text x="344" y="232" fill="url(#word)" font-family="Arial,Helvetica,sans-serif" font-size="80" font-weight="500" letter-spacing="3">WRAPPED</text>
+</svg>
