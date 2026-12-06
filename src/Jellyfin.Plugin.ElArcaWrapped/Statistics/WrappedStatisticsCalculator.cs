@@ -1,6 +1,8 @@
+using System.Globalization;
+
 namespace Jellyfin.Plugin.ElArcaWrapped.Statistics;
 
-/// <summary>Computes annual metrics from normalized, user-scoped playback records.</summary>
+/// <summary>Computes annual metrics from normalized, user-scoped Jellystat activity records.</summary>
 public static class WrappedStatisticsCalculator
 {
     public static WrappedStatistics Calculate(IEnumerable<PlaybackRecord> source, string userId, int year)
@@ -12,21 +14,20 @@ public static class WrappedStatisticsCalculator
             throw new ArgumentOutOfRangeException(nameof(year));
         }
 
-        // Enforce user isolation here even when the caller has already filtered the database query.
+        // Enforce user isolation even when the caller has already filtered the history.
         var records = source
-            .Where(r => string.Equals(r.UserId, userId, StringComparison.Ordinal))
-            .Where(r => r.StartedAtUtc.UtcDateTime.Year == year)
-            // This recap is for films and TV episodes only; other playback item types
-            // (music, trailers, extras, etc.) must not inflate the viewing totals.
-            .Where(r => IsMovie(r) || IsEpisode(r))
-            .OrderBy(r => r.StartedAtUtc.UtcDateTime)
+            .Where(record => string.Equals(record.UserId, userId, StringComparison.Ordinal))
+            .Where(record => record.StartedAtUtc.UtcDateTime.Year == year)
+            .Where(record => IsMovie(record) || IsEpisode(record))
+            .OrderBy(record => record.StartedAtUtc.UtcDateTime)
             .ToArray();
 
-        var indexed = records.Select((record, index) =>
-            (Record: record, Minutes: GetMinutesWatched(record))).ToArray();
-        var minutes = indexed.Select(item => item.Minutes).ToArray();
+        var indexed = records.Select(record => (Record: record, Minutes: GetMinutesWatched(record))).ToArray();
         var movies = indexed.Where(item => IsMovie(item.Record)).ToArray();
         var episodes = indexed.Where(item => IsEpisode(item.Record)).ToArray();
+        var totalMinutes = indexed.Sum(item => item.Minutes);
+        var movieMinutes = movies.Sum(item => item.Minutes);
+        var episodeMinutes = episodes.Sum(item => item.Minutes);
 
         var monthly = Enumerable.Range(1, 12).Select(month =>
         {
@@ -50,8 +51,8 @@ public static class WrappedStatisticsCalculator
         foreach (var item in indexed)
         {
             foreach (var genre in item.Record.Genres
-                         .Where(g => !string.IsNullOrWhiteSpace(g))
-                         .Select(g => g.Trim())
+                         .Where(value => !string.IsNullOrWhiteSpace(value))
+                         .Select(value => value.Trim())
                          .Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 var current = genreCounts.GetValueOrDefault(genre);
@@ -76,22 +77,78 @@ public static class WrappedStatisticsCalculator
             .Select(pair => new GenreActivity(pair.Key, pair.Value.Plays, pair.Value.Minutes))
             .ToArray();
 
-        var activeDates = records.Select(r => r.StartedAtUtc.UtcDateTime.Date).Distinct().Order().ToArray();
-        var distinctItems = records.Select(r => r.ItemId).Distinct(StringComparer.Ordinal).Count();
-        var totalMinutes = minutes.Sum();
-        var completed = records.Count(r => r.PlayedToCompletion);
-        var activityTimestamps = records
-            .Select(record => record.EndedAtUtc ?? record.StartedAtUtc)
-            .OrderBy(timestamp => timestamp)
-            .ToArray();
+        var firstDate = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var daysInYear = DateTime.IsLeapYear(year) ? 366 : 365;
+        var dailyGroups = indexed
+            .GroupBy(item => item.Record.StartedAtUtc.UtcDateTime.Date)
+            .ToDictionary(group => group.Key, group => group.ToArray());
+        var daily = Enumerable.Range(0, daysInYear).Select(offset =>
+        {
+            var date = firstDate.AddDays(offset);
+            if (!dailyGroups.TryGetValue(date.Date, out var items))
+            {
+                return new DailyActivity(date, 0, 0);
+            }
+
+            return new DailyActivity(date, items.Length, items.Sum(item => item.Minutes));
+        }).ToArray();
+
+        var activeDates = daily.Where(day => day.Plays > 0).Select(day => day.DateUtc).ToArray();
+        var uniqueMovies = movies.Select(item => item.Record.ItemId)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        var uniqueEpisodes = episodes.Select(item => item.Record.ItemId)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        var uniqueSeries = episodes
+            .Where(item => !string.IsNullOrWhiteSpace(item.Record.SeriesName))
+            .Select(item => GetSeriesKey(item.Record))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+
+        var peakMonth = monthly
+            .Where(item => item.Plays > 0)
+            .OrderByDescending(item => item.MinutesWatched)
+            .ThenByDescending(item => item.Plays)
+            .ThenBy(item => item.Month)
+            .FirstOrDefault();
+
+        var longestViewingDay = daily
+            .Where(day => day.Plays > 0)
+            .OrderByDescending(day => day.MinutesWatched)
+            .ThenBy(day => day.DateUtc)
+            .FirstOrDefault();
+
+        var mostActiveDay = daily
+            .Where(day => day.Plays > 0)
+            .OrderByDescending(day => day.Plays)
+            .ThenByDescending(day => day.MinutesWatched)
+            .ThenBy(day => day.DateUtc)
+            .FirstOrDefault();
+
         var longestPlay = indexed
             .OrderByDescending(item => item.Minutes)
             .ThenBy(item => item.Record.StartedAtUtc)
             .FirstOrDefault();
-        var longestDay = indexed.GroupBy(item => item.Record.StartedAtUtc.UtcDateTime.Date)
-            .Select(group => group.Sum(item => item.Minutes))
-            .DefaultIfEmpty(0)
-            .Max();
+
+        var activityTimestamps = records
+            .Select(record => record.EndedAtUtc ?? record.StartedAtUtc)
+            .OrderBy(timestamp => timestamp)
+            .ToArray();
+
+        var distinctItemCount = records.Select(record => record.ItemId)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        var repeatedPlays = Math.Max(0, records.Length - distinctItemCount);
+        var completionCount = records.Count(record => record.PlayedToCompletion);
+        var movieShare = totalMinutes <= 0 ? 0 : movieMinutes * 100d / totalMinutes;
+        var episodeShare = totalMinutes <= 0 ? 0 : episodeMinutes * 100d / totalMinutes;
+        var viewingProfile = GetViewingProfile(
+            records.Length,
+            repeatedPlays,
+            movieShare,
+            episodeShare,
+            movies.Length,
+            episodes.Length,
+            uniqueMovies + uniqueEpisodes,
+            genreCounts.Count);
 
         return new WrappedStatistics
         {
@@ -100,29 +157,47 @@ public static class WrappedStatisticsCalculator
             TotalPlays = records.Length,
             TotalMinutesWatched = totalMinutes,
             AverageMinutesPerPlay = records.Length == 0 ? 0 : totalMinutes / records.Length,
-            RepeatPlays = Math.Max(0, records.Length - distinctItems),
-            LongestViewingDayMinutes = longestDay,
+            RepeatPlays = repeatedPlays,
+            LongestViewingDayMinutes = longestViewingDay?.MinutesWatched ?? 0,
+            LongestViewingDayDateUtc = longestViewingDay?.DateUtc,
             LongestPlayMinutes = longestPlay.Minutes,
             LongestPlayItemName = longestPlay.Record?.ItemName,
+            LongestPlayStartedAtUtc = longestPlay.Record?.StartedAtUtc,
             MoviePlays = movies.Length,
             EpisodePlays = episodes.Length,
-            UniqueMovies = movies.Select(item => item.Record.ItemId).Distinct(StringComparer.Ordinal).Count(),
-            UniqueSeries = episodes.Where(item => !string.IsNullOrWhiteSpace(item.Record.SeriesName))
-                .Select(item => item.Record.SeriesName!)
-                .Distinct(StringComparer.OrdinalIgnoreCase).Count(),
+            UniqueMovies = uniqueMovies,
+            UniqueEpisodes = uniqueEpisodes,
+            UniqueSeries = uniqueSeries,
+            MovieMinutesWatched = movieMinutes,
+            EpisodeMinutesWatched = episodeMinutes,
+            MovieViewingSharePercent = movieShare,
+            EpisodeViewingSharePercent = episodeShare,
             ActiveDays = activeDates.Length,
+            MostActiveDayDateUtc = mostActiveDay?.DateUtc,
+            MostActiveDayPlays = mostActiveDay?.Plays ?? 0,
+            PeakMonth = peakMonth?.Month,
+            PeakMonthMinutesWatched = peakMonth?.MinutesWatched ?? 0,
+            GenreDiversityCount = genreCounts.Count,
             CoverageStartUtc = activityTimestamps.Length == 0 ? null : activityTimestamps[0].ToUniversalTime(),
             CoverageEndUtc = activityTimestamps.Length == 0 ? null : activityTimestamps[^1].ToUniversalTime(),
             MonthsWithActivity = monthly.Count(item => item.Plays > 0),
             LongestStreakDays = GetLongestStreak(activeDates),
-            CompletedPlays = completed,
-            CompletionRatePercent = records.Length == 0 ? 0 : completed * 100d / records.Length,
+            CompletedPlays = completionCount,
+            CompletionRatePercent = records.Length == 0 ? 0 : completionCount * 100d / records.Length,
+            ViewingProfile = viewingProfile,
+            DailyActivity = daily,
             MonthlyActivity = monthly,
             HourlyActivityUtc = hourly,
             WeekdayActivityUtc = weekdays,
-            TopMovies = RankItems(movies, record => record.ItemName),
-            TopSeries = RankItems(episodes.Where(item => !string.IsNullOrWhiteSpace(item.Record.SeriesName)),
-                record => record.SeriesName!),
+            TopMovies = RankItems(movies,
+                record => "movie:" + record.ItemId,
+                record => record.ItemName,
+                record => record.ItemId),
+            TopSeries = RankItems(
+                episodes.Where(item => !string.IsNullOrWhiteSpace(item.Record.SeriesName)),
+                record => GetSeriesKey(record),
+                record => record.SeriesName!,
+                record => record.SeriesId ?? record.ItemId),
             TopGenres = topGenres,
             MovieDecades = movieDecades
         };
@@ -141,7 +216,7 @@ public static class WrappedStatisticsCalculator
             return 0;
         }
 
-        // Cap implausible session duration at known runtime (e.g. server event gaps).
+        // Cap implausible durations at known runtime (for example, delayed server activity flushes).
         if (record.RuntimeTicks is > 0)
         {
             ticks = Math.Min(ticks.Value, record.RuntimeTicks.Value);
@@ -156,36 +231,119 @@ public static class WrappedStatisticsCalculator
     private static bool IsEpisode(PlaybackRecord record) =>
         record.ItemType.Contains("Episode", StringComparison.OrdinalIgnoreCase);
 
+    private static string GetSeriesKey(PlaybackRecord record)
+    {
+        return !string.IsNullOrWhiteSpace(record.SeriesId)
+            ? "id:" + record.SeriesId.Trim()
+            : "name:" + (record.SeriesName ?? string.Empty).Trim();
+    }
+
     private static IReadOnlyList<RankedItem> RankItems(
         IEnumerable<(PlaybackRecord Record, double Minutes)> items,
-        Func<PlaybackRecord, string> nameSelector)
+        Func<PlaybackRecord, string> keySelector,
+        Func<PlaybackRecord, string> nameSelector,
+        Func<PlaybackRecord, string> artworkItemIdSelector)
     {
-        var aggregates = new Dictionary<string, (int Plays, double Minutes, Guid? ArtworkItemId)>(StringComparer.OrdinalIgnoreCase);
+        var aggregates = new Dictionary<string, (string Name, int Plays, double Minutes, Guid? ArtworkItemId)>(
+            StringComparer.OrdinalIgnoreCase);
+
         foreach (var (record, watchedMinutes) in items)
         {
-            var name = nameSelector(record);
-            var current = aggregates.GetValueOrDefault(name);
-            Guid? artworkItemId = current.ArtworkItemId;
-            if (artworkItemId is null && Guid.TryParse(record.ItemId, out var parsedItemId))
+            var key = keySelector(record);
+            if (string.IsNullOrWhiteSpace(key))
             {
-                artworkItemId = parsedItemId;
+                continue;
             }
 
-            aggregates[name] = (current.Plays + 1, current.Minutes + watchedMinutes, artworkItemId);
+            var current = aggregates.GetValueOrDefault(key);
+            var artworkId = current.ArtworkItemId ?? ParseArtworkId(artworkItemIdSelector(record));
+            var name = string.IsNullOrWhiteSpace(current.Name) ? nameSelector(record) : current.Name;
+            aggregates[key] = (name, current.Plays + 1, current.Minutes + watchedMinutes, artworkId);
         }
 
         return aggregates
             .OrderByDescending(pair => pair.Value.Minutes)
             .ThenByDescending(pair => pair.Value.Plays)
-            .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(pair => pair.Value.Name, StringComparer.OrdinalIgnoreCase)
             .Take(10)
-            .Select(pair => new RankedItem(pair.Key, pair.Value.Plays, pair.Value.Minutes, pair.Value.ArtworkItemId))
+            .Select(pair => new RankedItem(
+                pair.Value.Name,
+                pair.Value.Plays,
+                pair.Value.Minutes,
+                pair.Value.ArtworkItemId))
             .ToArray();
+    }
+
+    private static Guid? ParseArtworkId(string? value) =>
+        Guid.TryParse(value, out var id) ? id : null;
+
+    private static ViewingProfile GetViewingProfile(
+        int totalRecords,
+        int repeatedRecords,
+        double movieShare,
+        double episodeShare,
+        int movieRecords,
+        int episodeRecords,
+        int uniqueItems,
+        int genreCount)
+    {
+        if (totalRecords < 5)
+        {
+            return new ViewingProfile(
+                "Aún por descubrir",
+                "Todavía hay menos de cinco registros de actividad; hacen falta más datos para asignar un perfil orientativo.");
+        }
+
+        var repeatShare = repeatedRecords * 100d / totalRecords;
+        var uniquenessShare = uniqueItems * 100d / totalRecords;
+
+        if (repeatShare >= 35 && repeatedRecords >= 3)
+        {
+            return new ViewingProfile(
+                "Repetidor",
+                $"Has vuelto a títulos que ya aparecían en tu historial: {repeatShare.ToString("0", CultureInfo.InvariantCulture)}% de los registros son reproducciones adicionales.");
+        }
+
+        if (episodeShare >= 65 && episodeRecords >= 8)
+        {
+            return new ViewingProfile(
+                "Seriéfilo",
+                $"Los episodios concentran el {episodeShare.ToString("0", CultureInfo.InvariantCulture)}% de tus minutos registrados.");
+        }
+
+        if (movieShare >= 65 && movieRecords >= 3)
+        {
+            return new ViewingProfile(
+                "Cinéfilo",
+                $"Las películas concentran el {movieShare.ToString("0", CultureInfo.InvariantCulture)}% de tus minutos registrados.");
+        }
+
+        if (genreCount >= 5 && uniquenessShare >= 80)
+        {
+            return new ViewingProfile(
+                "Explorador",
+                $"Has pasado por {genreCount} géneros y el {uniquenessShare.ToString("0", CultureInfo.InvariantCulture)}% de tus registros corresponde a títulos distintos.");
+        }
+
+        if (movieShare >= 30 && episodeShare >= 30)
+        {
+            return new ViewingProfile(
+                "Equilibrado",
+                "Has repartido el tiempo entre películas y episodios sin una preferencia dominante.");
+        }
+
+        return new ViewingProfile(
+            "A tu ritmo",
+            "Tu historial combina distintos formatos sin encajar claramente en un único patrón.");
     }
 
     private static int GetLongestStreak(IReadOnlyList<DateTime> dates)
     {
-        if (dates.Count == 0) return 0;
+        if (dates.Count == 0)
+        {
+            return 0;
+        }
+
         var longest = 1;
         var current = 1;
         for (var index = 1; index < dates.Count; index++)
@@ -195,8 +353,12 @@ public static class WrappedStatisticsCalculator
                 current++;
                 longest = Math.Max(longest, current);
             }
-            else current = 1;
+            else
+            {
+                current = 1;
+            }
         }
+
         return longest;
     }
 }

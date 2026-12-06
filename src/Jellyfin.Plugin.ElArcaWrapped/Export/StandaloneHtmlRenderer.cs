@@ -26,7 +26,10 @@ public sealed class StandaloneHtmlRenderer
         Stat(sb, stats.TotalPlays.ToString("N0", CultureInfo.InvariantCulture), "registros de visionado");
         Stat(sb, stats.ActiveDays.ToString("N0", CultureInfo.InvariantCulture), "días activos");
         Stat(sb, stats.UniqueMovies.ToString("N0", CultureInfo.InvariantCulture), "películas distintas");
-        sb.Append("</section><section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart\"><div class=\"bars\">");
+        sb.Append("</section>");
+        RenderProfile(sb, stats.ViewingProfile);
+        RenderFormatSplit(sb, stats);
+        sb.Append("<section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart\"><div class=\"bars\">");
         var maxMonth = Math.Max(1, stats.MonthlyActivity.Max(m => m.MinutesWatched));
         foreach (var month in stats.MonthlyActivity.OrderBy(m => m.Month))
         {
@@ -41,15 +44,35 @@ public sealed class StandaloneHtmlRenderer
         }
         sb.Append("</div></div><p class=\"muted\">Meses con actividad registrada: <strong>");
         sb.Append(stats.MonthsWithActivity.ToString(CultureInfo.InvariantCulture));
-        sb.Append(" de 12</strong>. El periodo de captura puede ser incompleto.</p></section>");
+        sb.Append(" de 12</strong>. El periodo de captura puede ser incompleto.");
+        if (stats.PeakMonth is { } peakMonth)
+        {
+            sb.Append(" Mes con más minutos registrados: <strong>");
+            sb.Append(E(MonthName(peakMonth)));
+            sb.Append("</strong>.");
+        }
+        sb.Append("</p></section>");
+        RenderCalendar(sb, stats);
         RenderRank(sb, "02 / Tus películas", "Películas que más tiempo ocuparon tu pantalla", stats.TopMovies);
         RenderRank(sb, "03 / Tus series", "Series con más tiempo de visionado registrado", stats.TopSeries);
         sb.Append("<section class=\"story\"><p class=\"kicker\">04 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
         Tile(sb, FormatMinutes(stats.LongestPlayMinutes), "Registro con más minutos", stats.LongestPlayItemName);
         Tile(sb, stats.LongestStreakDays.ToString(CultureInfo.InvariantCulture) + " días", "Tu racha más larga", null);
         Tile(sb, stats.CompletionRatePercent.ToString("0", CultureInfo.InvariantCulture) + "%", "Reproducciones con al menos el 90 % de la duración registrada (estimación)", null);
-        Tile(sb, FormatMinutes(stats.LongestViewingDayMinutes), "Tu día con más minutos registrados", null);
-        sb.Append("</div></section><section class=\"story\"><p class=\"kicker\">05 / Cobertura</p><h2>El historial disponible.</h2><p class=\"muted\">");
+        Tile(sb, FormatMinutes(stats.LongestViewingDayMinutes), "Tu día con más minutos registrados", stats.LongestViewingDayDateUtc?.ToString("dd MMM", CultureInfo.GetCultureInfo("es-ES")));
+        Tile(sb, stats.UniqueEpisodes.ToString("N0", CultureInfo.InvariantCulture), "Episodios distintos", null);
+        Tile(sb, stats.UniqueSeries.ToString("N0", CultureInfo.InvariantCulture), "Series distintas", null);
+        Tile(sb, stats.GenreDiversityCount.ToString("N0", CultureInfo.InvariantCulture), "Géneros identificados", null);
+        sb.Append("</div>");
+        if (stats.MostActiveDayDateUtc is { } activeDay)
+        {
+            sb.Append("<p class=\"muted\">Día con más registros: <strong>");
+            sb.Append(E(activeDay.ToString("dd MMM yyyy", CultureInfo.GetCultureInfo("es-ES"))));
+            sb.Append("</strong> (");
+            sb.Append(stats.MostActiveDayPlays.ToString(CultureInfo.InvariantCulture));
+            sb.Append(" registros).</p>");
+        }
+        sb.Append("</section><section class=\"story\"><p class=\"kicker\">05 / Cobertura</p><h2>El historial disponible.</h2><p class=\"muted\">");
         if (stats.CoverageStartUtc is { } start && stats.CoverageEndUtc is { } end)
         {
             sb.Append("Actividad registrada desde <strong>"); sb.Append(start.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)); sb.Append("</strong> hasta <strong>"); sb.Append(end.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)); sb.Append("</strong> (fechas UTC). No implica que exista captura continua durante todo el periodo.");
@@ -62,6 +85,67 @@ public sealed class StandaloneHtmlRenderer
         RenderInsightBars(sb, "09 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
         sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>El Arca Wrapped · Informe individual · Historial de Jellystat y metadatos de Jellyfin</footer></main></body></html>");
         return sb.ToString();
+    }
+
+    private static void RenderProfile(StringBuilder sb, ViewingProfile profile)
+    {
+        sb.Append("<section class=\"story profile\"><p class=\"kicker\">Tu estilo de visionado</p><h2>");
+        sb.Append(E(profile.Name));
+        sb.Append("</h2><p class=\"muted\">");
+        sb.Append(E(profile.Description));
+        sb.Append("</p><small class=\"muted\">Perfil orientativo calculado a partir de los registros disponibles; no es una valoración personal.</small></section>");
+    }
+
+    private static void RenderFormatSplit(StringBuilder sb, WrappedStatistics stats)
+    {
+        var movieWidth = Math.Clamp(stats.MovieViewingSharePercent, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
+        var episodeWidth = Math.Clamp(stats.EpisodeViewingSharePercent, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
+        sb.Append("<section class=\"story\"><p class=\"kicker\">Películas frente a series</p><h2>Tu mezcla audiovisual.</h2><div class=\"format-split\"><div><strong>Películas</strong><span>");
+        sb.Append(stats.MovieViewingSharePercent.ToString("0", CultureInfo.InvariantCulture));
+        sb.Append("% · ");
+        sb.Append(FormatHours(stats.MovieMinutesWatched));
+        sb.Append("</span><div class=\"format-track\"><div class=\"format-movies\" style=\"width:");
+        sb.Append(movieWidth);
+        sb.Append("%\"></div></div></div><div><strong>Episodios</strong><span>");
+        sb.Append(stats.EpisodeViewingSharePercent.ToString("0", CultureInfo.InvariantCulture));
+        sb.Append("% · ");
+        sb.Append(FormatHours(stats.EpisodeMinutesWatched));
+        sb.Append("</span><div class=\"format-track\"><div class=\"format-episodes\" style=\"width:");
+        sb.Append(episodeWidth);
+        sb.Append("%\"></div></div></div></div><p class=\"muted\">Porcentaje calculado sobre minutos registrados. Los registros sin duración positiva no aportan tiempo a esta comparación.</p></section>");
+    }
+
+    private static void RenderCalendar(StringBuilder sb, WrappedStatistics stats)
+    {
+        sb.Append("<section class=\"story\"><p class=\"kicker\">Calendario de actividad</p><h2>Cada día dejó una huella.</h2><p class=\"muted\">Intensidad según los minutos registrados por día (UTC).</p><div class=\"calendar\" role=\"img\" aria-label=\"Calendario de actividad diaria del año ");
+        sb.Append(stats.Year.ToString(CultureInfo.InvariantCulture));
+        sb.Append("\">");
+        if (stats.DailyActivity.Count > 0)
+        {
+            var firstDate = stats.DailyActivity[0].DateUtc;
+            var leadingCells = ((int)firstDate.DayOfWeek + 6) % 7;
+            for (var index = 0; index < leadingCells; index++)
+            {
+                sb.Append("<span class=\"day-empty\"></span>");
+            }
+
+            var maximum = Math.Max(1, stats.DailyActivity.Max(day => day.MinutesWatched));
+            foreach (var day in stats.DailyActivity)
+            {
+                var level = day.MinutesWatched <= 0
+                    ? 0
+                    : Math.Clamp((int)Math.Ceiling(day.MinutesWatched / maximum * 4), 1, 4);
+                var tooltip = E(CultureInfo.GetCultureInfo("es-ES"),
+                    "{0:dd MMM}: {1} registros · {2} min",
+                    day.DateUtc, day.Plays, Math.Round(day.MinutesWatched));
+                sb.Append("<span class=\"day level");
+                sb.Append(level.ToString(CultureInfo.InvariantCulture));
+                sb.Append("\" title=\"");
+                sb.Append(tooltip);
+                sb.Append("\"></span>");
+            }
+        }
+        sb.Append("</div><div class=\"calendar-legend\"><span>Menos</span><i class=\"day level0\"></i><i class=\"day level1\"></i><i class=\"day level2\"></i><i class=\"day level3\"></i><i class=\"day level4\"></i><span>Más</span></div></section>");
     }
 
     private static void RenderRank(StringBuilder sb, string kicker, string heading, IReadOnlyList<RankedItem> items)
@@ -118,6 +202,6 @@ public sealed class StandaloneHtmlRenderer
     private static string MonthShort(int month) => CultureInfo.GetCultureInfo("es-ES").DateTimeFormat.GetAbbreviatedMonthName(month).ToUpperInvariant();
 
     private const string Css = """
-      :root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--ink:#f7f4ed;--muted:#aaa7b5;--lime:#d5ff48;--pink:#ff5d9e;--line:#34343e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(100% - 32px,960px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;color:var(--muted);font-size:.75rem;letter-spacing:.1em}.brand{font-weight:900;color:var(--ink)}.brand span{color:var(--lime)}.hero{min-height:64vh;display:flex;flex-direction:column;justify-content:center;padding:42px 0}.eyebrow,.kicker{color:var(--pink);font-weight:800;letter-spacing:.15em;text-transform:uppercase;font-size:.78rem}.year{font-size:clamp(5rem,23vw,12rem);font-weight:950;line-height:.8;letter-spacing:-.1em;color:var(--lime);margin:20px 0}.hero h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.9;letter-spacing:-.08em;margin:0}.hero em{color:var(--pink);font-style:normal}.intro,.muted{color:var(--muted);max-width:700px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:55px}.stat,.tile{background:var(--panel);border-radius:16px;padding:20px;min-height:120px}.stat strong,.tile strong{display:block;color:var(--lime);font-size:clamp(1.8rem,7vw,3.4rem);line-height:1.1;overflow-wrap:anywhere}.stat span,.tile span{display:block;color:var(--muted);margin-top:10px;font-size:.88rem}.story{border-top:1px solid var(--line);padding:48px 0}.story h2{font-size:clamp(2rem,8vw,4.4rem);line-height:1;letter-spacing:-.06em;margin:12px 0 22px}.chart{background:var(--panel);padding:18px;border-radius:16px}.bars{display:flex;align-items:stretch;gap:4px;height:220px}.barwrap{flex:1;display:flex;flex-direction:column;justify-content:end;min-width:0;gap:7px}.bar{background:linear-gradient(180deg,var(--lime),#849d2d);min-height:2px;border-radius:5px 5px 0 0}.barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,var(--pink),#9e3763)}.barwrap small{text-align:center;color:var(--muted);font-size:.6rem}.insight-bars{display:grid;gap:13px;background:var(--panel);border-radius:16px;padding:18px}.insight-row{display:grid;gap:5px}.insight-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.insight-label strong{overflow-wrap:anywhere}.insight-label small{color:var(--muted);font-size:.75rem;text-align:right;white-space:nowrap}.insight-track{height:8px;background:#34343e;border-radius:99px;overflow:hidden}.insight-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lime));border-radius:99px}.rank{display:grid;gap:9px}.rankrow{display:grid;grid-template-columns:52px 28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);padding:13px;border-radius:12px}.poster,.poster-placeholder{width:52px;height:72px;object-fit:cover;border-radius:7px;background:#34343e}.poster-placeholder{display:block}.num{font-weight:900;color:var(--lime)}.rankrow strong{display:block;overflow-wrap:anywhere}.rankrow small{display:block;color:var(--muted);font-size:.78rem}.mins{font-size:.8rem;white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile strong{color:var(--blue,#73c9ff)}.tile small{display:block;font-size:.8rem;color:var(--muted);margin-top:5px}.notice{background:#282817;border:1px solid #55512c;border-radius:12px;padding:14px;color:#e9e6bd;font-size:.85rem}footer{padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}.hero{min-height:78vh}.bars{height:260px}}
+      :root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--ink:#f7f4ed;--muted:#aaa7b5;--lime:#d5ff48;--pink:#ff5d9e;--line:#34343e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(100% - 32px,960px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;color:var(--muted);font-size:.75rem;letter-spacing:.1em}.brand{font-weight:900;color:var(--ink)}.brand span{color:var(--lime)}.hero{min-height:64vh;display:flex;flex-direction:column;justify-content:center;padding:42px 0}.eyebrow,.kicker{color:var(--pink);font-weight:800;letter-spacing:.15em;text-transform:uppercase;font-size:.78rem}.year{font-size:clamp(5rem,23vw,12rem);font-weight:950;line-height:.8;letter-spacing:-.1em;color:var(--lime);margin:20px 0}.hero h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.9;letter-spacing:-.08em;margin:0}.hero em{color:var(--pink);font-style:normal}.intro,.muted{color:var(--muted);max-width:700px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:55px}.stat,.tile{background:var(--panel);border-radius:16px;padding:20px;min-height:120px}.stat strong,.tile strong{display:block;color:var(--lime);font-size:clamp(1.8rem,7vw,3.4rem);line-height:1.1;overflow-wrap:anywhere}.stat span,.tile span{display:block;color:var(--muted);margin-top:10px;font-size:.88rem}.story{border-top:1px solid var(--line);padding:48px 0}.story h2{font-size:clamp(2rem,8vw,4.4rem);line-height:1;letter-spacing:-.06em;margin:12px 0 22px}.chart{background:var(--panel);padding:18px;border-radius:16px}.bars{display:flex;align-items:stretch;gap:4px;height:220px}.barwrap{flex:1;display:flex;flex-direction:column;justify-content:end;min-width:0;gap:7px}.bar{background:linear-gradient(180deg,var(--lime),#849d2d);min-height:2px;border-radius:5px 5px 0 0}.barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,var(--pink),#9e3763)}.barwrap small{text-align:center;color:var(--muted);font-size:.6rem}.insight-bars{display:grid;gap:13px;background:var(--panel);border-radius:16px;padding:18px}.insight-row{display:grid;gap:5px}.insight-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.insight-label strong{overflow-wrap:anywhere}.insight-label small{color:var(--muted);font-size:.75rem;text-align:right;white-space:nowrap}.insight-track{height:8px;background:#34343e;border-radius:99px;overflow:hidden}.insight-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lime));border-radius:99px}.rank{display:grid;gap:9px}.rankrow{display:grid;grid-template-columns:52px 28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);padding:13px;border-radius:12px}.poster,.poster-placeholder{width:52px;height:72px;object-fit:cover;border-radius:7px;background:#34343e}.poster-placeholder{display:block}.num{font-weight:900;color:var(--lime)}.rankrow strong{display:block;overflow-wrap:anywhere}.rankrow small{display:block;color:var(--muted);font-size:.78rem}.mins{font-size:.8rem;white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile strong{color:var(--blue,#73c9ff)}.tile small{display:block;font-size:.8rem;color:var(--muted);margin-top:5px}.profile{background:linear-gradient(135deg,#211b2e,#17232d);border-radius:18px;padding:30px;margin-top:12px}.profile h2{color:var(--lime)}.format-split{display:grid;gap:18px;background:var(--panel);border-radius:16px;padding:20px}.format-split>div{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}.format-split strong{font-size:1.05rem}.format-split span{color:var(--muted);font-size:.88rem}.format-track{grid-column:1/-1;height:12px;background:#34343e;border-radius:99px;overflow:hidden}.format-movies,.format-episodes{height:100%;border-radius:99px}.format-movies{background:linear-gradient(90deg,var(--pink),#ffad73)}.format-episodes{background:linear-gradient(90deg,#73c9ff,#9d8aff)}.calendar{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:4px;overflow-x:auto;background:var(--panel);padding:18px;border-radius:16px}.day,.day-empty{width:11px;height:11px;border-radius:3px;display:block}.day-empty{background:transparent}.day{background:#34343e}.level1{background:#62733b}.level2{background:#94a942}.level3{background:#c2d94b}.level4{background:var(--lime)}.calendar-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;color:var(--muted);font-size:.72rem}.calendar-legend .day{width:10px;height:10px}.notice{background:#282817;border:1px solid #55512c;border-radius:12px;padding:14px;color:#e9e6bd;font-size:.85rem}footer{padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}.hero{min-height:78vh}.bars{height:260px}}
       """;
 }

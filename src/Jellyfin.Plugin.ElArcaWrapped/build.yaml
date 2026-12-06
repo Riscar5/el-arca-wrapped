@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.2.0.0"
+version: "0.3.0.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,6 +13,7 @@ imageUrl: "https://raw.githubusercontent.com/Riscar5/el-arca-wrapped/c8fc440706d
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.2.0.0: Replaces local SQLite playback tracking with read-only Jellystat API
-  history. Uses Jellyfin library metadata and artwork. No database or event tracking
-  owned by the plugin. Development validation build.
+  0.3.0.0: Adds a daily activity calendar, film/episode viewing split, peak dates
+  and months, improved unique-content rankings, genre diversity and a transparent
+  rule-based viewing profile. Still uses read-only Jellystat history and Jellyfin
+  metadata; no plugin-owned database or playback-event tracking. Development build.

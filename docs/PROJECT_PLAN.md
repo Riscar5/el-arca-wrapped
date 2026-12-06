@@ -25,6 +25,19 @@ Create an individual, story-driven annual viewing recap for each Jellyfin user. 
 - Removal of the plugin's SQLite session store, playback event consumers, fallback event session resolver, playback-time estimator and SQLite packaging dependencies.
 - Existing responsive standalone HTML renderer and artwork embedder retained.
 
+## Version 0.3.0 — statistics engine
+
+- Adds a complete UTC daily calendar (365/366 days), with one activity bucket per day.
+- Separates movie and episode records, unique movies/episodes/series, watched minutes and time shares.
+- Adds the peak month, the busiest activity day, and the day with the most minutes.
+- Keeps the longest individual activity record separate from the longest aggregate viewing day.
+- Ranks movies by Jellyfin item ID and series by series item ID when available; falls back to the series name when Jellystat metadata has no series ID.
+- Adds a rule-based, explicitly indicative viewing profile. It is not a personality assessment and requires at least five activity records.
+- Genre totals can overlap because one item may have multiple genres; they must not be presented as shares that sum to 100%.
+- Keeps all calendar, month, weekday and hour grouping in UTC in this version. Local-time conversion remains a later improvement.
+
+The profile rules are deterministic: fewer than five records means insufficient data; repeated-item records at or above 35% with at least three repeats means Repetidor; episode minutes at or above 65% with at least eight episode records means Seriéfilo; movie minutes at or above 65% with at least three movie records means Cinéfilo; otherwise five or more genres with at least 80% unique-item ratio means Explorador; a minimum 30% share for both formats means Equilibrado; remaining profiles are A tu ritmo. These labels describe only the selected year's recorded activity.
+
 ## Source/API assumptions to validate
 
 1. Jellystat's /api/getUserHistory returns a pages count and results array and accepts the ActivityDateInserted date-range filter.
@@ -54,6 +67,11 @@ The assumptions above are confirmed against the Jellystat public source/API impl
 - This is a development branch, not a stable release. Do not install it until CI passes and the admin chooses to run the reversible test.
 
 ## Later improvements (after live validation)
+
+- Add configurable local timezone support (prefer the Jellyfin host timezone only if it can be resolved reliably).
+- Improve story layout and visual storytelling in version 0.4.0, using the new statistics without implying that activity rows are complete sessions.
+- Add animation and progressive story transitions in version 0.5.0, respecting reduced-motion preferences.
+- Consider multi-year comparisons in version 0.6.0 only when Jellystat history coverage is sufficient and comparable.
 
 - Validate time-range filtering and user ID representation against the installed Jellystat version.
 - Consider a local timezone setting based on Jellyfin/server timezone.

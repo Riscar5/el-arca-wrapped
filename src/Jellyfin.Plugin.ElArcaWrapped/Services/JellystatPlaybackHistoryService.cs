@@ -120,6 +120,7 @@ public sealed class JellystatPlaybackHistoryService
                 RuntimeTicks = runtimeTicks,
                 WatchedTicks = watchedTicks,
                 PlayedToCompletion = completedEstimate,
+                SeriesId = isEpisode ? entry.NowPlayingItemId : null,
                 SeriesName = isEpisode
                     ? FirstNonEmpty(episode?.SeriesName, entry.SeriesName)
                     : null,
