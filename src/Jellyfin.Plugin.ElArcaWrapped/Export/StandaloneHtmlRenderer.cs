@@ -8,16 +8,24 @@ namespace Jellyfin.Plugin.ElArcaWrapped.Export;
 /// <summary>Renders a responsive, self-contained annual recap without external assets.</summary>
 public sealed class StandaloneHtmlRenderer
 {
-    public string Render(WrappedReportData report)
+    public string Render(WrappedReportData report, string? serverLogoDataUri = null)
     {
         ArgumentNullException.ThrowIfNull(report);
         var stats = report.Statistics;
+        var safeServerLogo = ValidateServerLogoDataUri(serverLogoDataUri);
         var sb = new StringBuilder();
         sb.Append("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"theme-color\" content=\"#101014\"><title>El Arca Wrapped ");
         sb.Append(report.Year.ToString(CultureInfo.InvariantCulture));
         sb.Append("</title><style>");
         sb.Append(Css);
-        sb.Append("</style></head><body><main class=\"wrap\"><header><div class=\"brand\">EL ARCA <span>WRAPPED</span></div><small>RESUMEN ANUAL</small></header><section class=\"hero\"><p class=\"eyebrow\">Tu año en Jellyfin</p><div class=\"year\">");
+        sb.Append("</style></head><body><main class=\"wrap\"><header><div class=\"brand-row\">");
+        if (safeServerLogo is not null)
+        {
+            sb.Append("<img class=\"server-logo\" alt=\"Logotipo del servidor\" src=\"");
+            sb.Append(safeServerLogo);
+            sb.Append("\" />");
+        }
+        sb.Append("<div class=\"brand\">EL ARCA <span>WRAPPED</span></div></div><small>RESUMEN ANUAL</small></header><section class=\"hero\"><p class=\"eyebrow\">Tu año en Jellyfin</p><div class=\"year\">");
         sb.Append(report.Year.ToString(CultureInfo.InvariantCulture));
         sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Este es el resumen de visionado de <strong>");
         sb.Append(E(report.DisplayName));
@@ -83,8 +91,59 @@ public sealed class StandaloneHtmlRenderer
         RenderInsightBars(sb, "07 / Décadas", "De qué décadas fueron tus películas", stats.MovieDecades.Select(item => ($"{item.Decade}s", item.MinutesWatched, item.Plays)));
         RenderInsightBars(sb, "08 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
         RenderInsightBars(sb, "09 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
-        sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>El Arca Wrapped · Informe individual · Historial de Jellystat y metadatos de Jellyfin</footer></main></body></html>");
+        sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>");
+        var productLogo = GetProductLogoDataUri();
+        if (productLogo is not null)
+        {
+            sb.Append("<img class=\"product-logo\" alt=\"Jellyfin Wrapped\" src=\"");
+            sb.Append(productLogo);
+            sb.Append("\" />");
+        }
+        sb.Append("<small>Generated with Jellyfin Wrapped. All rights reserved.</small></footer></main></body></html>");
         return sb.ToString();
+    }
+
+    private static string? ValidateServerLogoDataUri(string? value)
+    {
+        const string prefix = "data:image/png;base64,";
+        const int maxEncodedLength = 700_000;
+        const int maxBytes = 512 * 1024;
+        ReadOnlySpan<byte> pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+
+        if (string.IsNullOrWhiteSpace(value)
+            || value.Length > maxEncodedLength
+            || !value.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        try
+        {
+            var bytes = Convert.FromBase64String(value[prefix.Length..]);
+            return bytes.Length > 0
+                && bytes.Length <= maxBytes
+                && bytes.AsSpan().StartsWith(pngSignature)
+                    ? prefix + Convert.ToBase64String(bytes)
+                    : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    private static string? GetProductLogoDataUri()
+    {
+        const string resourceName = "Jellyfin.Plugin.ElArcaWrapped.Assets.logo-horizontal.svg";
+        using var stream = typeof(StandaloneHtmlRenderer).Assembly.GetManifestResourceStream(resourceName);
+        if (stream is null || stream.Length <= 0 || stream.Length > 64 * 1024)
+        {
+            return null;
+        }
+
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        return "data:image/svg+xml;base64," + Convert.ToBase64String(memory.ToArray());
     }
 
     private static void RenderProfile(StringBuilder sb, ViewingProfile profile)
@@ -202,6 +261,6 @@ public sealed class StandaloneHtmlRenderer
     private static string MonthShort(int month) => CultureInfo.GetCultureInfo("es-ES").DateTimeFormat.GetAbbreviatedMonthName(month).ToUpperInvariant();
 
     private const string Css = """
-      :root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--ink:#f7f4ed;--muted:#aaa7b5;--lime:#d5ff48;--pink:#ff5d9e;--line:#34343e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(100% - 32px,960px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;color:var(--muted);font-size:.75rem;letter-spacing:.1em}.brand{font-weight:900;color:var(--ink)}.brand span{color:var(--lime)}.hero{min-height:64vh;display:flex;flex-direction:column;justify-content:center;padding:42px 0}.eyebrow,.kicker{color:var(--pink);font-weight:800;letter-spacing:.15em;text-transform:uppercase;font-size:.78rem}.year{font-size:clamp(5rem,23vw,12rem);font-weight:950;line-height:.8;letter-spacing:-.1em;color:var(--lime);margin:20px 0}.hero h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.9;letter-spacing:-.08em;margin:0}.hero em{color:var(--pink);font-style:normal}.intro,.muted{color:var(--muted);max-width:700px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:55px}.stat,.tile{background:var(--panel);border-radius:16px;padding:20px;min-height:120px}.stat strong,.tile strong{display:block;color:var(--lime);font-size:clamp(1.8rem,7vw,3.4rem);line-height:1.1;overflow-wrap:anywhere}.stat span,.tile span{display:block;color:var(--muted);margin-top:10px;font-size:.88rem}.story{border-top:1px solid var(--line);padding:48px 0}.story h2{font-size:clamp(2rem,8vw,4.4rem);line-height:1;letter-spacing:-.06em;margin:12px 0 22px}.chart{background:var(--panel);padding:18px;border-radius:16px}.bars{display:flex;align-items:stretch;gap:4px;height:220px}.barwrap{flex:1;display:flex;flex-direction:column;justify-content:end;min-width:0;gap:7px}.bar{background:linear-gradient(180deg,var(--lime),#849d2d);min-height:2px;border-radius:5px 5px 0 0}.barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,var(--pink),#9e3763)}.barwrap small{text-align:center;color:var(--muted);font-size:.6rem}.insight-bars{display:grid;gap:13px;background:var(--panel);border-radius:16px;padding:18px}.insight-row{display:grid;gap:5px}.insight-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.insight-label strong{overflow-wrap:anywhere}.insight-label small{color:var(--muted);font-size:.75rem;text-align:right;white-space:nowrap}.insight-track{height:8px;background:#34343e;border-radius:99px;overflow:hidden}.insight-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lime));border-radius:99px}.rank{display:grid;gap:9px}.rankrow{display:grid;grid-template-columns:52px 28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);padding:13px;border-radius:12px}.poster,.poster-placeholder{width:52px;height:72px;object-fit:cover;border-radius:7px;background:#34343e}.poster-placeholder{display:block}.num{font-weight:900;color:var(--lime)}.rankrow strong{display:block;overflow-wrap:anywhere}.rankrow small{display:block;color:var(--muted);font-size:.78rem}.mins{font-size:.8rem;white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile strong{color:var(--blue,#73c9ff)}.tile small{display:block;font-size:.8rem;color:var(--muted);margin-top:5px}.profile{background:linear-gradient(135deg,#211b2e,#17232d);border-radius:18px;padding:30px;margin-top:12px}.profile h2{color:var(--lime)}.format-split{display:grid;gap:18px;background:var(--panel);border-radius:16px;padding:20px}.format-split>div{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}.format-split strong{font-size:1.05rem}.format-split span{color:var(--muted);font-size:.88rem}.format-track{grid-column:1/-1;height:12px;background:#34343e;border-radius:99px;overflow:hidden}.format-movies,.format-episodes{height:100%;border-radius:99px}.format-movies{background:linear-gradient(90deg,var(--pink),#ffad73)}.format-episodes{background:linear-gradient(90deg,#73c9ff,#9d8aff)}.calendar{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:4px;overflow-x:auto;background:var(--panel);padding:18px;border-radius:16px}.day,.day-empty{width:11px;height:11px;border-radius:3px;display:block}.day-empty{background:transparent}.day{background:#34343e}.level1{background:#62733b}.level2{background:#94a942}.level3{background:#c2d94b}.level4{background:var(--lime)}.calendar-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;color:var(--muted);font-size:.72rem}.calendar-legend .day{width:10px;height:10px}.notice{background:#282817;border:1px solid #55512c;border-radius:12px;padding:14px;color:#e9e6bd;font-size:.85rem}footer{padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}.hero{min-height:78vh}.bars{height:260px}}
+      :root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--ink:#f7f4ed;--muted:#aaa7b5;--lime:#d5ff48;--pink:#ff5d9e;--line:#34343e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(100% - 32px,960px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0;color:var(--muted);font-size:.75rem;letter-spacing:.1em}.brand-row{display:flex;align-items:center;gap:14px;min-width:0}.server-logo{display:block;max-width:180px;max-height:64px;width:auto;height:auto;object-fit:contain;border-radius:8px}.brand{font-weight:900;color:var(--ink)}.brand span{color:var(--lime)}.hero{min-height:64vh;display:flex;flex-direction:column;justify-content:center;padding:42px 0}.eyebrow,.kicker{color:var(--pink);font-weight:800;letter-spacing:.15em;text-transform:uppercase;font-size:.78rem}.year{font-size:clamp(5rem,23vw,12rem);font-weight:950;line-height:.8;letter-spacing:-.1em;color:var(--lime);margin:20px 0}.hero h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.9;letter-spacing:-.08em;margin:0}.hero em{color:var(--pink);font-style:normal}.intro,.muted{color:var(--muted);max-width:700px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:55px}.stat,.tile{background:var(--panel);border-radius:16px;padding:20px;min-height:120px}.stat strong,.tile strong{display:block;color:var(--lime);font-size:clamp(1.8rem,7vw,3.4rem);line-height:1.1;overflow-wrap:anywhere}.stat span,.tile span{display:block;color:var(--muted);margin-top:10px;font-size:.88rem}.story{border-top:1px solid var(--line);padding:48px 0}.story h2{font-size:clamp(2rem,8vw,4.4rem);line-height:1;letter-spacing:-.06em;margin:12px 0 22px}.chart{background:var(--panel);padding:18px;border-radius:16px}.bars{display:flex;align-items:stretch;gap:4px;height:220px}.barwrap{flex:1;display:flex;flex-direction:column;justify-content:end;min-width:0;gap:7px}.bar{background:linear-gradient(180deg,var(--lime),#849d2d);min-height:2px;border-radius:5px 5px 0 0}.barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,var(--pink),#9e3763)}.barwrap small{text-align:center;color:var(--muted);font-size:.6rem}.insight-bars{display:grid;gap:13px;background:var(--panel);border-radius:16px;padding:18px}.insight-row{display:grid;gap:5px}.insight-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.insight-label strong{overflow-wrap:anywhere}.insight-label small{color:var(--muted);font-size:.75rem;text-align:right;white-space:nowrap}.insight-track{height:8px;background:#34343e;border-radius:99px;overflow:hidden}.insight-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lime));border-radius:99px}.rank{display:grid;gap:9px}.rankrow{display:grid;grid-template-columns:52px 28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);padding:13px;border-radius:12px}.poster,.poster-placeholder{width:52px;height:72px;object-fit:cover;border-radius:7px;background:#34343e}.poster-placeholder{display:block}.num{font-weight:900;color:var(--lime)}.rankrow strong{display:block;overflow-wrap:anywhere}.rankrow small{display:block;color:var(--muted);font-size:.78rem}.mins{font-size:.8rem;white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile strong{color:var(--blue,#73c9ff)}.tile small{display:block;font-size:.8rem;color:var(--muted);margin-top:5px}.profile{background:linear-gradient(135deg,#211b2e,#17232d);border-radius:18px;padding:30px;margin-top:12px}.profile h2{color:var(--lime)}.format-split{display:grid;gap:18px;background:var(--panel);border-radius:16px;padding:20px}.format-split>div{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}.format-split strong{font-size:1.05rem}.format-split span{color:var(--muted);font-size:.88rem}.format-track{grid-column:1/-1;height:12px;background:#34343e;border-radius:99px;overflow:hidden}.format-movies,.format-episodes{height:100%;border-radius:99px}.format-movies{background:linear-gradient(90deg,var(--pink),#ffad73)}.format-episodes{background:linear-gradient(90deg,#73c9ff,#9d8aff)}.calendar{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:4px;overflow-x:auto;background:var(--panel);padding:18px;border-radius:16px}.day,.day-empty{width:11px;height:11px;border-radius:3px;display:block}.day-empty{background:transparent}.day{background:#34343e}.level1{background:#62733b}.level2{background:#94a942}.level3{background:#c2d94b}.level4{background:var(--lime)}.calendar-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;color:var(--muted);font-size:.72rem}.calendar-legend .day{width:10px;height:10px}.notice{background:#282817;border:1px solid #55512c;border-radius:12px;padding:14px;color:#e9e6bd;font-size:.85rem}footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;text-align:center}.product-logo{display:block;width:min(220px,70%);height:auto;max-height:70px;object-fit:contain;opacity:.82}footer small{font-size:.72rem;letter-spacing:.02em}@media(max-width:480px){header{align-items:flex-start}header>small{white-space:nowrap;margin-top:8px}.server-logo{max-width:112px;max-height:50px}.brand-row{gap:8px}.brand{font-size:.7rem}}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}.hero{min-height:78vh}.bars{height:260px}}
       """;
 }
