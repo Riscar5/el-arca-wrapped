@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "guid": "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7",
+    "name": "El Arca Wrapped",
+    "description": "Personal annual viewing recaps using Jellystat playback history and Jellyfin metadata.",
+    "overview": "Create individual annual viewing recaps with statistics and standalone HTML exports.",
+    "owner": "Riscar5",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/Riscar5/el-arca-wrapped/main/src/Jellyfin.Plugin.ElArcaWrapped/image.svg",
+    "versions": []
+  }
+]
