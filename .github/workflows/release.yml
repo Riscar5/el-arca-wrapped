@@ -1,0 +1,128 @@
+name: Publish Jellyfin plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-el-arca-wrapped-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Verify that the tagged commit is on main
+        shell: bash
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Release tags must point to a commit already merged into main. No release was published."
+            exit 1
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install manifest metadata parser
+        run: python3 -m pip install --user 'PyYAML>=5.4,<7'
+
+      - name: Verify release tag matches plugin version
+        shell: bash
+        run: |
+          VERSION="$(python3 -c 'import yaml; print(yaml.safe_load(open("src/Jellyfin.Plugin.ElArcaWrapped/build.yaml", encoding="utf-8"))["version"])')"
+          EXPECTED_TAG="v${VERSION}"
+          if [[ "$GITHUB_REF_NAME" != "$EXPECTED_TAG" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match build.yaml version $VERSION (expected $EXPECTED_TAG)."
+            exit 1
+          fi
+          echo "PLUGIN_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+
+      - name: Restore
+        run: dotnet restore tests/Jellyfin.Plugin.ElArcaWrapped.Tests/Jellyfin.Plugin.ElArcaWrapped.Tests.csproj
+
+      - name: Build plugin
+        run: dotnet build src/Jellyfin.Plugin.ElArcaWrapped/Jellyfin.Plugin.ElArcaWrapped.csproj --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test tests/Jellyfin.Plugin.ElArcaWrapped.Tests/Jellyfin.Plugin.ElArcaWrapped.Tests.csproj --configuration Release --no-restore
+
+      - name: Package plugin
+        id: package
+        uses: oddstr13/jellyfin-plugin-repository-manager@9497a0a499416cc572ed2e07a391d9f943a37b4d
+        with:
+          path: ./src/Jellyfin.Plugin.ElArcaWrapped
+          dotnet-target: net10.0
+          output: ./artifacts
+
+      - name: Validate package file
+        shell: bash
+        env:
+          PACKAGE_PATH: ${{ steps.package.outputs.artifact }}
+        run: |
+          if [[ -z "$PACKAGE_PATH" || ! -s "$PACKAGE_PATH" ]]; then
+            echo "::error::JPRM did not produce a plugin ZIP package."
+            exit 1
+          fi
+          echo "PACKAGE_PATH=$PACKAGE_PATH" >> "$GITHUB_ENV"
+          echo "Package: $PACKAGE_PATH"
+          sha256sum "$PACKAGE_PATH"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$PACKAGE_PATH" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$PACKAGE_PATH" \
+              --verify-tag \
+              --title "El Arca Wrapped $PLUGIN_VERSION" \
+              --generate-notes
+          fi
+
+      - name: Checkout main for the Jellyfin manifest
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: manifest-repo
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update Jellyfin plugin manifest
+        shell: bash
+        run: |
+          python3 tools/update_manifest.py \
+            --manifest manifest-repo/manifest.json \
+            --build-yaml src/Jellyfin.Plugin.ElArcaWrapped/build.yaml \
+            --project-dir src/Jellyfin.Plugin.ElArcaWrapped \
+            --package "$PACKAGE_PATH" \
+            --repository "$GITHUB_REPOSITORY" \
+            --release-tag "$RELEASE_TAG"
+
+      - name: Commit and publish manifest
+        working-directory: manifest-repo
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if git diff --cached --quiet; then
+            echo "Manifest already contains this release; nothing to commit."
+          else
+            git commit -m "chore: publish El Arca Wrapped $PLUGIN_VERSION to Jellyfin manifest [skip ci]"
+            git push origin HEAD:main
+          fi
