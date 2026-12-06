@@ -38,4 +38,45 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("poster", html);
         Assert.Contains("data:image/jpeg;base64,AA==", html);
     }
+
+    [Fact]
+    public void AddsServerLogoAndJellyfinWrappedBrandingToStandaloneHtml()
+    {
+        var record = new PlaybackRecord
+        {
+            UserId = "u1", ItemId = "movie1", ItemName = "Film", ItemType = "Movie",
+            StartedAtUtc = new DateTimeOffset(2026, 2, 1, 20, 0, 0, TimeSpan.Zero),
+            EndedAtUtc = new DateTimeOffset(2026, 2, 1, 21, 0, 0, TimeSpan.Zero),
+            RuntimeTicks = TimeSpan.FromHours(1).Ticks, WatchedTicks = TimeSpan.FromHours(1).Ticks,
+            PlayedToCompletion = true, ProductionYear = 2024, Genres = ["Drama"]
+        };
+        var stats = WrappedStatisticsCalculator.Calculate([record], "u1", 2026);
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+        const string serverLogo = "data:image/png;base64,iVBORw0KGgo=";
+
+        var html = new StandaloneHtmlRenderer().Render(report, serverLogo);
+
+        Assert.Contains("<img class=\"server-logo\"", html, StringComparison.Ordinal);
+        Assert.Contains(serverLogo, html, StringComparison.Ordinal);
+        Assert.Contains("Generated with Jellyfin Wrapped. All rights reserved.", html, StringComparison.Ordinal);
+        Assert.Contains("data:image/svg+xml;base64,", html, StringComparison.Ordinal);
+        Assert.Contains("Jellyfin Wrapped", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RejectsNonPngServerLogoDataUri()
+    {
+        var report = WrappedReportDataFactory.Create(
+            WrappedStatisticsCalculator.Calculate([], "u1", 2026),
+            "User",
+            DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(
+            report,
+            "data:image/svg+xml,<svg onload=alert(1)>");
+
+        Assert.DoesNotContain("<img class=\"server-logo\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<svg onload=alert(1)>", html, StringComparison.Ordinal);
+        Assert.Contains("Generated with Jellyfin Wrapped. All rights reserved.", html, StringComparison.Ordinal);
+    }
 }
