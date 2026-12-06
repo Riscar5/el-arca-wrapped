@@ -28,6 +28,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Validate manifest publisher syntax
+        run: python3 -m py_compile tools/update_manifest.py
+
       - name: Restore
         run: dotnet restore tests/Jellyfin.Plugin.ElArcaWrapped.Tests/Jellyfin.Plugin.ElArcaWrapped.Tests.csproj
 

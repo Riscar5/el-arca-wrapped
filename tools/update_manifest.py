@@ -15,7 +15,7 @@ import yaml
 
 
 def version_key(value: str) -> tuple[int, ...]:
-    if not re.fullmatch(r"\\d+(?:\\.\\d+)*", value):
+    if not re.fullmatch(r"\d+(?:\.\d+)*", value):
         raise ValueError(f"Unsupported numeric plugin version: {value!r}")
     return tuple(int(part) for part in value.split("."))
 
@@ -123,7 +123,7 @@ def main() -> None:
 
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
