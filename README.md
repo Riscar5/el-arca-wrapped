@@ -1,4 +1,4 @@
-# Jellyfin Wrapped — El Arca Wrapped
+# Jellyfin Wrapped
 
 **Turn your Jellyfin viewing history into a personalised yearly experience.**
 
