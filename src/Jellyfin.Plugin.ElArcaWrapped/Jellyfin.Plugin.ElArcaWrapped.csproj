@@ -7,9 +7,9 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <AssemblyName>Jellyfin.Plugin.ElArcaWrapped</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.ElArcaWrapped</RootNamespace>
-    <Version>0.3.0</Version>
-    <AssemblyVersion>0.3.0.0</AssemblyVersion>
-    <FileVersion>0.3.0.0</FileVersion>
+    <Version>0.3.1</Version>
+    <AssemblyVersion>0.3.1.0</AssemblyVersion>
+    <FileVersion>0.3.1.0</FileVersion>
     <Description>Personalized annual viewing recaps powered by Jellystat history.</Description>
   </PropertyGroup>
 
@@ -28,5 +28,6 @@
   <ItemGroup>
     <None Remove="Configuration/configPage.html" />
     <EmbeddedResource Include="Configuration/configPage.html" />
+    <EmbeddedResource Include="Assets/logo-horizontal.svg" />
   </ItemGroup>
 </Project>
