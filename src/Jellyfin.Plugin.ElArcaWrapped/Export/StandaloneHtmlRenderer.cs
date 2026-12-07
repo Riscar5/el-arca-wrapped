@@ -66,8 +66,8 @@ public sealed class StandaloneHtmlRenderer
             "02 / Tus películas",
             "Películas a las que has vuelto",
             stats.TopMovies,
-            "No hay películas con dos o más registros de actividad en este periodo.",
-            "Ordenadas por número de registros del historial de Jellystat. Los días distintos permiten ver si has vuelto a ellas en fechas diferentes.");
+            "No hay películas con actividad registrada en dos o más días distintos durante este periodo.",
+            "Ordenadas por número de días distintos con actividad registrada en Jellystat; también se muestran sus registros y minutos acumulados. Son indicios de repetición, no una confirmación de visionados completos.");
         RenderRank(
             sb,
             "03 / Tus favoritas",
