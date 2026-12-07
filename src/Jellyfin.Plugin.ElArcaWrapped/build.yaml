@@ -14,7 +14,7 @@ artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
   0.3.2.0: Fixes the installed plugin icon metadata, improves the report brand lockup,
-  labels the daily activity calendar, ranks films by repeated activity records, adds
+  labels the daily activity calendar, ranks repeated films by distinct activity days, adds
   Jellyfin per-user movie favourites, and improves genre metadata from TV series.
   Playback history remains read-only from Jellystat; no plugin-owned database or
   playback-event tracking. Development build.
