@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main, develop, 'feature/**' ]
+    branches: [ main, develop, 'feature/**', 'hotfix/**' ]
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -92,7 +92,7 @@ jobs:
           dotnet-target: net10.0
 
       # Keep the SVG available to Jellyfin after installation, not only in the catalogue.
-      # Validation-only branch: exercise the exact 0.3.2.0 candidate and all tests.
+      # Hotfix validation: exercise this exact candidate and all regression tests.
       - name: Patch installed-plugin icon metadata
         run: python3 tools/patch_plugin_image.py artifacts
 
