@@ -68,6 +68,9 @@ jobs:
           dotnet-target: net10.0
           output: ./artifacts
 
+      - name: Patch installed-plugin icon metadata
+        run: python3 tools/patch_plugin_image.py artifacts
+
       - name: Validate package file
         shell: bash
         env:
