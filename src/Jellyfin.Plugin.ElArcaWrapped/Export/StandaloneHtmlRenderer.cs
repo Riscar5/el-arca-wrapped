@@ -76,7 +76,7 @@ public sealed class StandaloneHtmlRenderer
             "No hay películas marcadas como favoritas que aparezcan en el historial de este año.",
             "La marca de favorita se consulta en los datos personales del usuario seleccionado en Jellyfin."); 
         RenderRank(sb, "04 / Tus series", "Series con más tiempo de visionado registrado", stats.TopSeries);
-        sb.Append("<section class=\"story\"><p class=\"kicker\">04 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
+        sb.Append("<section class=\"story\"><p class=\"kicker\">05 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
         Tile(sb, FormatMinutes(stats.LongestPlayMinutes), "Registro con más minutos", stats.LongestPlayItemName);
         Tile(sb, stats.LongestStreakDays.ToString(CultureInfo.InvariantCulture) + " días", "Tu racha más larga", null);
         Tile(sb, stats.CompletionRatePercent.ToString("0", CultureInfo.InvariantCulture) + "%", "Reproducciones con al menos el 90 % de la duración registrada (estimación)", null);
@@ -93,7 +93,7 @@ public sealed class StandaloneHtmlRenderer
             sb.Append(stats.MostActiveDayPlays.ToString(CultureInfo.InvariantCulture));
             sb.Append(" registros).</p>");
         }
-        sb.Append("</section><section class=\"story\"><p class=\"kicker\">05 / Cobertura</p><h2>El historial disponible.</h2><p class=\"muted\">");
+        sb.Append("</section><section class=\"story\"><p class=\"kicker\">06 / Cobertura</p><h2>El historial disponible.</h2><p class=\"muted\">");
         if (stats.CoverageStartUtc is { } start && stats.CoverageEndUtc is { } end)
         {
             sb.Append("Actividad registrada desde <strong>"); sb.Append(start.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)); sb.Append("</strong> hasta <strong>"); sb.Append(end.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)); sb.Append("</strong> (fechas UTC). No implica que exista captura continua durante todo el periodo.");
@@ -101,9 +101,9 @@ public sealed class StandaloneHtmlRenderer
         else sb.Append("No hay actividad registrada para este año.");
         sb.Append("</p></section>");
         RenderGenreBars(sb, stats.TopGenres);
-        RenderInsightBars(sb, "07 / Décadas", "De qué décadas fueron tus películas", stats.MovieDecades.Select(item => ($"{item.Decade}s", item.MinutesWatched, item.Plays)));
-        RenderInsightBars(sb, "08 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
-        RenderInsightBars(sb, "09 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
+        RenderInsightBars(sb, "08 / Décadas", "De qué décadas fueron tus películas", stats.MovieDecades.Select(item => ($"{item.Decade}s", item.MinutesWatched, item.Plays)));
+        RenderInsightBars(sb, "09 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
+        RenderInsightBars(sb, "10 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
         sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>");
         var productLogo = GetProductLogoDataUri();
         if (productLogo is not null)
@@ -304,7 +304,7 @@ public sealed class StandaloneHtmlRenderer
 
     private static void RenderGenreBars(StringBuilder sb, IReadOnlyList<GenreActivity> genres)
     {
-        sb.Append("<section class=\"story\"><p class=\"kicker\">06 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por número de registros que incluyen cada etiqueta. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
+        sb.Append("<section class=\"story\"><p class=\"kicker\">07 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por número de registros que incluyen cada etiqueta. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
         if (genres.Count == 0)
         {
             sb.Append("<p class=\"muted\">No hay etiquetas de género disponibles en la biblioteca para este periodo.</p></section>");
