@@ -25,7 +25,7 @@ public sealed class StandaloneHtmlRenderer
             sb.Append(safeServerLogo);
             sb.Append("\" />");
         }
-        sb.Append("<div class=\"brand\">EL ARCA <span>WRAPPED</span></div></div><small>RESUMEN ANUAL</small></header><section class=\"hero\"><p class=\"eyebrow\">Tu año en Jellyfin</p><div class=\"year\">");
+        sb.Append("<div class=\"brand\"><span class=\"brand-top\">EL ARCA</span><span class=\"brand-main\">WRAPPED</span></div></div><small>RESUMEN ANUAL</small></header><section class=\"hero\"><p class=\"eyebrow\">Tu año en Jellyfin</p><div class=\"year\">");
         sb.Append(report.Year.ToString(CultureInfo.InvariantCulture));
         sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Este es el resumen de visionado de <strong>");
         sb.Append(E(report.DisplayName));
@@ -61,8 +61,21 @@ public sealed class StandaloneHtmlRenderer
         }
         sb.Append("</p></section>");
         RenderCalendar(sb, stats);
-        RenderRank(sb, "02 / Tus películas", "Películas que más tiempo ocuparon tu pantalla", stats.TopMovies);
-        RenderRank(sb, "03 / Tus series", "Series con más tiempo de visionado registrado", stats.TopSeries);
+        RenderRank(
+            sb,
+            "02 / Tus películas",
+            "Películas a las que has vuelto",
+            stats.TopMovies,
+            "No hay películas con dos o más registros de actividad en este periodo.",
+            "Ordenadas por número de registros del historial de Jellystat. Los días distintos permiten ver si has vuelto a ellas en fechas diferentes.");
+        RenderRank(
+            sb,
+            "03 / Tus favoritas",
+            "Favoritas que también has visto este año",
+            stats.FavoriteMovies,
+            "No hay películas marcadas como favoritas que aparezcan en el historial de este año.",
+            "La marca de favorita se consulta en los datos personales del usuario seleccionado en Jellyfin."); 
+        RenderRank(sb, "04 / Tus series", "Series con más tiempo de visionado registrado", stats.TopSeries);
         sb.Append("<section class=\"story\"><p class=\"kicker\">04 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
         Tile(sb, FormatMinutes(stats.LongestPlayMinutes), "Registro con más minutos", stats.LongestPlayItemName);
         Tile(sb, stats.LongestStreakDays.ToString(CultureInfo.InvariantCulture) + " días", "Tu racha más larga", null);
@@ -87,7 +100,7 @@ public sealed class StandaloneHtmlRenderer
         }
         else sb.Append("No hay actividad registrada para este año.");
         sb.Append("</p></section>");
-        RenderInsightBars(sb, "06 / Tus géneros", "Los géneros que más te acompañaron", stats.TopGenres.Select(item => (item.Genre, item.MinutesWatched, item.Plays)));
+        RenderGenreBars(sb, stats.TopGenres);
         RenderInsightBars(sb, "07 / Décadas", "De qué décadas fueron tus películas", stats.MovieDecades.Select(item => ($"{item.Decade}s", item.MinutesWatched, item.Plays)));
         RenderInsightBars(sb, "08 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
         RenderInsightBars(sb, "09 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
@@ -176,53 +189,145 @@ public sealed class StandaloneHtmlRenderer
 
     private static void RenderCalendar(StringBuilder sb, WrappedStatistics stats)
     {
-        sb.Append("<section class=\"story\"><p class=\"kicker\">Calendario de actividad</p><h2>Cada día dejó una huella.</h2><p class=\"muted\">Intensidad según los minutos registrados por día (UTC).</p><div class=\"calendar\" role=\"img\" aria-label=\"Calendario de actividad diaria del año ");
+        var days = stats.DailyActivity.OrderBy(day => day.DateUtc).ToArray();
+        var firstDate = new DateTime(stats.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var leadingCells = ((int)firstDate.DayOfWeek + 6) % 7;
+        var weekCount = Math.Max(1, (leadingCells + days.Length + 6) / 7);
+
+        sb.Append("<section class=\"story\"><p class=\"kicker\">Calendario de actividad</p><h2>Tu año, día a día.</h2><p class=\"muted\">Cada columna representa una semana. L = lunes, D = domingo. El color muestra los minutos registrados; pasa el cursor por un día para consultar su fecha y detalle.</p>");
+        sb.Append("<div class=\"calendar-layout\"><div class=\"calendar-days\" aria-hidden=\"true\"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class=\"calendar-scroll\">");
+        sb.Append("<div class=\"calendar-months\" style=\"--weeks:");
+        sb.Append(weekCount.ToString(CultureInfo.InvariantCulture));
+        sb.Append("\">");
+        for (var month = 1; month <= 12; month++)
+        {
+            var monthStart = new DateTime(stats.Year, month, 1, 0, 0, 0, DateTimeKind.Utc);
+            var week = ((leadingCells + (monthStart - firstDate).Days) / 7) + 1;
+            sb.Append("<span style=\"grid-column:");
+            sb.Append(week.ToString(CultureInfo.InvariantCulture));
+            sb.Append("\">");
+            sb.Append(E(MonthShort(month)));
+            sb.Append("</span>");
+        }
+        sb.Append("</div><div class=\"calendar\" style=\"--weeks:");
+        sb.Append(weekCount.ToString(CultureInfo.InvariantCulture));
+        sb.Append("\" aria-label=\"Actividad diaria de ");
         sb.Append(stats.Year.ToString(CultureInfo.InvariantCulture));
         sb.Append("\">");
-        if (stats.DailyActivity.Count > 0)
-        {
-            var firstDate = stats.DailyActivity[0].DateUtc;
-            var leadingCells = ((int)firstDate.DayOfWeek + 6) % 7;
-            for (var index = 0; index < leadingCells; index++)
-            {
-                sb.Append("<span class=\"day-empty\"></span>");
-            }
 
-            var maximum = Math.Max(1, stats.DailyActivity.Max(day => day.MinutesWatched));
-            foreach (var day in stats.DailyActivity)
-            {
-                var level = day.MinutesWatched <= 0
-                    ? 0
-                    : Math.Clamp((int)Math.Ceiling(day.MinutesWatched / maximum * 4), 1, 4);
-                var tooltip = E(CultureInfo.GetCultureInfo("es-ES"),
-                    "{0:dd MMM}: {1} registros · {2} min",
-                    day.DateUtc, day.Plays, Math.Round(day.MinutesWatched));
-                sb.Append("<span class=\"day level");
-                sb.Append(level.ToString(CultureInfo.InvariantCulture));
-                sb.Append("\" title=\"");
-                sb.Append(tooltip);
-                sb.Append("\"></span>");
-            }
+        var maximum = Math.Max(1, days.Length == 0 ? 0 : days.Max(day => day.MinutesWatched));
+        for (var index = 0; index < days.Length; index++)
+        {
+            var day = days[index];
+            var level = day.MinutesWatched <= 0
+                ? 0
+                : Math.Clamp((int)Math.Ceiling(day.MinutesWatched / maximum * 4), 1, 4);
+            var week = ((leadingCells + index) / 7) + 1;
+            var weekday = ((int)day.DateUtc.DayOfWeek + 6) % 7 + 1;
+            var tooltip = E(CultureInfo.GetCultureInfo("es-ES"),
+                "{0:dd MMM yyyy}: {1} registros · {2} min",
+                day.DateUtc, day.Plays, Math.Round(day.MinutesWatched));
+            sb.Append("<span class=\"day level");
+            sb.Append(level.ToString(CultureInfo.InvariantCulture));
+            sb.Append("\" style=\"grid-column:");
+            sb.Append(week.ToString(CultureInfo.InvariantCulture));
+            sb.Append(";grid-row:");
+            sb.Append(weekday.ToString(CultureInfo.InvariantCulture));
+            sb.Append("\" title=\"");
+            sb.Append(tooltip);
+            sb.Append("\"></span>");
         }
-        sb.Append("</div><div class=\"calendar-legend\"><span>Menos</span><i class=\"day level0\"></i><i class=\"day level1\"></i><i class=\"day level2\"></i><i class=\"day level3\"></i><i class=\"day level4\"></i><span>Más</span></div></section>");
+
+        sb.Append("</div></div></div><div class=\"calendar-legend\"><span>Menos actividad</span><i class=\"day level0\"></i><i class=\"day level1\"></i><i class=\"day level2\"></i><i class=\"day level3\"></i><i class=\"day level4\"></i><span>Más actividad</span></div></section>");
     }
 
-    private static void RenderRank(StringBuilder sb, string kicker, string heading, IReadOnlyList<RankedItem> items)
+    private static void RenderRank(
+        StringBuilder sb,
+        string kicker,
+        string heading,
+        IReadOnlyList<RankedItem> items,
+        string emptyMessage,
+        string explanation)
     {
-        sb.Append("<section class=\"story\"><p class=\"kicker\">"); sb.Append(E(kicker)); sb.Append("</p><h2>"); sb.Append(E(heading)); sb.Append("</h2><div class=\"rank\">");
-        if (items.Count == 0) sb.Append("<p class=\"muted\">No hay datos suficientes.</p>");
+        sb.Append("<section class=\"story\"><p class=\"kicker\">");
+        sb.Append(E(kicker));
+        sb.Append("</p><h2>");
+        sb.Append(E(heading));
+        sb.Append("</h2><p class=\"muted\">");
+        sb.Append(E(explanation));
+        sb.Append("</p><div class=\"rank\">");
+        if (items.Count == 0)
+        {
+            sb.Append("<p class=\"muted\">");
+            sb.Append(E(emptyMessage));
+            sb.Append("</p>");
+        }
+
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
             sb.Append("<article class=\"rankrow\">");
             if (!string.IsNullOrWhiteSpace(item.ArtworkDataUri))
             {
-                sb.Append("<img class=\"poster\" src=\""); sb.Append(E(item.ArtworkDataUri)); sb.Append("\" alt=\""); sb.Append(E(item.Name)); sb.Append("\" loading=\"lazy\">");
+                sb.Append("<img class=\"poster\" src=\"");
+                sb.Append(E(item.ArtworkDataUri));
+                sb.Append("\" alt=\"");
+                sb.Append(E(item.Name));
+                sb.Append("\" loading=\"lazy\">");
             }
-            else sb.Append("<span class=\"poster-placeholder\" aria-hidden=\"true\"></span>");
-            sb.Append("<span class=\"num\">"); sb.Append((i + 1).ToString("00", CultureInfo.InvariantCulture)); sb.Append("</span><div><strong>"); sb.Append(E(item.Name)); sb.Append("</strong><small>"); sb.Append(item.Plays.ToString(CultureInfo.InvariantCulture)); sb.Append(" registros</small></div><b class=\"mins\">"); sb.Append(FormatMinutes(item.MinutesWatched)); sb.Append("</b></article>");
+            else
+            {
+                sb.Append("<span class=\"poster-placeholder\" aria-hidden=\"true\"></span>");
+            }
+
+            sb.Append("<span class=\"num\">");
+            sb.Append((i + 1).ToString("00", CultureInfo.InvariantCulture));
+            sb.Append("</span><div><strong>");
+            sb.Append(E(item.Name));
+            sb.Append("</strong><small>");
+            sb.Append(item.Plays.ToString(CultureInfo.InvariantCulture));
+            sb.Append(item.Plays == 1 ? " registro" : " registros");
+            sb.Append(" · ");
+            sb.Append(item.ActiveDaysCount.ToString(CultureInfo.InvariantCulture));
+            sb.Append(item.ActiveDaysCount == 1 ? " día distinto" : " días distintos");
+            if (item.IsFavorite)
+            {
+                sb.Append(" · Favorita");
+            }
+            sb.Append("</small></div><b class=\"mins\" title=\"Minutos acumulados en los registros\">");
+            sb.Append(FormatMinutes(item.MinutesWatched));
+            sb.Append("</b></article>");
         }
+
         sb.Append("</div></section>");
+    }
+
+    private static void RenderGenreBars(StringBuilder sb, IReadOnlyList<GenreActivity> genres)
+    {
+        sb.Append("<section class=\"story\"><p class=\"kicker\">06 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por número de registros que incluyen cada etiqueta. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
+        if (genres.Count == 0)
+        {
+            sb.Append("<p class=\"muted\">No hay etiquetas de género disponibles en la biblioteca para este periodo.</p></section>");
+            return;
+        }
+
+        var maximum = Math.Max(1, genres.Max(item => item.Plays));
+        sb.Append("<div class=\"insight-bars\">");
+        foreach (var item in genres)
+        {
+            var width = Math.Clamp(item.Plays / (double)maximum * 100, 0, 100)
+                .ToString("0.0", CultureInfo.InvariantCulture);
+            sb.Append("<div class=\"insight-row\"><div class=\"insight-label\"><strong>");
+            sb.Append(E(item.Genre));
+            sb.Append("</strong><small>");
+            sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture));
+            sb.Append(" registros · ");
+            sb.Append(FormatMinutes(item.MinutesWatched));
+            sb.Append("</small></div><div class=\"insight-track\"><div class=\"insight-fill\" style=\"width:");
+            sb.Append(width);
+            sb.Append("%\"></div></div></div>");
+        }
+        sb.Append("</div><p class=\"muted\">Si echas en falta una etiqueta como «Bélica», revisa los géneros de las fichas correspondientes en Jellyfin: el informe no inventa etiquetas que no estén asignadas en el catálogo.</p></section>");
     }
 
     private static void RenderInsightBars(StringBuilder sb, string kicker, string heading, IEnumerable<(string Label, double Minutes, int Plays)> source)
@@ -261,6 +366,6 @@ public sealed class StandaloneHtmlRenderer
     private static string MonthShort(int month) => CultureInfo.GetCultureInfo("es-ES").DateTimeFormat.GetAbbreviatedMonthName(month).ToUpperInvariant();
 
     private const string Css = """
-      :root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--ink:#f7f4ed;--muted:#aaa7b5;--lime:#d5ff48;--pink:#ff5d9e;--line:#34343e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(100% - 32px,960px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0;color:var(--muted);font-size:.75rem;letter-spacing:.1em}.brand-row{display:flex;align-items:center;gap:14px;min-width:0}.server-logo{display:block;max-width:180px;max-height:64px;width:auto;height:auto;object-fit:contain;border-radius:8px}.brand{font-weight:900;color:var(--ink)}.brand span{color:var(--lime)}.hero{min-height:64vh;display:flex;flex-direction:column;justify-content:center;padding:42px 0}.eyebrow,.kicker{color:var(--pink);font-weight:800;letter-spacing:.15em;text-transform:uppercase;font-size:.78rem}.year{font-size:clamp(5rem,23vw,12rem);font-weight:950;line-height:.8;letter-spacing:-.1em;color:var(--lime);margin:20px 0}.hero h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.9;letter-spacing:-.08em;margin:0}.hero em{color:var(--pink);font-style:normal}.intro,.muted{color:var(--muted);max-width:700px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:55px}.stat,.tile{background:var(--panel);border-radius:16px;padding:20px;min-height:120px}.stat strong,.tile strong{display:block;color:var(--lime);font-size:clamp(1.8rem,7vw,3.4rem);line-height:1.1;overflow-wrap:anywhere}.stat span,.tile span{display:block;color:var(--muted);margin-top:10px;font-size:.88rem}.story{border-top:1px solid var(--line);padding:48px 0}.story h2{font-size:clamp(2rem,8vw,4.4rem);line-height:1;letter-spacing:-.06em;margin:12px 0 22px}.chart{background:var(--panel);padding:18px;border-radius:16px}.bars{display:flex;align-items:stretch;gap:4px;height:220px}.barwrap{flex:1;display:flex;flex-direction:column;justify-content:end;min-width:0;gap:7px}.bar{background:linear-gradient(180deg,var(--lime),#849d2d);min-height:2px;border-radius:5px 5px 0 0}.barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,var(--pink),#9e3763)}.barwrap small{text-align:center;color:var(--muted);font-size:.6rem}.insight-bars{display:grid;gap:13px;background:var(--panel);border-radius:16px;padding:18px}.insight-row{display:grid;gap:5px}.insight-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.insight-label strong{overflow-wrap:anywhere}.insight-label small{color:var(--muted);font-size:.75rem;text-align:right;white-space:nowrap}.insight-track{height:8px;background:#34343e;border-radius:99px;overflow:hidden}.insight-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lime));border-radius:99px}.rank{display:grid;gap:9px}.rankrow{display:grid;grid-template-columns:52px 28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);padding:13px;border-radius:12px}.poster,.poster-placeholder{width:52px;height:72px;object-fit:cover;border-radius:7px;background:#34343e}.poster-placeholder{display:block}.num{font-weight:900;color:var(--lime)}.rankrow strong{display:block;overflow-wrap:anywhere}.rankrow small{display:block;color:var(--muted);font-size:.78rem}.mins{font-size:.8rem;white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile strong{color:var(--blue,#73c9ff)}.tile small{display:block;font-size:.8rem;color:var(--muted);margin-top:5px}.profile{background:linear-gradient(135deg,#211b2e,#17232d);border-radius:18px;padding:30px;margin-top:12px}.profile h2{color:var(--lime)}.format-split{display:grid;gap:18px;background:var(--panel);border-radius:16px;padding:20px}.format-split>div{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}.format-split strong{font-size:1.05rem}.format-split span{color:var(--muted);font-size:.88rem}.format-track{grid-column:1/-1;height:12px;background:#34343e;border-radius:99px;overflow:hidden}.format-movies,.format-episodes{height:100%;border-radius:99px}.format-movies{background:linear-gradient(90deg,var(--pink),#ffad73)}.format-episodes{background:linear-gradient(90deg,#73c9ff,#9d8aff)}.calendar{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:4px;overflow-x:auto;background:var(--panel);padding:18px;border-radius:16px}.day,.day-empty{width:11px;height:11px;border-radius:3px;display:block}.day-empty{background:transparent}.day{background:#34343e}.level1{background:#62733b}.level2{background:#94a942}.level3{background:#c2d94b}.level4{background:var(--lime)}.calendar-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;color:var(--muted);font-size:.72rem}.calendar-legend .day{width:10px;height:10px}.notice{background:#282817;border:1px solid #55512c;border-radius:12px;padding:14px;color:#e9e6bd;font-size:.85rem}footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;text-align:center}.product-logo{display:block;width:min(220px,70%);height:auto;max-height:70px;object-fit:contain;opacity:.82}footer small{font-size:.72rem;letter-spacing:.02em}@media(max-width:480px){header{align-items:flex-start}header>small{white-space:nowrap;margin-top:8px}.server-logo{max-width:112px;max-height:50px}.brand-row{gap:8px}.brand{font-size:.7rem}}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}.hero{min-height:78vh}.bars{height:260px}}
+      :root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--ink:#f7f4ed;--muted:#aaa7b5;--lime:#d5ff48;--pink:#ff5d9e;--line:#34343e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(100% - 32px,960px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0;color:var(--muted);font-size:.75rem;letter-spacing:.1em}.brand-row{display:flex;align-items:center;gap:14px;min-width:0}.server-logo{display:block;max-width:180px;max-height:64px;width:auto;height:auto;object-fit:contain;border-radius:8px}.brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:.86}.brand-top{font-size:.72em;font-weight:800;letter-spacing:.24em;color:var(--muted)}.brand-main{font-size:1.55em;font-weight:1000;letter-spacing:-.045em;color:var(--lime)}.hero{min-height:64vh;display:flex;flex-direction:column;justify-content:center;padding:42px 0}.eyebrow,.kicker{color:var(--pink);font-weight:800;letter-spacing:.15em;text-transform:uppercase;font-size:.78rem}.year{font-size:clamp(5rem,23vw,12rem);font-weight:950;line-height:.8;letter-spacing:-.1em;color:var(--lime);margin:20px 0}.hero h1{font-size:clamp(3rem,10vw,6.5rem);line-height:.9;letter-spacing:-.08em;margin:0}.hero em{color:var(--pink);font-style:normal}.intro,.muted{color:var(--muted);max-width:700px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:55px}.stat,.tile{background:var(--panel);border-radius:16px;padding:20px;min-height:120px}.stat strong,.tile strong{display:block;color:var(--lime);font-size:clamp(1.8rem,7vw,3.4rem);line-height:1.1;overflow-wrap:anywhere}.stat span,.tile span{display:block;color:var(--muted);margin-top:10px;font-size:.88rem}.story{border-top:1px solid var(--line);padding:48px 0}.story h2{font-size:clamp(2rem,8vw,4.4rem);line-height:1;letter-spacing:-.06em;margin:12px 0 22px}.chart{background:var(--panel);padding:18px;border-radius:16px}.bars{display:flex;align-items:stretch;gap:4px;height:220px}.barwrap{flex:1;display:flex;flex-direction:column;justify-content:end;min-width:0;gap:7px}.bar{background:linear-gradient(180deg,var(--lime),#849d2d);min-height:2px;border-radius:5px 5px 0 0}.barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,var(--pink),#9e3763)}.barwrap small{text-align:center;color:var(--muted);font-size:.72rem}.insight-bars{display:grid;gap:13px;background:var(--panel);border-radius:16px;padding:18px}.insight-row{display:grid;gap:5px}.insight-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.insight-label strong{overflow-wrap:anywhere}.insight-label small{color:var(--muted);font-size:.75rem;text-align:right;white-space:nowrap}.insight-track{height:8px;background:#34343e;border-radius:99px;overflow:hidden}.insight-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lime));border-radius:99px}.rank{display:grid;gap:9px}.rankrow{display:grid;grid-template-columns:52px 28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);padding:13px;border-radius:12px}.poster,.poster-placeholder{width:52px;height:72px;object-fit:cover;border-radius:7px;background:#34343e}.poster-placeholder{display:block}.num{font-weight:900;color:var(--lime)}.rankrow strong{display:block;overflow-wrap:anywhere}.rankrow small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35}.mins{font-size:.8rem;white-space:nowrap}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile strong{color:var(--blue,#73c9ff)}.tile small{display:block;font-size:.8rem;color:var(--muted);margin-top:5px}.profile{background:linear-gradient(135deg,#211b2e,#17232d);border-radius:18px;padding:30px;margin-top:12px}.profile h2{color:var(--lime)}.format-split{display:grid;gap:18px;background:var(--panel);border-radius:16px;padding:20px}.format-split>div{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}.format-split strong{font-size:1.05rem}.format-split span{color:var(--muted);font-size:.88rem}.format-track{grid-column:1/-1;height:12px;background:#34343e;border-radius:99px;overflow:hidden}.format-movies,.format-episodes{height:100%;border-radius:99px}.format-movies{background:linear-gradient(90deg,var(--pink),#ffad73)}.format-episodes{background:linear-gradient(90deg,#73c9ff,#9d8aff)}.calendar-layout{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;background:var(--panel);padding:18px;border-radius:16px}.calendar-days{display:grid;grid-template-rows:repeat(7,11px);gap:4px;margin-top:22px;color:var(--muted);font-size:.58rem;align-content:start}.calendar-scroll{overflow-x:auto;padding-bottom:5px}.calendar-months{display:grid;grid-template-columns:repeat(var(--weeks),11px);gap:4px;min-width:max-content;height:18px;margin-bottom:8px;font-size:.62rem;color:var(--muted)}.calendar-months span{white-space:nowrap;grid-row:1;align-self:end}.calendar{display:grid;grid-template-columns:repeat(var(--weeks),11px);grid-template-rows:repeat(7,11px);gap:4px;min-width:max-content;background:transparent;padding:0;overflow:visible}.day{width:11px;height:11px;border-radius:3px;display:block;background:#34343e}.level1{background:#62733b}.level2{background:#94a942}.level3{background:#c2d94b}.level4{background:var(--lime)}.calendar-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;color:var(--muted);font-size:.72rem}.calendar-legend .day{width:10px;height:10px}.notice{background:#282817;border:1px solid #55512c;border-radius:12px;padding:14px;color:#e9e6bd;font-size:.85rem}footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;text-align:center}.product-logo{display:block;width:min(220px,70%);height:auto;max-height:70px;object-fit:contain;opacity:.82}footer small{font-size:.72rem;letter-spacing:.02em}@media(max-width:480px){header{align-items:flex-start}header>small{white-space:nowrap;margin-top:8px}.server-logo{max-width:112px;max-height:50px}.brand-row{gap:10px}.brand{font-size:.9rem}.brand-main{font-size:1.4em}.brand-top{font-size:.65em}}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}.hero{min-height:78vh}.bars{height:260px}}
       """;
 }
