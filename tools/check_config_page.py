@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Validate the embedded Jellyfin plugin configuration page and its JavaScript."""
+"""Validate the embedded Jellyfin plugin configuration page, JavaScript and icon."""
 from __future__ import annotations
 
 import re
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PAGE = Path("src/Jellyfin.Plugin.ElArcaWrapped/Configuration/configPage.html")
+ICON = Path("src/Jellyfin.Plugin.ElArcaWrapped/image.svg")
 REQUIRED_IDS = (
     "JellystatBaseUrl",
     "JellystatApiKey",
     "TestJellystatConnection",
     "ServerLogoPreview",
     "ReportUser",
+    "ReloadUsers",
     "ReportYear",
     "ReportPreview",
     "ReportDownload",
@@ -36,4 +39,10 @@ with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as script:
     script.flush()
     subprocess.run(["node", "--check", script.name], check=True)
 
-print("Jellyfin configuration page controls and JavaScript syntax validated.")
+root = ET.parse(ICON).getroot()
+if root.tag.split("}")[-1] != "svg" or root.attrib.get("viewBox") != "0 0 512 512":
+    raise SystemExit("The Jellyfin catalogue icon must be a square 512x512 SVG.")
+if any(node.tag.split("}")[-1] == "text" for node in root.iter()):
+    raise SystemExit("The Jellyfin catalogue icon must be symbol-only, without a clipped wordmark.")
+
+print("Jellyfin configuration page, JavaScript and catalogue icon validated.")
