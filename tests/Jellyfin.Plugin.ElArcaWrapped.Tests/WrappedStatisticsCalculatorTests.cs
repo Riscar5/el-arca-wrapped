@@ -247,7 +247,7 @@ public sealed class WrappedStatisticsCalculatorTests
     }
 
     [Fact]
-    public void RanksGenresByActivityRecordsBeforeAccumulatedMinutes()
+    public void RanksGenresByAccumulatedMinutesBeforeActivityRows()
     {
         var action = Enumerable.Range(1, 4)
             .Select(day => Record("u1", $"action-{day}", "Acción", "Movie", new DateTime(2026, 1, day), 20, genres: ["Acción"]));
