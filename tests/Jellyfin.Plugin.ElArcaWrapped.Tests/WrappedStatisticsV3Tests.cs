@@ -168,7 +168,7 @@ public sealed class WrappedStatisticsV3Tests
         Assert.Equal(150, result.TopGenres[0].MinutesWatched, 1);
         Assert.Equal(2, result.TopGenres.Single(item => item.Genre == "Drama y romance").Plays);
         Assert.Equal(150, result.TopGenres.Single(item => item.Genre == "Drama y romance").MinutesWatched, 1);
-        Assert.Equal(90, result.TopGenres.Single(item => item.Genre == "Comedy").MinutesWatched, 1);
+        Assert.Equal(90, result.TopGenres.Single(item => item.Genre == "Comedia").MinutesWatched, 1);
     }
 
     [Fact]
