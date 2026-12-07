@@ -1,0 +1,33 @@
+using System.Reflection;
+using Jellyfin.Plugin.ElArcaWrapped;
+using Xunit;
+
+namespace Jellyfin.Plugin.ElArcaWrapped.Tests;
+
+public sealed class PluginConfigurationPageTests
+{
+    private const string ResourceName =
+        "Jellyfin.Plugin.ElArcaWrapped.Configuration.configPage.html";
+
+    [Fact]
+    public void EmbedsAllConfigurationAndReportControls()
+    {
+        using var stream = typeof(Plugin).Assembly.GetManifestResourceStream(ResourceName);
+        Assert.NotNull(stream);
+
+        using var reader = new StreamReader(stream!);
+        var html = reader.ReadToEnd();
+
+        Assert.Contains("data-require=\"emby-input,emby-button,emby-select\"", html);
+        Assert.Contains("id=\"JellystatBaseUrl\"", html);
+        Assert.Contains("id=\"JellystatApiKey\"", html);
+        Assert.Contains("id=\"TestJellystatConnection\"", html);
+        Assert.Contains("id=\"ServerLogoPreview\"", html);
+        Assert.Contains("id=\"ReportUser\"", html);
+        Assert.Contains("id=\"ReportYear\"", html);
+        Assert.Contains("id=\"ReportPreview\"", html);
+        Assert.Contains("id=\"ReportDownload\"", html);
+        Assert.Contains("loadWrappedUsers", html);
+        Assert.Contains("pageshow", html);
+    }
+}
