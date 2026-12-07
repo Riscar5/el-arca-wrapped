@@ -41,8 +41,8 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("calendar-months", html);
         Assert.Contains(">ENE</span>", html);
         Assert.Contains("calendar-days", html);
-        Assert.Contains("Películas a las que has vuelto", html);
-        Assert.Contains("Favoritas que también has visto este año", html);
+        Assert.Contains("Pel&#237;culas a las que has vuelto", html);
+        Assert.Contains("Favoritas que tambi&#233;n has visto este a&#241;o", html);
         Assert.Contains("poster", html);
         Assert.Contains("data:image/jpeg;base64,AA==", html);
     }
