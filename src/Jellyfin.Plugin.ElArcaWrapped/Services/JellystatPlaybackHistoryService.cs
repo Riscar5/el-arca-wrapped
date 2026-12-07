@@ -1,5 +1,6 @@
 using System.Globalization;
 using Jellyfin.Plugin.ElArcaWrapped.Statistics;
+using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 
@@ -14,11 +15,19 @@ public sealed class JellystatPlaybackHistoryService
     private const long MaximumSinglePlaybackSeconds = 7 * 24 * 60 * 60;
     private readonly JellystatClient _client;
     private readonly ILibraryManager _libraryManager;
+    private readonly IUserManager _userManager;
+    private readonly IUserDataManager _userDataManager;
 
-    public JellystatPlaybackHistoryService(JellystatClient client, ILibraryManager libraryManager)
+    public JellystatPlaybackHistoryService(
+        JellystatClient client,
+        ILibraryManager libraryManager,
+        IUserManager userManager,
+        IUserDataManager userDataManager)
     {
         _client = client;
         _libraryManager = libraryManager;
+        _userManager = userManager;
+        _userDataManager = userDataManager;
     }
 
     public async Task<PlaybackHistoryLoadResult> GetRecordsAsync(
@@ -45,6 +54,7 @@ public sealed class JellystatPlaybackHistoryService
         }
 
         var records = new List<PlaybackRecord>(raw.Count);
+        var movieItems = new Dictionary<Guid, BaseItem>();
         var missingMetadataRecords = 0;
 
         foreach (var entry in raw)
@@ -97,6 +107,11 @@ public sealed class JellystatPlaybackHistoryService
                 && item is not null
                 && string.Equals(item.GetType().Name, "Movie", StringComparison.OrdinalIgnoreCase);
 
+            if (isMovie && item is not null)
+            {
+                movieItems[mediaId.Value] = item;
+            }
+
             // Jellystat's NowPlayingItemId points to a series for episode rows;
             // EpisodeId is the actual Jellyfin episode item ID.
             if (!isEpisode && !isMovie)
@@ -128,12 +143,34 @@ public sealed class JellystatPlaybackHistoryService
                 SeasonNumber = episode?.ParentIndexNumber ?? entry.SeasonNumber,
                 EpisodeNumber = episode?.IndexNumber ?? entry.EpisodeNumber,
                 PrimaryImagePath = $"/Items/{mediaId.Value:N}/Images/Primary",
-                Genres = item?.Genres?.Where(genre => !string.IsNullOrWhiteSpace(genre)).ToArray()
-                    ?? Array.Empty<string>()
+                Genres = (item?.Genres ?? Array.Empty<string>())
+                    .Concat(episode?.Series?.Genres ?? Array.Empty<string>())
+                    .Where(genre => !string.IsNullOrWhiteSpace(genre))
+                    .Select(genre => genre.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray()
             });
         }
 
-        return new PlaybackHistoryLoadResult(records, missingMetadataRecords, raw.Count);
+        // Read favourites from Jellyfin's per-user data in one batch. Only movies
+        // present in this year's Jellystat history are included in the report.
+        var favoriteIds = new HashSet<Guid>();
+        var user = _userManager.GetUserById(userId);
+        if (user is not null && movieItems.Count > 0)
+        {
+            var userData = _userDataManager.GetUserDataBatch(movieItems.Values.ToArray(), user);
+            favoriteIds = userData
+                .Where(pair => pair.Value.IsFavorite)
+                .Select(pair => pair.Key)
+                .ToHashSet();
+        }
+
+        var normalizedRecords = records.Select(record =>
+            Guid.TryParse(record.ItemId, out var itemId) && favoriteIds.Contains(itemId)
+                ? record with { IsFavorite = true }
+                : record).ToArray();
+
+        return new PlaybackHistoryLoadResult(normalizedRecords, missingMetadataRecords, raw.Count);
     }
 
     private static bool TryParseUtc(string? value, out DateTimeOffset result)
