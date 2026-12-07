@@ -49,8 +49,10 @@ public sealed class WrappedStatisticsCalculatorTests
         Assert.Equal(0, result.MonthlyActivity[1].Plays);
         Assert.Equal("Serie X", Assert.Single(result.TopSeries).Name);
         Assert.Equal(85, result.TopSeries[0].MinutesWatched, 1);
-        Assert.Empty(result.TopMovies);
-        Assert.Equal("Drama", result.TopGenres[0].Genre);
+        var topMovie = Assert.Single(result.TopMovies);
+        Assert.Equal("Film A", topMovie.Name);
+        Assert.Equal(1d, topMovie.EquivalentFullViews.GetValueOrDefault(), 1);
+        Assert.Equal("Drama y romance", result.TopGenres[0].Genre);
         Assert.Equal(185d / 3, result.AverageMinutesPerPlay, 1);
         Assert.Equal(0, result.RepeatPlays);
         Assert.Equal(1, result.CompletedPlays);
@@ -114,8 +116,16 @@ public sealed class WrappedStatisticsCalculatorTests
 
 
         Assert.Equal(2, result.MovieDecades.Count);
-        Assert.Equal(new DecadeActivity(1980, 2, 190), result.MovieDecades[0]);
-        Assert.Equal(new DecadeActivity(2000, 1, 120), result.MovieDecades[1]);
+        var eighties = result.MovieDecades[0];
+        Assert.Equal(1980, eighties.Decade);
+        Assert.Equal(2, eighties.Plays);
+        Assert.Equal(190, eighties.MinutesWatched, 1);
+        Assert.Equal(2, eighties.Movies!.Count);
+        Assert.Contains(eighties.Movies, movie => movie.Title == "Film 1984" && movie.ProductionYear == 1984);
+        var twoThousands = result.MovieDecades[1];
+        Assert.Equal(2000, twoThousands.Decade);
+        Assert.Single(twoThousands.Movies!);
+        Assert.Equal("Film 2001", twoThousands.Movies![0].Title);
     }
 
 
@@ -187,23 +197,27 @@ public sealed class WrappedStatisticsCalculatorTests
     }
 
     [Fact]
-    public void RanksRepeatedFilmsByActivityCountRatherThanFilmLength()
+    public void RanksMoviesByAccumulatedWatchTimeAndEstimatesEquivalentFullViews()
     {
         var longFilm = Record("u1", "long", "Película larga", "Movie", new DateTime(2026, 1, 1), 210);
         var repeat1 = Record("u1", "repeat", "Película repetida", "Movie", new DateTime(2026, 1, 2), 60);
         var repeat2 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(2) };
         var repeat3 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(5) };
+        var repeat4 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(7) };
 
-        var result = WrappedStatisticsCalculator.Calculate([longFilm, repeat1, repeat2, repeat3], "u1", 2026);
+        var result = WrappedStatisticsCalculator.Calculate([longFilm, repeat1, repeat2, repeat3, repeat4], "u1", 2026);
 
-        var ranked = Assert.Single(result.TopMovies);
-        Assert.Equal("Película repetida", ranked.Name);
-        Assert.Equal(3, ranked.Plays);
-        Assert.Equal(3, ranked.ActiveDaysCount);
+        Assert.Equal(2, result.TopMovies.Count);
+        Assert.Equal("Película repetida", result.TopMovies[0].Name);
+        Assert.Equal(240, result.TopMovies[0].MinutesWatched, 1);
+        Assert.Equal(4d, result.TopMovies[0].EquivalentFullViews.GetValueOrDefault(), 1);
+        Assert.Equal("Película larga", result.TopMovies[1].Name);
+        Assert.Equal(210, result.TopMovies[1].MinutesWatched, 1);
+        Assert.Equal(1d, result.TopMovies[1].EquivalentFullViews.GetValueOrDefault(), 1);
     }
 
     [Fact]
-    public void DoesNotTreatTwoActivityRowsOnTheSameDayAsARepeatView()
+    public void EstimatesTwoCompleteDurationsFromAccumulatedTimeEvenOnTheSameDay()
     {
         var first = Record("u1", "same", "Película", "Movie", new DateTime(2026, 1, 1, 10, 0, 0), 90);
         var second = first with { StartedAtUtc = first.StartedAtUtc.AddHours(3) };
@@ -212,7 +226,8 @@ public sealed class WrappedStatisticsCalculatorTests
 
         Assert.Equal(1, result.UniqueMovies);
         Assert.Equal(1, result.RepeatPlays);
-        Assert.Empty(result.TopMovies);
+        var ranked = Assert.Single(result.TopMovies);
+        Assert.Equal(2d, ranked.EquivalentFullViews.GetValueOrDefault(), 1);
     }
 
     [Fact]
@@ -228,7 +243,7 @@ public sealed class WrappedStatisticsCalculatorTests
         var onlyFavourite = Assert.Single(result.FavoriteMovies);
         Assert.Equal("Favorita", onlyFavourite.Name);
         Assert.True(onlyFavourite.IsFavorite);
-        Assert.Empty(result.TopMovies);
+        Assert.Single(result.TopMovies);
     }
 
     [Fact]
