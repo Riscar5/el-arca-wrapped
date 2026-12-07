@@ -281,7 +281,7 @@ public sealed class StandaloneHtmlRenderer
             {
                 sb.Append(" · ≈");
                 sb.Append(equivalentViews.ToString("0.0", CultureInfo.GetCultureInfo("es-ES")));
-                sb.Append(" duraciones completas");
+                sb.Append(" visionados completos equivalentes");
             }
             if (item.IsFavorite)
             {
@@ -297,7 +297,7 @@ public sealed class StandaloneHtmlRenderer
 
     private static void RenderGenreBars(StringBuilder sb, IReadOnlyList<GenreActivity> genres)
     {
-        sb.Append("<section class=\"story\"><p class=\"kicker\">05 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por número de registros que incluyen cada etiqueta. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
+        sb.Append("<section class=\"story\"><p class=\"kicker\">05 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por minutos de visionado acumulados. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
         if (genres.Count == 0)
         {
             sb.Append("<p class=\"muted\">No hay etiquetas de género disponibles en la biblioteca para este periodo.</p></section>");
