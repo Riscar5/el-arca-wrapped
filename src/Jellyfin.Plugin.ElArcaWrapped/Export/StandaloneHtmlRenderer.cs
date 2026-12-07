@@ -246,8 +246,8 @@ public sealed class StandaloneHtmlRenderer
         string kicker,
         string heading,
         IReadOnlyList<RankedItem> items,
-        string emptyMessage,
-        string explanation)
+        string emptyMessage = "No hay datos suficientes.",
+        string explanation = "Resumen basado en los registros de actividad disponibles.")
     {
         sb.Append("<section class=\"story\"><p class=\"kicker\">");
         sb.Append(E(kicker));
