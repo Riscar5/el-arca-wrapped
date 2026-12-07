@@ -24,6 +24,8 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("id=\"TestJellystatConnection\"", html);
         Assert.Contains("id=\"ServerLogoPreview\"", html);
         Assert.Contains("id=\"ReportUser\"", html);
+        Assert.Contains("id=\"ReloadUsers\"", html);
+        Assert.Contains("Versión de validación 0.3.2.1", html);
         Assert.Contains("id=\"ReportYear\"", html);
         Assert.Contains("id=\"ReportPreview\"", html);
         Assert.Contains("id=\"ReportDownload\"", html);
