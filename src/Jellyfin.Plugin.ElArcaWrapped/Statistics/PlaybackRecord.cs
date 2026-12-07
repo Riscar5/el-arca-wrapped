@@ -34,13 +34,19 @@ public sealed record RankedItem(
     Guid? ArtworkItemId = null,
     string? ArtworkDataUri = null,
     int ActiveDaysCount = 1,
-    bool IsFavorite = false);
+    bool IsFavorite = false,
+    double? EquivalentFullViews = null);
 public sealed record MonthlyActivity(int Month, int Plays, double MinutesWatched);
 public sealed record DailyActivity(DateTime DateUtc, int Plays, double MinutesWatched);
 public sealed record GenreActivity(string Genre, int Plays, double MinutesWatched);
 public sealed record HourlyActivity(int HourUtc, int Plays, double MinutesWatched);
 public sealed record WeekdayActivity(DayOfWeek Day, int Plays, double MinutesWatched);
-public sealed record DecadeActivity(int Decade, int Plays, double MinutesWatched);
+public sealed record DecadeMovie(string Title, int ProductionYear, int Plays, double MinutesWatched);
+public sealed record DecadeActivity(
+    int Decade,
+    int Plays,
+    double MinutesWatched,
+    IReadOnlyList<DecadeMovie>? Movies = null);
 public sealed record ViewingProfile(string Name, string Description);
 
 public sealed record WrappedStatistics
@@ -84,7 +90,7 @@ public sealed record WrappedStatistics
     public IReadOnlyList<MonthlyActivity> MonthlyActivity { get; init; } = Array.Empty<MonthlyActivity>();
     public IReadOnlyList<HourlyActivity> HourlyActivityUtc { get; init; } = Array.Empty<HourlyActivity>();
     public IReadOnlyList<WeekdayActivity> WeekdayActivityUtc { get; init; } = Array.Empty<WeekdayActivity>();
-    /// <summary>Movies with at least two recorded Jellystat activity rows, ranked by row count.</summary>
+    /// <summary>Movies ranked by accumulated watched minutes, with duration-based equivalent full-view estimates.</summary>
     public IReadOnlyList<RankedItem> TopMovies { get; init; } = Array.Empty<RankedItem>();
     /// <summary>Movies marked as favourites by this Jellyfin user and present in the selected year history.</summary>
     public IReadOnlyList<RankedItem> FavoriteMovies { get; init; } = Array.Empty<RankedItem>();
