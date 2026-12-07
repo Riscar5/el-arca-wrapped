@@ -3,6 +3,7 @@ using Jellyfin.Plugin.ElArcaWrapped.Statistics;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.ElArcaWrapped.Services;
 
@@ -17,17 +18,20 @@ public sealed class JellystatPlaybackHistoryService
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private readonly IUserDataManager _userDataManager;
+    private readonly ILogger<JellystatPlaybackHistoryService> _logger;
 
     public JellystatPlaybackHistoryService(
         JellystatClient client,
         ILibraryManager libraryManager,
         IUserManager userManager,
-        IUserDataManager userDataManager)
+        IUserDataManager userDataManager,
+        ILogger<JellystatPlaybackHistoryService> logger)
     {
         _client = client;
         _libraryManager = libraryManager;
         _userManager = userManager;
         _userDataManager = userDataManager;
+        _logger = logger;
     }
 
     public async Task<PlaybackHistoryLoadResult> GetRecordsAsync(
@@ -152,17 +156,27 @@ public sealed class JellystatPlaybackHistoryService
             });
         }
 
-        // Read favourites from Jellyfin's per-user data in one batch. Only movies
-        // present in this year's Jellystat history are included in the report.
+        // Read favourites from Jellyfin's per-user data in one batch. This is
+        // optional enrichment: a user-data lookup failure must never block a report.
         var favoriteIds = new HashSet<Guid>();
-        var user = _userManager.GetUserById(userId);
-        if (user is not null && movieItems.Count > 0)
+        try
         {
-            var userData = _userDataManager.GetUserDataBatch(movieItems.Values.ToArray(), user);
-            favoriteIds = userData
-                .Where(pair => pair.Value.IsFavorite)
-                .Select(pair => pair.Key)
-                .ToHashSet();
+            var user = _userManager.GetUserById(userId);
+            if (user is not null && movieItems.Count > 0)
+            {
+                var userData = _userDataManager.GetUserDataBatch(movieItems.Values.ToArray(), user);
+                favoriteIds = userData
+                    .Where(pair => pair.Value.IsFavorite)
+                    .Select(pair => pair.Key)
+                    .ToHashSet();
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(
+                exception,
+                "Could not read Jellyfin favourite flags for user {UserId}; continuing without favourite badges.",
+                userId);
         }
 
         var normalizedRecords = records.Select(record =>
