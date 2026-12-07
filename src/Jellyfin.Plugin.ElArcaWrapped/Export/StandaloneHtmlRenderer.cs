@@ -304,11 +304,11 @@ public sealed class StandaloneHtmlRenderer
             return;
         }
 
-        var maximum = Math.Max(1, genres.Max(item => item.Plays));
+        var maximum = Math.Max(1, genres.Max(item => item.MinutesWatched));
         sb.Append("<div class=\"insight-bars\">");
         foreach (var item in genres)
         {
-            var width = Math.Clamp(item.Plays / (double)maximum * 100, 0, 100)
+            var width = Math.Clamp(item.MinutesWatched / maximum * 100, 0, 100)
                 .ToString("0.0", CultureInfo.InvariantCulture);
             sb.Append("<div class=\"insight-row\"><div class=\"insight-label\"><strong>");
             sb.Append(E(item.Genre));
