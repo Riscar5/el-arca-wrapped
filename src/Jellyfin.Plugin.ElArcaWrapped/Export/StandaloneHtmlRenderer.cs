@@ -64,24 +64,17 @@ public sealed class StandaloneHtmlRenderer
         RenderRank(
             sb,
             "02 / Tus películas",
-            "Películas a las que has vuelto",
+            "Películas más vistas",
             stats.TopMovies,
-            "No hay películas con actividad registrada en dos o más días distintos durante este periodo.",
-            "Ordenadas por número de días distintos con actividad registrada en Jellystat; también se muestran sus registros y minutos acumulados. Son indicios de repetición, no una confirmación de visionados completos.");
-        RenderRank(
-            sb,
-            "03 / Tus favoritas",
-            "Favoritas que también has visto este año",
-            stats.FavoriteMovies,
-            "No hay películas marcadas como favoritas que aparezcan en el historial de este año.",
-            "La marca de favorita se consulta en los datos personales del usuario seleccionado en Jellyfin."); 
-        RenderRank(sb, "04 / Tus series", "Series con más tiempo de visionado registrado", stats.TopSeries);
-        sb.Append("<section class=\"story\"><p class=\"kicker\">05 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
+            "No hay películas con minutos de visionado registrados en este periodo.",
+            "Ordenadas de mayor a menor por tiempo total acumulado en Jellystat. Los visionados equivalentes comparan los minutos registrados con la duración oficial de cada película en Jellyfin; son una estimación, no una confirmación de sesiones completas.");
+        RenderRank(sb, "03 / Tus series", "Series con más tiempo de visionado registrado", stats.TopSeries);
+        sb.Append("<section class=\"story\"><p class=\"kicker\">04 / Tus marcas</p><h2>Algunos datos que destacan.</h2><div class=\"tiles\">");
         Tile(sb, FormatMinutes(stats.LongestPlayMinutes), "Registro con más minutos", stats.LongestPlayItemName);
         Tile(sb, stats.LongestStreakDays.ToString(CultureInfo.InvariantCulture) + " días", "Tu racha más larga", null);
         Tile(sb, stats.CompletionRatePercent.ToString("0", CultureInfo.InvariantCulture) + "%", "Reproducciones con al menos el 90 % de la duración registrada (estimación)", null);
         Tile(sb, FormatMinutes(stats.LongestViewingDayMinutes), "Tu día con más minutos registrados", stats.LongestViewingDayDateUtc?.ToString("dd MMM", CultureInfo.GetCultureInfo("es-ES")));
-        Tile(sb, stats.UniqueEpisodes.ToString("N0", CultureInfo.InvariantCulture), "Episodios distintos", null);
+        Tile(sb, stats.UniqueEpisodes.ToString("N0", CultureInfo.InvariantCulture), "Capítulos distintos", null);
         Tile(sb, stats.UniqueSeries.ToString("N0", CultureInfo.InvariantCulture), "Series distintas", null);
         Tile(sb, stats.GenreDiversityCount.ToString("N0", CultureInfo.InvariantCulture), "Géneros identificados", null);
         sb.Append("</div>");
@@ -93,18 +86,12 @@ public sealed class StandaloneHtmlRenderer
             sb.Append(stats.MostActiveDayPlays.ToString(CultureInfo.InvariantCulture));
             sb.Append(" registros).</p>");
         }
-        sb.Append("</section><section class=\"story\"><p class=\"kicker\">06 / Cobertura</p><h2>El historial disponible.</h2><p class=\"muted\">");
-        if (stats.CoverageStartUtc is { } start && stats.CoverageEndUtc is { } end)
-        {
-            sb.Append("Actividad registrada desde <strong>"); sb.Append(start.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)); sb.Append("</strong> hasta <strong>"); sb.Append(end.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)); sb.Append("</strong> (fechas UTC). No implica que exista captura continua durante todo el periodo.");
-        }
-        else sb.Append("No hay actividad registrada para este año.");
-        sb.Append("</p></section>");
+        sb.Append("</section>");
         RenderGenreBars(sb, stats.TopGenres);
-        RenderInsightBars(sb, "08 / Décadas", "De qué décadas fueron tus películas", stats.MovieDecades.Select(item => ($"{item.Decade}s", item.MinutesWatched, item.Plays)));
-        RenderInsightBars(sb, "09 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
-        RenderInsightBars(sb, "10 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
-        sb.Append("<p class=\"notice\">"); sb.Append(E(report.CoverageNote)); sb.Append(" Las agrupaciones por mes, hora y día se calculan en UTC."); sb.Append("</p></section><footer>");
+        RenderDecades(sb, stats.MovieDecades);
+        RenderInsightBars(sb, "07 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
+        RenderInsightBars(sb, "08 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
+        sb.Append("<footer>");
         var productLogo = GetProductLogoDataUri();
         if (productLogo is not null)
         {
@@ -178,7 +165,7 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(FormatHours(stats.MovieMinutesWatched));
         sb.Append("</span><div class=\"format-track\"><div class=\"format-movies\" style=\"width:");
         sb.Append(movieWidth);
-        sb.Append("%\"></div></div></div><div><strong>Episodios</strong><span>");
+        sb.Append("%\"></div></div></div><div><strong>Series</strong><span>");
         sb.Append(stats.EpisodeViewingSharePercent.ToString("0", CultureInfo.InvariantCulture));
         sb.Append("% · ");
         sb.Append(FormatHours(stats.EpisodeMinutesWatched));
@@ -290,6 +277,12 @@ public sealed class StandaloneHtmlRenderer
             sb.Append(" · ");
             sb.Append(item.ActiveDaysCount.ToString(CultureInfo.InvariantCulture));
             sb.Append(item.ActiveDaysCount == 1 ? " día distinto" : " días distintos");
+            if (item.EquivalentFullViews is { } equivalentViews)
+            {
+                sb.Append(" · ≈");
+                sb.Append(equivalentViews.ToString("0.0", CultureInfo.GetCultureInfo("es-ES")));
+                sb.Append(" duraciones completas");
+            }
             if (item.IsFavorite)
             {
                 sb.Append(" · Favorita");
@@ -304,7 +297,7 @@ public sealed class StandaloneHtmlRenderer
 
     private static void RenderGenreBars(StringBuilder sb, IReadOnlyList<GenreActivity> genres)
     {
-        sb.Append("<section class=\"story\"><p class=\"kicker\">07 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por número de registros que incluyen cada etiqueta. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
+        sb.Append("<section class=\"story\"><p class=\"kicker\">05 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por número de registros que incluyen cada etiqueta. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
         if (genres.Count == 0)
         {
             sb.Append("<p class=\"muted\">No hay etiquetas de género disponibles en la biblioteca para este periodo.</p></section>");
