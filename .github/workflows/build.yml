@@ -31,6 +31,9 @@ jobs:
       - name: Validate manifest publisher syntax
         run: python3 -m py_compile tools/update_manifest.py
 
+      - name: Validate Jellyfin configuration page
+        run: python3 tools/check_config_page.py
+
       - name: Test plugin image metadata patcher
         run: python3 tools/test_patch_plugin_image.py
 
