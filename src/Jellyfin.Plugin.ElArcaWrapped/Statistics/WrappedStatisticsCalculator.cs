@@ -52,7 +52,7 @@ public static class WrappedStatisticsCalculator
         {
             foreach (var genre in item.Record.Genres
                          .Where(value => !string.IsNullOrWhiteSpace(value))
-                         .Select(value => value.Trim())
+                         .Select(NormalizeGenre)
                          .Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 var current = genreCounts.GetValueOrDefault(genre);
@@ -63,7 +63,29 @@ public static class WrappedStatisticsCalculator
         var movieDecades = movies
             .Where(item => item.Record.ProductionYear is >= 1900 and <= 9999)
             .GroupBy(item => (item.Record.ProductionYear!.Value / 10) * 10)
-            .Select(group => new DecadeActivity(group.Key, group.Count(), group.Sum(item => item.Minutes)))
+            .Select(group =>
+            {
+                var decadeMovies = group
+                    .GroupBy(item => item.Record.ItemId, StringComparer.OrdinalIgnoreCase)
+                    .Select(movieGroup =>
+                    {
+                        var first = movieGroup.First().Record;
+                        return new DecadeMovie(
+                            first.ItemName,
+                            first.ProductionYear ?? 0,
+                            movieGroup.Count(),
+                            movieGroup.Sum(item => item.Minutes));
+                    })
+                    .OrderByDescending(item => item.MinutesWatched)
+                    .ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+
+                return new DecadeActivity(
+                    group.Key,
+                    group.Count(),
+                    group.Sum(item => item.Minutes),
+                    decadeMovies);
+            })
             .OrderByDescending(item => item.MinutesWatched)
             .ThenByDescending(item => item.Plays)
             .ThenBy(item => item.Decade)
@@ -192,13 +214,10 @@ public static class WrappedStatisticsCalculator
             HourlyActivityUtc = hourly,
             WeekdayActivityUtc = weekdays,
             TopMovies = RankItems(
-                movies,
+                movies.Where(item => item.Minutes > 0),
                 record => "movie:" + record.ItemId,
                 record => record.ItemName,
-                record => record.ItemId,
-                minimumPlays: 2,
-                minimumActiveDays: 2,
-                prioritizeActiveDays: true),
+                record => record.ItemId),
             FavoriteMovies = RankItems(
                 movies.Where(item => item.Record.IsFavorite),
                 record => "movie:" + record.ItemId,
@@ -250,6 +269,32 @@ public static class WrappedStatisticsCalculator
             : "name:" + (record.SeriesName ?? string.Empty).Trim();
     }
 
+    private static string NormalizeGenre(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed.ToLowerInvariant() switch
+        {
+            "drama" or "romance" => "Drama y romance",
+            "crime" or "crimen" => "Crimen",
+            "war" or "bélico" or "belico" or "bélica" or "belica" or "guerra" => "Bélico",
+            "documentary" or "documentaries" or "documental" or "documentales" => "Documentales",
+            "action" => "Acción",
+            "adventure" => "Aventura",
+            "animation" => "Animación",
+            "comedy" => "Comedia",
+            "family" => "Familia",
+            "science fiction" or "sci-fi" or "scifi" => "Ciencia ficción",
+            "thriller" or "suspense" => "Suspense",
+            "horror" => "Terror",
+            "mystery" => "Misterio",
+            "fantasy" => "Fantasía",
+            "history" => "Historia",
+            "music" => "Música",
+            "western" => "Western",
+            _ => trimmed
+        };
+    }
+
     private sealed class RankAggregate
     {
         public RankAggregate(string name)
@@ -262,6 +307,7 @@ public static class WrappedStatisticsCalculator
         public double Minutes { get; set; }
         public Guid? ArtworkItemId { get; set; }
         public bool IsFavorite { get; set; }
+        public long? RuntimeTicks { get; set; }
         public HashSet<DateTime> ActiveDates { get; } = new();
     }
 
@@ -298,6 +344,7 @@ public static class WrappedStatisticsCalculator
 
             aggregate.Plays++;
             aggregate.Minutes += watchedMinutes;
+            aggregate.RuntimeTicks ??= record.RuntimeTicks is > 0 ? record.RuntimeTicks : null;
             aggregate.ArtworkItemId ??= ParseArtworkId(artworkItemIdSelector(record));
             aggregate.ActiveDates.Add(record.StartedAtUtc.UtcDateTime.Date);
             aggregate.IsFavorite |= record.IsFavorite;
@@ -326,7 +373,10 @@ public static class WrappedStatisticsCalculator
                 item.Minutes,
                 item.ArtworkItemId,
                 ActiveDaysCount: item.ActiveDates.Count,
-                IsFavorite: item.IsFavorite))
+                IsFavorite: item.IsFavorite,
+                EquivalentFullViews: item.RuntimeTicks is > 0
+                    ? item.Minutes / TimeSpan.FromTicks(item.RuntimeTicks.Value).TotalMinutes
+                    : null))
             .ToArray();
     }
 
@@ -364,7 +414,7 @@ public static class WrappedStatisticsCalculator
         {
             return new ViewingProfile(
                 "Seriéfilo",
-                $"Los episodios concentran el {episodeShare.ToString("0", CultureInfo.InvariantCulture)}% de tus minutos registrados.");
+                $"Las series concentran el {episodeShare.ToString("0", CultureInfo.InvariantCulture)}% de tus minutos registrados.");
         }
 
         if (movieShare >= 65 && movieRecords >= 3)
