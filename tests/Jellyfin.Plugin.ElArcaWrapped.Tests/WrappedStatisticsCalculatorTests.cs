@@ -203,6 +203,19 @@ public sealed class WrappedStatisticsCalculatorTests
     }
 
     [Fact]
+    public void DoesNotTreatTwoActivityRowsOnTheSameDayAsARepeatView()
+    {
+        var first = Record("u1", "same", "Película", "Movie", new DateTime(2026, 1, 1, 10, 0, 0), 90);
+        var second = first with { StartedAtUtc = first.StartedAtUtc.AddHours(3) };
+
+        var result = WrappedStatisticsCalculator.Calculate([first, second], "u1", 2026);
+
+        Assert.Equal(1, result.UniqueMovies);
+        Assert.Equal(1, result.RepeatPlays);
+        Assert.Empty(result.TopMovies);
+    }
+
+    [Fact]
     public void IncludesOnlySelectedUsersFavouriteMoviesInTheirOwnReport()
     {
         var favourite = Record("u1", "fav", "Favorita", "Movie", new DateTime(2026, 1, 1), 90)
