@@ -191,15 +191,15 @@
                         byId('ReportYear').value = new Date().getFullYear();
                     }
                     Dashboard.showLoadingMsg();
-                    loadPluginConfiguration()
-                        .then(loadWrappedUsers)
-                        .catch(function () {
-                            // Individual status messages are set by the failed operation.
-                        })
-                        .finally(function () {
-                            loadingPage = false;
-                            Dashboard.hideLoadingMsg();
-                        });
+                    Promise.all([
+                        loadPluginConfiguration().catch(function () {
+                            // Keep the user selector available even if settings retrieval fails.
+                        }),
+                        loadWrappedUsers()
+                    ]).finally(function () {
+                        loadingPage = false;
+                        Dashboard.hideLoadingMsg();
+                    });
                 }
 
                 function createWrappedHtmlUrl() {
