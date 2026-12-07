@@ -35,6 +35,13 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("Drama", html);
         Assert.Contains("08 /", html);
         Assert.Contains("09 /", html);
+        Assert.Contains("class=\"brand-top\">EL ARCA", html);
+        Assert.Contains("class=\"brand-main\">WRAPPED", html);
+        Assert.Contains("calendar-months", html);
+        Assert.Contains(">ENE</span>", html);
+        Assert.Contains("calendar-days", html);
+        Assert.Contains("Películas a las que has vuelto", html);
+        Assert.Contains("Favoritas que también has visto este año", html);
         Assert.Contains("poster", html);
         Assert.Contains("data:image/jpeg;base64,AA==", html);
     }
