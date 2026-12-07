@@ -27,12 +27,14 @@ public sealed class ArtworkEmbedder
     {
         ArgumentNullException.ThrowIfNull(report);
         var movies = await EmbedItemsAsync(report.Statistics.TopMovies, preferSeriesArtwork: false).ConfigureAwait(false);
+        var favourites = await EmbedItemsAsync(report.Statistics.FavoriteMovies, preferSeriesArtwork: false).ConfigureAwait(false);
         var series = await EmbedItemsAsync(report.Statistics.TopSeries, preferSeriesArtwork: true).ConfigureAwait(false);
         return report with
         {
             Statistics = report.Statistics with
             {
                 TopMovies = movies,
+                FavoriteMovies = favourites,
                 TopSeries = series
             }
         };
