@@ -320,7 +320,7 @@ public sealed class StandaloneHtmlRenderer
             sb.Append(width);
             sb.Append("%\"></div></div></div>");
         }
-        sb.Append("</div><p class=\"muted\">Si echas en falta una etiqueta como «Bélica», revisa los géneros de las fichas correspondientes en Jellyfin: el informe no inventa etiquetas que no estén asignadas en el catálogo.</p></section>");
+        sb.Append("</div><p class=\"muted\">Si echas en falta una etiqueta como «Bélico», revisa los géneros de las fichas correspondientes en Jellyfin: el informe no inventa etiquetas que no estén asignadas en el catálogo.</p></section>");
     }
 
     private static void RenderDecades(StringBuilder sb, IReadOnlyList<DecadeActivity> decades)
