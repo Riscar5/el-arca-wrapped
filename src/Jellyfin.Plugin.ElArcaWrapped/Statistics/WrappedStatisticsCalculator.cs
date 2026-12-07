@@ -69,9 +69,11 @@ public static class WrappedStatisticsCalculator
             .ThenBy(item => item.Decade)
             .ToArray();
 
+        // Rank genres by how many Jellystat activity rows carried the tag, not by
+        // summed minutes. A long film should not make its genres dominate by duration alone.
         var topGenres = genreCounts
-            .OrderByDescending(pair => pair.Value.Minutes)
-            .ThenByDescending(pair => pair.Value.Plays)
+            .OrderByDescending(pair => pair.Value.Plays)
+            .ThenByDescending(pair => pair.Value.Minutes)
             .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
             .Take(10)
             .Select(pair => new GenreActivity(pair.Key, pair.Value.Plays, pair.Value.Minutes))
@@ -189,10 +191,19 @@ public static class WrappedStatisticsCalculator
             MonthlyActivity = monthly,
             HourlyActivityUtc = hourly,
             WeekdayActivityUtc = weekdays,
-            TopMovies = RankItems(movies,
+            TopMovies = RankItems(
+                movies,
                 record => "movie:" + record.ItemId,
                 record => record.ItemName,
-                record => record.ItemId),
+                record => record.ItemId,
+                minimumPlays: 2,
+                prioritizePlayCount: true),
+            FavoriteMovies = RankItems(
+                movies.Where(item => item.Record.IsFavorite),
+                record => "movie:" + record.ItemId,
+                record => record.ItemName,
+                record => record.ItemId,
+                prioritizePlayCount: true),
             TopSeries = RankItems(
                 episodes.Where(item => !string.IsNullOrWhiteSpace(item.Record.SeriesName)),
                 record => GetSeriesKey(record),
@@ -238,14 +249,30 @@ public static class WrappedStatisticsCalculator
             : "name:" + (record.SeriesName ?? string.Empty).Trim();
     }
 
+    private sealed class RankAggregate
+    {
+        public RankAggregate(string name)
+        {
+            Name = name;
+        }
+
+        public string Name { get; set; }
+        public int Plays { get; set; }
+        public double Minutes { get; set; }
+        public Guid? ArtworkItemId { get; set; }
+        public bool IsFavorite { get; set; }
+        public HashSet<DateTime> ActiveDates { get; } = new();
+    }
+
     private static IReadOnlyList<RankedItem> RankItems(
         IEnumerable<(PlaybackRecord Record, double Minutes)> items,
         Func<PlaybackRecord, string> keySelector,
         Func<PlaybackRecord, string> nameSelector,
-        Func<PlaybackRecord, string> artworkItemIdSelector)
+        Func<PlaybackRecord, string> artworkItemIdSelector,
+        int minimumPlays = 1,
+        bool prioritizePlayCount = false)
     {
-        var aggregates = new Dictionary<string, (string Name, int Plays, double Minutes, Guid? ArtworkItemId)>(
-            StringComparer.OrdinalIgnoreCase);
+        var aggregates = new Dictionary<string, RankAggregate>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var (record, watchedMinutes) in items)
         {
@@ -255,22 +282,41 @@ public static class WrappedStatisticsCalculator
                 continue;
             }
 
-            var current = aggregates.GetValueOrDefault(key);
-            var artworkId = current.ArtworkItemId ?? ParseArtworkId(artworkItemIdSelector(record));
-            var name = string.IsNullOrWhiteSpace(current.Name) ? nameSelector(record) : current.Name;
-            aggregates[key] = (name, current.Plays + 1, current.Minutes + watchedMinutes, artworkId);
+            if (!aggregates.TryGetValue(key, out var aggregate))
+            {
+                aggregate = new RankAggregate(nameSelector(record));
+                aggregates.Add(key, aggregate);
+            }
+
+            if (string.IsNullOrWhiteSpace(aggregate.Name))
+            {
+                aggregate.Name = nameSelector(record);
+            }
+
+            aggregate.Plays++;
+            aggregate.Minutes += watchedMinutes;
+            aggregate.ArtworkItemId ??= ParseArtworkId(artworkItemIdSelector(record));
+            aggregate.ActiveDates.Add(record.StartedAtUtc.UtcDateTime.Date);
+            aggregate.IsFavorite |= record.IsFavorite;
         }
 
-        return aggregates
-            .OrderByDescending(pair => pair.Value.Minutes)
-            .ThenByDescending(pair => pair.Value.Plays)
-            .ThenBy(pair => pair.Value.Name, StringComparer.OrdinalIgnoreCase)
-            .Take(10)
-            .Select(pair => new RankedItem(
-                pair.Value.Name,
-                pair.Value.Plays,
-                pair.Value.Minutes,
-                pair.Value.ArtworkItemId))
+        var ranked = aggregates.Values.Where(item => item.Plays >= minimumPlays);
+        ranked = prioritizePlayCount
+            ? ranked.OrderByDescending(item => item.Plays)
+                .ThenByDescending(item => item.Minutes)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            : ranked.OrderByDescending(item => item.Minutes)
+                .ThenByDescending(item => item.Plays)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase);
+
+        return ranked.Take(10)
+            .Select(item => new RankedItem(
+                item.Name,
+                item.Plays,
+                item.Minutes,
+                item.ArtworkItemId,
+                ActiveDaysCount: item.ActiveDates.Count,
+                IsFavorite: item.IsFavorite))
             .ToArray();
     }
 
