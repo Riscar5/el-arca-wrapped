@@ -91,7 +91,11 @@ public sealed class WrappedStatisticsCalculatorTests
     {
         var itemId = Guid.Parse("9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7");
         var first = Record("u1", itemId.ToString("N"), "Film", "Movie", new DateTime(2026, 3, 4), 90);
-        var second = first with { StartedAtUtc = first.StartedAtUtc.AddDays(2) };
+        var second = first with
+        {
+            StartedAtUtc = first.StartedAtUtc.AddDays(2),
+            EndedAtUtc = first.EndedAtUtc!.Value.AddDays(2)
+        };
 
         var result = WrappedStatisticsCalculator.Calculate([first, second], "u1", 2026);
 
@@ -181,7 +185,11 @@ public sealed class WrappedStatisticsCalculatorTests
     public void CountsRepeatedPlaysButUniqueItemsOnce()
     {
         var repeated = Record("u1", "m1", "Film", "Movie", new DateTime(2026, 3, 1), 60);
-        var secondPlay = repeated with { StartedAtUtc = repeated.StartedAtUtc.AddDays(2) };
+        var secondPlay = repeated with
+        {
+            StartedAtUtc = repeated.StartedAtUtc.AddDays(2),
+            EndedAtUtc = repeated.EndedAtUtc!.Value.AddDays(2)
+        };
 
         var result = WrappedStatisticsCalculator.Calculate([repeated, secondPlay], "u1", 2026);
 
@@ -201,9 +209,21 @@ public sealed class WrappedStatisticsCalculatorTests
     {
         var longFilm = Record("u1", "long", "Película larga", "Movie", new DateTime(2026, 1, 1), 210);
         var repeat1 = Record("u1", "repeat", "Película repetida", "Movie", new DateTime(2026, 1, 2), 60);
-        var repeat2 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(2) };
-        var repeat3 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(5) };
-        var repeat4 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(7) };
+        var repeat2 = repeat1 with
+        {
+            StartedAtUtc = repeat1.StartedAtUtc.AddDays(2),
+            EndedAtUtc = repeat1.EndedAtUtc!.Value.AddDays(2)
+        };
+        var repeat3 = repeat1 with
+        {
+            StartedAtUtc = repeat1.StartedAtUtc.AddDays(5),
+            EndedAtUtc = repeat1.EndedAtUtc!.Value.AddDays(5)
+        };
+        var repeat4 = repeat1 with
+        {
+            StartedAtUtc = repeat1.StartedAtUtc.AddDays(7),
+            EndedAtUtc = repeat1.EndedAtUtc!.Value.AddDays(7)
+        };
 
         var result = WrappedStatisticsCalculator.Calculate([longFilm, repeat1, repeat2, repeat3, repeat4], "u1", 2026);
 
@@ -220,7 +240,11 @@ public sealed class WrappedStatisticsCalculatorTests
     public void EstimatesTwoCompleteDurationsFromAccumulatedTimeEvenOnTheSameDay()
     {
         var first = Record("u1", "same", "Película", "Movie", new DateTime(2026, 1, 1, 10, 0, 0), 90);
-        var second = first with { StartedAtUtc = first.StartedAtUtc.AddHours(3) };
+        var second = first with
+        {
+            StartedAtUtc = first.StartedAtUtc.AddHours(3),
+            EndedAtUtc = first.EndedAtUtc!.Value.AddHours(3)
+        };
 
         var result = WrappedStatisticsCalculator.Calculate([first, second], "u1", 2026);
 
