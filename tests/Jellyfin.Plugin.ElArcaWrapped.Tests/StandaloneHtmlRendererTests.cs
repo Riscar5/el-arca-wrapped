@@ -31,10 +31,11 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("Film &lt;script&gt;alert(1)&lt;/script&gt;", html);
         Assert.DoesNotContain("<script>alert(1)</script>", html);
         Assert.Contains("Feb", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("06 /", html);
+        Assert.Contains("07 /", html);
         Assert.Contains("Drama", html);
         Assert.Contains("08 /", html);
         Assert.Contains("09 /", html);
+        Assert.Contains("10 /", html);
         Assert.Contains("class=\"brand-top\">EL ARCA", html);
         Assert.Contains("class=\"brand-main\">WRAPPED", html);
         Assert.Contains("calendar-months", html);
