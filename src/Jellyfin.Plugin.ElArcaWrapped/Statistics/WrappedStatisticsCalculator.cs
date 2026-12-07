@@ -91,11 +91,11 @@ public static class WrappedStatisticsCalculator
             .ThenBy(item => item.Decade)
             .ToArray();
 
-        // Rank genres by how many Jellystat activity rows carried the tag, not by
-        // summed minutes. A long film should not make its genres dominate by duration alone.
+        // Rank genres by accumulated watched minutes. Episode rows are frequent, so raw
+        // activity counts alone can overstate genres attached to long-running series.
         var topGenres = genreCounts
-            .OrderByDescending(pair => pair.Value.Plays)
-            .ThenByDescending(pair => pair.Value.Minutes)
+            .OrderByDescending(pair => pair.Value.Minutes)
+            .ThenByDescending(pair => pair.Value.Plays)
             .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
             .Take(10)
             .Select(pair => new GenreActivity(pair.Key, pair.Value.Plays, pair.Value.Minutes))
