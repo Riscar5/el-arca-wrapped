@@ -197,7 +197,8 @@ public static class WrappedStatisticsCalculator
                 record => record.ItemName,
                 record => record.ItemId,
                 minimumPlays: 2,
-                prioritizePlayCount: true),
+                minimumActiveDays: 2,
+                prioritizeActiveDays: true),
             FavoriteMovies = RankItems(
                 movies.Where(item => item.Record.IsFavorite),
                 record => "movie:" + record.ItemId,
@@ -270,7 +271,9 @@ public static class WrappedStatisticsCalculator
         Func<PlaybackRecord, string> nameSelector,
         Func<PlaybackRecord, string> artworkItemIdSelector,
         int minimumPlays = 1,
-        bool prioritizePlayCount = false)
+        int minimumActiveDays = 1,
+        bool prioritizePlayCount = false,
+        bool prioritizeActiveDays = false)
     {
         var aggregates = new Dictionary<string, RankAggregate>(StringComparer.OrdinalIgnoreCase);
 
@@ -300,14 +303,21 @@ public static class WrappedStatisticsCalculator
             aggregate.IsFavorite |= record.IsFavorite;
         }
 
-        var ranked = aggregates.Values.Where(item => item.Plays >= minimumPlays);
-        ranked = prioritizePlayCount
-            ? ranked.OrderByDescending(item => item.Plays)
+        var ranked = aggregates.Values
+            .Where(item => item.Plays >= minimumPlays && item.ActiveDates.Count >= minimumActiveDays);
+        ranked = prioritizeActiveDays
+            ? ranked.OrderByDescending(item => item.ActiveDates.Count)
+                .ThenByDescending(item => item.Plays)
                 .ThenByDescending(item => item.Minutes)
                 .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
-            : ranked.OrderByDescending(item => item.Minutes)
-                .ThenByDescending(item => item.Plays)
-                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase);
+            : prioritizePlayCount
+                ? ranked.OrderByDescending(item => item.Plays)
+                    .ThenByDescending(item => item.ActiveDates.Count)
+                    .ThenByDescending(item => item.Minutes)
+                    .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                : ranked.OrderByDescending(item => item.Minutes)
+                    .ThenByDescending(item => item.Plays)
+                    .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase);
 
         return ranked.Take(10)
             .Select(item => new RankedItem(
