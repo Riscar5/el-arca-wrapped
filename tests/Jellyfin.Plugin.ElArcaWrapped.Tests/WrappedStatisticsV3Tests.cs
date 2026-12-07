@@ -153,7 +153,7 @@ public sealed class WrappedStatisticsV3Tests
     }
 
     [Fact]
-    public void CountsGenreOncePerRecordAndKeepsGenreTotalsNonExclusive()
+    public void CountsGenreOncePerRecordAndRanksByAccumulatedMinutes()
     {
         var records = new[]
         {
@@ -164,6 +164,8 @@ public sealed class WrappedStatisticsV3Tests
         var result = WrappedStatisticsCalculator.Calculate(records, "u1", 2026);
 
         Assert.Equal(2, result.GenreDiversityCount);
+        Assert.Equal("Drama y romance", result.TopGenres[0].Genre);
+        Assert.Equal(150, result.TopGenres[0].MinutesWatched, 1);
         Assert.Equal(2, result.TopGenres.Single(item => item.Genre == "Drama y romance").Plays);
         Assert.Equal(150, result.TopGenres.Single(item => item.Genre == "Drama y romance").MinutesWatched, 1);
         Assert.Equal(90, result.TopGenres.Single(item => item.Genre == "Comedy").MinutesWatched, 1);
