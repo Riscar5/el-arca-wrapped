@@ -49,7 +49,7 @@ public sealed class WrappedStatisticsCalculatorTests
         Assert.Equal(0, result.MonthlyActivity[1].Plays);
         Assert.Equal("Serie X", Assert.Single(result.TopSeries).Name);
         Assert.Equal(85, result.TopSeries[0].MinutesWatched, 1);
-        Assert.Equal(100, Assert.Single(result.TopMovies).MinutesWatched, 1);
+        Assert.Empty(result.TopMovies);
         Assert.Equal("Drama", result.TopGenres[0].Genre);
         Assert.Equal(185d / 3, result.AverageMinutesPerPlay, 1);
         Assert.Equal(0, result.RepeatPlays);
@@ -88,11 +88,15 @@ public sealed class WrappedStatisticsCalculatorTests
     public void RankedMovieKeepsGuidForArtworkLookup()
     {
         var itemId = Guid.Parse("9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7");
-        var record = Record("u1", itemId.ToString("N"), "Film", "Movie", new DateTime(2026, 3, 4), 90);
+        var first = Record("u1", itemId.ToString("N"), "Film", "Movie", new DateTime(2026, 3, 4), 90);
+        var second = first with { StartedAtUtc = first.StartedAtUtc.AddDays(2) };
 
-        var result = WrappedStatisticsCalculator.Calculate([record], "u1", 2026);
+        var result = WrappedStatisticsCalculator.Calculate([first, second], "u1", 2026);
 
-        Assert.Equal(itemId, Assert.Single(result.TopMovies).ArtworkItemId);
+        var ranked = Assert.Single(result.TopMovies);
+        Assert.Equal(itemId, ranked.ArtworkItemId);
+        Assert.Equal(2, ranked.Plays);
+        Assert.Equal(2, ranked.ActiveDaysCount);
     }
 
     [Fact]
@@ -181,6 +185,52 @@ public sealed class WrappedStatisticsCalculatorTests
         Assert.Equal(60, result.LongestPlayMinutes, 1);
         Assert.Equal("Film", result.LongestPlayItemName);
     }
+
+    [Fact]
+    public void RanksRepeatedFilmsByActivityCountRatherThanFilmLength()
+    {
+        var longFilm = Record("u1", "long", "Película larga", "Movie", new DateTime(2026, 1, 1), 210);
+        var repeat1 = Record("u1", "repeat", "Película repetida", "Movie", new DateTime(2026, 1, 2), 60);
+        var repeat2 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(2) };
+        var repeat3 = repeat1 with { StartedAtUtc = repeat1.StartedAtUtc.AddDays(5) };
+
+        var result = WrappedStatisticsCalculator.Calculate([longFilm, repeat1, repeat2, repeat3], "u1", 2026);
+
+        var ranked = Assert.Single(result.TopMovies);
+        Assert.Equal("Película repetida", ranked.Name);
+        Assert.Equal(3, ranked.Plays);
+        Assert.Equal(3, ranked.ActiveDaysCount);
+    }
+
+    [Fact]
+    public void IncludesOnlySelectedUsersFavouriteMoviesInTheirOwnReport()
+    {
+        var favourite = Record("u1", "fav", "Favorita", "Movie", new DateTime(2026, 1, 1), 90)
+            with { IsFavorite = true };
+        var otherUserFavourite = Record("u2", "other", "Otra favorita", "Movie", new DateTime(2026, 1, 2), 90)
+            with { IsFavorite = true };
+
+        var result = WrappedStatisticsCalculator.Calculate([favourite, otherUserFavourite], "u1", 2026);
+
+        var onlyFavourite = Assert.Single(result.FavoriteMovies);
+        Assert.Equal("Favorita", onlyFavourite.Name);
+        Assert.True(onlyFavourite.IsFavorite);
+        Assert.Empty(result.TopMovies);
+    }
+
+    [Fact]
+    public void RanksGenresByActivityRecordsBeforeAccumulatedMinutes()
+    {
+        var action = Enumerable.Range(1, 4)
+            .Select(day => Record("u1", $"action-{day}", "Acción", "Movie", new DateTime(2026, 1, day), 20, genres: ["Acción"]));
+        var drama = Record("u1", "drama", "Drama", "Movie", new DateTime(2026, 2, 1), 150, genres: ["Drama"]);
+
+        var result = WrappedStatisticsCalculator.Calculate(action.Append(drama), "u1", 2026);
+
+        Assert.Equal("Acción", result.TopGenres[0].Genre);
+        Assert.Equal(4, result.TopGenres[0].Plays);
+    }
+
     [Fact]
     public void UsesUtcForYearMonthHourAndWeekdayBuckets()
     {
