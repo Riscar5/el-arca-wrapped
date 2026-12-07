@@ -9,6 +9,7 @@
         <div data-role="content">
             <div class="content-primary">
                 <h2>El Arca Wrapped</h2>
+                <p class="fieldDescription">Versión de validación 0.3.2.1</p>
                 <p>Resumen anual y privado de la actividad de visionado de cada usuario.</p>
                 <p>El historial de reproducciones se consulta en Jellystat. Jellyfin se utiliza para identificar películas y episodios y recuperar sus metadatos y carátulas. El plugin no crea una base de datos propia ni modifica las bases de datos de Jellyfin o Jellystat.</p>
 
@@ -53,6 +54,9 @@
                     <div class="inputContainer">
                         <label class="inputLabel" for="ReportUser">Usuario de Jellyfin</label>
                         <select id="ReportUser" is="emby-select" class="emby-select"></select>
+                        <button id="ReloadUsers" is="emby-button" type="button" class="raised emby-button">
+                            <span>Actualizar usuarios</span>
+                        </button>
                     </div>
                     <div class="inputContainer">
                         <label class="inputLabel" for="ReportYear">Año</label>
@@ -302,6 +306,11 @@
                     }).finally(function () {
                         button.disabled = false;
                     });
+                });
+
+                byId('ReloadUsers').addEventListener('click', function () {
+                    setStatus('ReportStatus', 'Actualizando lista de usuarios…');
+                    loadWrappedUsers();
                 });
 
                 byId('ReportPreview').addEventListener('click', function () {
