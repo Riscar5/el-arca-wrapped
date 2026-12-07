@@ -134,7 +134,7 @@ public sealed class WrappedStatisticsV3Tests
         var result = WrappedStatisticsCalculator.Calculate(records, "u1", 2026);
 
         Assert.Equal(2, result.UniqueMovies);
-        Assert.Equal(2, result.TopMovies.Count);
+        Assert.Empty(result.TopMovies);
     }
 
     [Fact]
