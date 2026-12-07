@@ -435,7 +435,7 @@ public static class WrappedStatisticsCalculator
         {
             return new ViewingProfile(
                 "Equilibrado",
-                "Has repartido el tiempo entre películas y episodios sin una preferencia dominante.");
+                "Has repartido el tiempo entre películas y series sin una preferencia dominante.");
         }
 
         return new ViewingProfile(
