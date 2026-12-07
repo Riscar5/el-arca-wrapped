@@ -97,7 +97,6 @@ public static class WrappedStatisticsCalculator
             .OrderByDescending(pair => pair.Value.Minutes)
             .ThenByDescending(pair => pair.Value.Plays)
             .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
-            .Take(10)
             .Select(pair => new GenreActivity(pair.Key, pair.Value.Plays, pair.Value.Minutes))
             .ToArray();
 
