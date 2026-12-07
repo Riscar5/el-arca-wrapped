@@ -1,6 +1,5 @@
 using System.Reflection;
-using Jellyfin.Plugin.ElArcaWrapped;
-using Xunit;
+  using Xunit;
 
 namespace Jellyfin.Plugin.ElArcaWrapped.Tests;
 
@@ -12,7 +11,8 @@ public sealed class PluginConfigurationPageTests
     [Fact]
     public void EmbedsAllConfigurationAndReportControls()
     {
-        using var stream = typeof(Plugin).Assembly.GetManifestResourceStream(ResourceName);
+        var assembly = Assembly.Load(new AssemblyName("Jellyfin.Plugin.ElArcaWrapped"));
+        using var stream = assembly.GetManifestResourceStream(ResourceName);
         Assert.NotNull(stream);
 
         using var reader = new StreamReader(stream!);
