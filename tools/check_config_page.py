@@ -30,6 +30,9 @@ for element_id in REQUIRED_IDS:
 if 'data-require="emby-input,emby-button,emby-select"' not in html:
     raise SystemExit("Configuration page must declare emby-select as a required component.")
 
+if "Versión de validación 0.3.2.1" not in html:
+    raise SystemExit("Configuration page does not identify the 0.3.2.1 validation build.")
+
 scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.IGNORECASE | re.DOTALL)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one inline configuration script, found {len(scripts)}.")
