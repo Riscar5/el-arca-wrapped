@@ -22,10 +22,19 @@ public sealed record PlaybackRecord
     public int? EpisodeNumber { get; init; }
     /// <summary>Relative Jellyfin primary-image endpoint; export embeds thumbnails for offline use.</summary>
     public string? PrimaryImagePath { get; init; }
+    /// <summary>Whether this movie is marked as a favourite by the selected Jellyfin user.</summary>
+    public bool IsFavorite { get; init; }
     public IReadOnlyList<string> Genres { get; init; } = Array.Empty<string>();
 }
 
-public sealed record RankedItem(string Name, int Plays, double MinutesWatched, Guid? ArtworkItemId = null, string? ArtworkDataUri = null);
+public sealed record RankedItem(
+    string Name,
+    int Plays,
+    double MinutesWatched,
+    Guid? ArtworkItemId = null,
+    string? ArtworkDataUri = null,
+    int ActiveDaysCount = 1,
+    bool IsFavorite = false);
 public sealed record MonthlyActivity(int Month, int Plays, double MinutesWatched);
 public sealed record DailyActivity(DateTime DateUtc, int Plays, double MinutesWatched);
 public sealed record GenreActivity(string Genre, int Plays, double MinutesWatched);
@@ -75,7 +84,10 @@ public sealed record WrappedStatistics
     public IReadOnlyList<MonthlyActivity> MonthlyActivity { get; init; } = Array.Empty<MonthlyActivity>();
     public IReadOnlyList<HourlyActivity> HourlyActivityUtc { get; init; } = Array.Empty<HourlyActivity>();
     public IReadOnlyList<WeekdayActivity> WeekdayActivityUtc { get; init; } = Array.Empty<WeekdayActivity>();
+    /// <summary>Movies with at least two recorded Jellystat activity rows, ranked by row count.</summary>
     public IReadOnlyList<RankedItem> TopMovies { get; init; } = Array.Empty<RankedItem>();
+    /// <summary>Movies marked as favourites by this Jellyfin user and present in the selected year history.</summary>
+    public IReadOnlyList<RankedItem> FavoriteMovies { get; init; } = Array.Empty<RankedItem>();
     public IReadOnlyList<RankedItem> TopSeries { get; init; } = Array.Empty<RankedItem>();
     public IReadOnlyList<GenreActivity> TopGenres { get; init; } = Array.Empty<GenreActivity>();
     public IReadOnlyList<DecadeActivity> MovieDecades { get; init; } = Array.Empty<DecadeActivity>();
