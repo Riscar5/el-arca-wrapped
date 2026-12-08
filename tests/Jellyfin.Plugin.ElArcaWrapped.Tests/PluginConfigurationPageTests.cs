@@ -1,3 +1,4 @@
+using Jellyfin.Plugin.ElArcaWrapped.Configuration;
 using System.Reflection;
   using Xunit;
 
@@ -36,5 +37,13 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("id=\"ReportDownload\"", html);
         Assert.Contains("loadWrappedUsers", html);
         Assert.Contains("pageshow", html);
+    }
+
+    [Fact]
+    public void NewConfigurationDefaultsToHollywoodWithoutYearSpecificState()
+    {
+        var configuration = new PluginConfiguration();
+
+        Assert.Equal("hollywood", configuration.DefaultPreset);
     }
 }
