@@ -13,4 +13,7 @@ public sealed class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Optional server logo, normalized to a PNG data URI and embedded in exported HTML.</summary>
     public string ServerLogoDataUri { get; set; } = string.Empty;
+
+    /// <summary>Globally preferred visual preset used for generated reports; never stored per year.</summary>
+    public string DefaultPreset { get; set; } = "hollywood";
 }
