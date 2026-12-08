@@ -25,8 +25,13 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("id=\"ServerLogoPreview\"", html);
         Assert.Contains("id=\"ReportUser\"", html);
         Assert.Contains("id=\"ReloadUsers\"", html);
-        Assert.Contains("Versión de validación 0.3.3.0", html);
+        Assert.Contains("Versión de desarrollo 0.4.0.0", html);
         Assert.Contains("id=\"ReportYear\"", html);
+        Assert.Contains("id=\"ReportPreset\"", html);
+        Assert.Contains("value=\"hollywood\"", html);
+        Assert.Contains("value=\"neon\"", html);
+        Assert.Contains("value=\"editorial\"", html);
+        Assert.Contains("value=\"retro-cinema\"", html);
         Assert.Contains("id=\"ReportPreview\"", html);
         Assert.Contains("id=\"ReportDownload\"", html);
         Assert.Contains("loadWrappedUsers", html);
