@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main, develop, 'feature/**', 'hotfix/**' ]
+    branches: [ main, develop, 'feature/**', 'hotfix/**', 'release/**' ]
     paths-ignore:
       - '**.md'
       - 'docs/**'
