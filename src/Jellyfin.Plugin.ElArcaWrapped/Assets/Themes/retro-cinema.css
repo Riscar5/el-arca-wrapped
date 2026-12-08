@@ -1,0 +1,65 @@
+/* Retro Cinema: vintage cinema lobby, warm stock and film-strip details. */
+body.theme-retro-cinema {
+  color-scheme: dark;
+  --bg: #1b1012;
+  --panel: #2a191b;
+  --ink: #f4e7d0;
+  --muted: #c3a891;
+  --lime: #eea34f;
+  --pink: #d96b4e;
+  --line: #63403a;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(217,107,78,.15), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(255,231,208,.012) 0, rgba(255,231,208,.012) 1px, transparent 1px, transparent 4px),
+    #1b1012;
+  background-attachment: fixed;
+}
+body.theme-retro-cinema header { border-bottom: 2px dashed #7b4c3e; }
+body.theme-retro-cinema .brand-main,
+body.theme-retro-cinema .year,
+body.theme-retro-cinema .stat strong,
+body.theme-retro-cinema .num { color: #eea34f; }
+body.theme-retro-cinema .hero h1,
+body.theme-retro-cinema .story h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -.04em;
+}
+body.theme-retro-cinema .hero em { color: #d96b4e; }
+body.theme-retro-cinema .year { text-shadow: 0 4px 0 rgba(110,52,40,.35); }
+body.theme-retro-cinema .stat,
+body.theme-retro-cinema .tile,
+body.theme-retro-cinema .chart,
+body.theme-retro-cinema .insight-bars,
+body.theme-retro-cinema .format-split,
+body.theme-retro-cinema .calendar-layout,
+body.theme-retro-cinema .decade-item,
+body.theme-retro-cinema .rankrow {
+  border: 1px solid #71483d;
+  border-radius: 6px;
+  box-shadow: 0 8px 0 rgba(0,0,0,.18);
+}
+body.theme-retro-cinema .profile {
+  background: linear-gradient(135deg, #452522, #2a191b);
+  border: 1px solid #8a5140;
+  border-radius: 6px;
+}
+body.theme-retro-cinema .profile h2 { color: #eea34f; }
+body.theme-retro-cinema .bar { background: linear-gradient(180deg, #f2bd70, #a85a37); border-radius: 3px 3px 0 0; }
+body.theme-retro-cinema .barwrap:nth-child(3n) .bar { background: linear-gradient(180deg, #d96b4e, #7d3e35); }
+body.theme-retro-cinema .insight-fill,
+body.theme-retro-cinema .decade-bar span { background: linear-gradient(90deg, #a84c3b, #f0b467); }
+body.theme-retro-cinema .format-movies { background: linear-gradient(90deg, #d96b4e, #efaa61); }
+body.theme-retro-cinema .format-episodes { background: linear-gradient(90deg, #8a5648, #e2c18d); }
+body.theme-retro-cinema .insight-track,
+body.theme-retro-cinema .format-track,
+body.theme-retro-cinema .decade-bar { background: #4a2d2b; }
+body.theme-retro-cinema .level1 { background: #684035; }
+body.theme-retro-cinema .level2 { background: #9a5c3c; }
+body.theme-retro-cinema .level3 { background: #c77b46; }
+body.theme-retro-cinema .level4 { background: #f0b467; }
+body.theme-retro-cinema .story { border-top: 2px dashed #71483d; }
+body.theme-retro-cinema .kicker,
+body.theme-retro-cinema .eyebrow { color: #eea34f; }
+body.theme-retro-cinema .decade-item summary::after { color: #d96b4e; }
+body.theme-retro-cinema footer { border-top: 2px dashed #71483d; }
