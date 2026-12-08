@@ -9,7 +9,7 @@
         <div data-role="content">
             <div class="content-primary">
                 <h2>El Arca Wrapped</h2>
-                <p class="fieldDescription">Versión de validación 0.3.3.0</p>
+                <p class="fieldDescription">Versión de desarrollo 0.4.0.0</p>
                 <p>Resumen anual y privado de la actividad de visionado de cada usuario.</p>
                 <p>El historial de reproducciones se consulta en Jellystat. Jellyfin se utiliza para identificar películas y series y recuperar sus metadatos y carátulas. El plugin no crea una base de datos propia ni modifica las bases de datos de Jellyfin o Jellystat.</p>
 
@@ -61,6 +61,16 @@
                     <div class="inputContainer">
                         <label class="inputLabel" for="ReportYear">Año</label>
                         <input id="ReportYear" type="number" is="emby-input" min="1900" max="9998" />
+                    </div>
+                    <div class="inputContainer">
+                        <label class="inputLabel" for="ReportPreset">Diseño visual</label>
+                        <select id="ReportPreset" is="emby-select" class="emby-select">
+                            <option value="hollywood">Hollywood — negro y dorado</option>
+                            <option value="neon">Neon — futurista y luminoso</option>
+                            <option value="editorial">Editorial — revista minimalista</option>
+                            <option value="retro-cinema">Retro Cinema — cine clásico</option>
+                        </select>
+                        <div class="fieldDescription">El diseño elegido se aplica al Wrapped que generes, independientemente del año. Puedes cambiarlo cuando quieras. Al guardar la configuración quedará como preferencia predeterminada global; no se guarda una selección por año.</div>
                     </div>
                     <div class="flex align-items-center">
                         <button id="ReportPreview" is="emby-button" type="button" class="raised emby-button">
@@ -134,6 +144,7 @@
                         byId('JellystatBaseUrl').value = config.JellystatBaseUrl || '';
                         byId('JellystatApiKey').value = config.JellystatApiKey || '';
                         updateServerLogoPreview(config.ServerLogoDataUri || '');
+                        byId('ReportPreset').value = config.DefaultPreset || 'hollywood';
                     }).catch(function (error) {
                         setStatus('ConnectionStatus', requestError(error, 'No se pudo cargar la configuración del plugin.'));
                         throw error;
@@ -212,7 +223,11 @@
                     if (!userId || !Number.isInteger(year) || year < 1900 || year > 9998) {
                         throw new Error('Selecciona un usuario y un año válido.');
                     }
-                    return ApiClient.getUrl('ElArcaWrapped/Export', { userId: userId, year: year });
+                    return ApiClient.getUrl('ElArcaWrapped/Export', {
+                        userId: userId,
+                        year: year,
+                        preset: byId('ReportPreset').value || 'hollywood'
+                    });
                 }
 
                 function fetchWrappedHtml() {
@@ -363,6 +378,7 @@
                         config.JellystatBaseUrl = byId('JellystatBaseUrl').value.trim();
                         config.JellystatApiKey = byId('JellystatApiKey').value;
                         config.ServerLogoDataUri = serverLogoDataUri;
+                        config.DefaultPreset = byId('ReportPreset').value || 'hollywood';
                         return ApiClient.updatePluginConfiguration(pluginUniqueId, config);
                     }).then(function (result) {
                         Dashboard.processPluginConfigurationUpdateResult(result);
