@@ -66,12 +66,20 @@ The assumptions above are confirmed against the Jellystat public source/API impl
 - CI is not a substitute for testing against the live Jellystat/Jellyfin containers.
 - This is a development branch, not a stable release. Do not install it until CI passes and the admin chooses to run the reversible test.
 
-## Later improvements (after live validation)
+## Version 0.4.0 — visual redesign and selectable themes
+
+- Keep one report template and one statistics/data pipeline; visual presets must only change presentation.
+- Provide four CSS-only visual presets: Hollywood, Neon, Editorial and Retro Cinema.
+- Let the administrator select the preset used by each generated HTML report, regardless of report year.
+- Save a single global default preset in Jellyfin plugin configuration. Do not store preset assignments by year and do not create per-year preset records.
+- Embed the selected CSS in the standalone HTML so the exported report works offline and does not depend on external fonts, stylesheets or services.
+- Respect reduced-motion preferences and keep decorative transitions lightweight.
+- Preserve the Jellystat history source, Jellyfin metadata/artwork, existing report metrics and the no-plugin-owned-database architecture.
+
+## Later improvements (after 0.4.0 validation)
 
 - Add configurable local timezone support (prefer the Jellyfin host timezone only if it can be resolved reliably).
-- Improve story layout and visual storytelling in version 0.4.0, using the new statistics without implying that activity rows are complete sessions.
-- Add animation and progressive story transitions in version 0.5.0, respecting reduced-motion preferences.
-- Consider multi-year comparisons in version 0.6.0 only when Jellystat history coverage is sufficient and comparable.
+- Consider multi-year comparisons in a later version only when Jellystat history coverage is sufficient and comparable.
 
 - Validate time-range filtering and user ID representation against the installed Jellystat version.
 - Consider a local timezone setting based on Jellyfin/server timezone.
