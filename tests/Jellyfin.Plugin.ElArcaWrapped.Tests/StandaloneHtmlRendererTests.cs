@@ -93,4 +93,27 @@ public sealed class StandaloneHtmlRendererTests
         Assert.DoesNotContain("<svg onload=alert(1)>", html, StringComparison.Ordinal);
         Assert.Contains("Generated with Jellyfin Wrapped. All rights reserved.", html, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData(null, "hollywood")]
+    [InlineData("hollywood", "hollywood")]
+    [InlineData("Neon", "neon")]
+    [InlineData("editorial", "editorial")]
+    [InlineData("retro-cinema", "retro-cinema")]
+    [InlineData("unsupported-theme", "hollywood")]
+    public void UsesSelectedEmbeddedPresetAndFallsBackSafely(string? preset, string expectedTheme)
+    {
+        var report = WrappedReportDataFactory.Create(
+            WrappedStatisticsCalculator.Calculate([], "u1", 2026),
+            "User",
+            DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
+
+        Assert.Contains($"<body class=\"theme-{expectedTheme}\">", html, StringComparison.Ordinal);
+        Assert.Contains($"body.theme-{expectedTheme}", html, StringComparison.Ordinal);
+        Assert.Contains("@media(prefers-reduced-motion:reduce)", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("https://", html, StringComparison.Ordinal);
+    }
+
 }
