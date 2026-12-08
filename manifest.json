@@ -6,7 +6,16 @@
     "overview": "Create individual annual viewing recaps with statistics and standalone HTML exports.",
     "owner": "Riscar5",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/Riscar5/el-arca-wrapped/main/src/Jellyfin.Plugin.ElArcaWrapped/image.svg",
-    "versions": []
+    "imageUrl": "https://raw.githubusercontent.com/Riscar5/el-arca-wrapped/release/v0.3.3.0-final-logo/src/Jellyfin.Plugin.ElArcaWrapped/image.png",
+    "versions": [
+      {
+        "version": "0.3.3.0",
+        "changelog": "0.3.3.0: Refines the v3 report: movie rankings use accumulated Jellystat watch time and Jellyfin runtime equivalents; removes the incomplete favourite and coverage sections; groups drama with romance and adds crime, war and documentary labels; makes decade groups expandable; replaces episode wording with series wording; uses the original PNG directly as the catalogue icon. Still uses Jellystat history and no plugin-owned database. Stable release candidate validated on Jellyfin 12.4.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/Riscar5/el-arca-wrapped/releases/download/v0.3.3.0/el-arca-wrapped_0.3.3.0.zip",
+        "checksum": "2956dc5e59a63deb8dd109efd757a84e",
+        "timestamp": "2026-12-08T12:51:17Z"
+      }
+    ]
   }
 ]
