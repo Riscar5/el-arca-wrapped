@@ -19,6 +19,7 @@ REQUIRED_IDS = (
     "ReportUser",
     "ReloadUsers",
     "ReportYear",
+    "ReportPreset",
     "ReportPreview",
     "ReportDownload",
 )
