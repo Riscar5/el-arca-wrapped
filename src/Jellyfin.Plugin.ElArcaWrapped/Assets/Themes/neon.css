@@ -1,0 +1,58 @@
+/* Neon: saturated futuristic night palette with restrained glow. */
+body.theme-neon {
+  color-scheme: dark;
+  --bg: #0b0820;
+  --panel: #17112d;
+  --ink: #f7f0ff;
+  --muted: #b9acd8;
+  --lime: #63f4ff;
+  --pink: #ff4db8;
+  --line: #49316b;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(255,77,184,.18), transparent 34%),
+    radial-gradient(ellipse at 88% 40%, rgba(99,244,255,.13), transparent 35%),
+    #0b0820;
+  background-attachment: fixed;
+}
+body.theme-neon .brand-main,
+body.theme-neon .year,
+body.theme-neon .stat strong,
+body.theme-neon .num { color: #63f4ff; text-shadow: 0 0 18px rgba(99,244,255,.22); }
+body.theme-neon .hero h1,
+body.theme-neon .story h2 {
+  font-weight: 850;
+  letter-spacing: -.075em;
+  text-shadow: 0 4px 28px rgba(255,77,184,.12);
+}
+body.theme-neon .hero em { color: #ff4db8; }
+body.theme-neon .stat,
+body.theme-neon .tile,
+body.theme-neon .chart,
+body.theme-neon .insight-bars,
+body.theme-neon .format-split,
+body.theme-neon .calendar-layout,
+body.theme-neon .decade-item,
+body.theme-neon .rankrow {
+  border: 1px solid rgba(127,99,194,.48);
+  box-shadow: 0 0 0 1px rgba(99,244,255,.035), 0 12px 36px rgba(0,0,0,.26);
+}
+body.theme-neon .stat:hover,
+body.theme-neon .tile:hover { box-shadow: 0 0 24px rgba(99,244,255,.13), 0 12px 34px rgba(0,0,0,.3); }
+body.theme-neon .profile { background: linear-gradient(135deg, #26113b, #101c36); border: 1px solid #6c3e97; }
+body.theme-neon .profile h2 { color: #63f4ff; }
+body.theme-neon .bar { background: linear-gradient(180deg, #63f4ff, #3974c5); box-shadow: 0 0 12px rgba(99,244,255,.22); }
+body.theme-neon .barwrap:nth-child(3n) .bar { background: linear-gradient(180deg, #ff4db8, #9d3dc3); }
+body.theme-neon .insight-fill,
+body.theme-neon .decade-bar span { background: linear-gradient(90deg, #ff4db8, #8b67ff, #63f4ff); }
+body.theme-neon .format-movies { background: linear-gradient(90deg, #ff4db8, #a56cff); }
+body.theme-neon .format-episodes { background: linear-gradient(90deg, #3974c5, #63f4ff); }
+body.theme-neon .level1 { background: #3a245f; }
+body.theme-neon .level2 { background: #61409a; }
+body.theme-neon .level3 { background: #9561d3; }
+body.theme-neon .level4 { background: #63f4ff; }
+body.theme-neon .story { border-top-color: rgba(126,91,184,.48); }
+body.theme-neon .kicker,
+body.theme-neon .eyebrow { color: #ff68c3; }
+body.theme-neon .insight-track,
+body.theme-neon .format-track,
+body.theme-neon .decade-bar { background: #31244d; }
