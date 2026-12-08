@@ -32,6 +32,9 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("value=\"neon\"", html);
         Assert.Contains("value=\"editorial\"", html);
         Assert.Contains("value=\"retro-cinema\"", html);
+        Assert.Contains("byId('ReportPreset').value = config.DefaultPreset || 'hollywood';", html);
+        Assert.Contains("preset: byId('ReportPreset').value || 'hollywood'", html);
+        Assert.Contains("config.DefaultPreset = byId('ReportPreset').value || 'hollywood';", html);
         Assert.Contains("id=\"ReportPreview\"", html);
         Assert.Contains("id=\"ReportDownload\"", html);
         Assert.Contains("loadWrappedUsers", html);
