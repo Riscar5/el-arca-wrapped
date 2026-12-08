@@ -18,4 +18,4 @@ changelog: >
   sections; groups drama with romance and adds crime, war and documentary labels;
   makes decade groups expandable; replaces episode wording with series wording;
   uses the original PNG directly as the catalogue icon. Still uses Jellystat history
-  and no plugin-owned database. Development validation build.
+  and no plugin-owned database. Stable release candidate validated on Jellyfin 12.4.
