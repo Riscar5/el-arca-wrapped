@@ -71,7 +71,7 @@ jobs:
           assert release["checksum"] == expected_md5
           assert release["targetAbi"] == "12.4.0.0"
           assert release["sourceUrl"].endswith(f"/v{version}/test-plugin.zip")
-          assert plugin["imageUrl"].endswith("/src/Jellyfin.Plugin.ElArcaWrapped/image.svg")
+          assert plugin["imageUrl"].endswith("/src/Jellyfin.Plugin.ElArcaWrapped/image.png")
           print("Manifest publisher integration test passed.")
           PY
 
@@ -91,8 +91,8 @@ jobs:
           path: ./src/Jellyfin.Plugin.ElArcaWrapped
           dotnet-target: net10.0
 
-      # Keep both the square SVG icon and its final PNG artwork available after installation.
-      # Hotfix validation: exercise this exact candidate and all regression tests.
+      # Use the original PNG directly for the catalogue icon; avoid external-image SVG references.
+      # Validation: exercise this exact candidate and all regression tests.
       - name: Patch installed-plugin icon metadata
         run: python3 tools/patch_plugin_image.py artifacts src/Jellyfin.Plugin.ElArcaWrapped
 
