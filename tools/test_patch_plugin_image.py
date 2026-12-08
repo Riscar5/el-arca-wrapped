@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Integration test for the JPRM icon metadata and PNG asset post-processor."""
+"""Integration test for direct PNG catalogue icon metadata."""
 from __future__ import annotations
 
 import json
@@ -29,13 +29,12 @@ def main() -> None:
 
         with zipfile.ZipFile(archive, "r") as package:
             metadata = json.loads(package.read("meta.json"))
-            assert metadata["image"] == "image.svg"
-            assert metadata["imagePath"] == "image.svg"
-            assert package.read("image.svg") == b'<svg><image href="image.png"/></svg>'
+            assert metadata["image"] == "image.png"
+            assert metadata["imagePath"] == "image.png"
             assert package.read("image.png") == b"final-png-test-asset"
             assert package.read("plugin.dll") == b"test-dll"
 
-    print("Plugin imagePath and PNG asset integration test passed.")
+    print("Direct PNG plugin icon integration test passed.")
 
 
 if __name__ == "__main__":
