@@ -1,0 +1,56 @@
+/* Hollywood: elegant black-and-gold cinema premiere. */
+body.theme-hollywood {
+  color-scheme: dark;
+  --bg: #08090d;
+  --panel: #17171d;
+  --ink: #f7f0df;
+  --muted: #b6aa91;
+  --lime: #e7c779;
+  --pink: #f4e3bb;
+  --line: #51442f;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(147, 112, 50, .20), transparent 42%),
+    linear-gradient(180deg, #08090d 0%, #111016 58%, #08090d 100%);
+  background-attachment: fixed;
+}
+body.theme-hollywood header { border-bottom: 1px solid rgba(231,199,121,.28); }
+body.theme-hollywood .brand-main,
+body.theme-hollywood .year,
+body.theme-hollywood .stat strong,
+body.theme-hollywood .num { color: #e7c779; }
+body.theme-hollywood .hero h1,
+body.theme-hollywood .story h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+body.theme-hollywood .hero em { color: #fff0c8; }
+body.theme-hollywood .year { text-shadow: 0 0 36px rgba(231,199,121,.20); }
+body.theme-hollywood .stat,
+body.theme-hollywood .tile,
+body.theme-hollywood .chart,
+body.theme-hollywood .insight-bars,
+body.theme-hollywood .format-split,
+body.theme-hollywood .calendar-layout,
+body.theme-hollywood .decade-item,
+body.theme-hollywood .rankrow {
+  border: 1px solid rgba(231,199,121,.19);
+  box-shadow: 0 12px 34px rgba(0,0,0,.20);
+}
+body.theme-hollywood .profile {
+  background: linear-gradient(135deg, #292219, #17171d 72%);
+  border: 1px solid rgba(231,199,121,.32);
+}
+body.theme-hollywood .profile h2 { color: #e7c779; }
+body.theme-hollywood .bar { background: linear-gradient(180deg, #fff0c8, #a87c36); }
+body.theme-hollywood .barwrap:nth-child(3n) .bar { background: linear-gradient(180deg, #d6b36d, #72502b); }
+body.theme-hollywood .insight-fill,
+body.theme-hollywood .decade-bar span { background: linear-gradient(90deg, #9d7132, #f3d993); }
+body.theme-hollywood .level1 { background: #5b4b32; }
+body.theme-hollywood .level2 { background: #8d713e; }
+body.theme-hollywood .level3 { background: #c09b50; }
+body.theme-hollywood .level4 { background: #f0d58f; }
+body.theme-hollywood .story { border-top-color: rgba(231,199,121,.25); }
+body.theme-hollywood footer { border-top-color: rgba(231,199,121,.28); }
+body.theme-hollywood .kicker,
+body.theme-hollywood .eyebrow { color: #e7c779; }
