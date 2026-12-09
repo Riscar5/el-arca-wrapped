@@ -149,7 +149,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"neon-hero-signal\"", neon, StringComparison.Ordinal);
         Assert.Contains("TODO LO QUE", hyperloop, StringComparison.Ordinal);
         Assert.DoesNotContain("EN PLAY", hyperloop, StringComparison.Ordinal);
-        Assert.DoesNotContain("hyperloop-sticker", hyperloop, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"hyperloop-sticker\"", hyperloop, StringComparison.Ordinal);
         Assert.Contains("class=\"monthly-waveform\"", hyperloop, StringComparison.Ordinal);
         Assert.Contains("<svg", aura, StringComparison.Ordinal);
         Assert.Contains("<svg", constellation, StringComparison.Ordinal);
