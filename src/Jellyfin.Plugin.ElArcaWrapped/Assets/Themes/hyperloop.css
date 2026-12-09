@@ -46,3 +46,19 @@ body.theme-hyperloop footer{border-top-color:rgba(93,231,210,.24)}
 @keyframes wave-rise{from{transform:scaleY(.05);opacity:.2}to{transform:scaleY(1);opacity:1}}
 @keyframes spectrum-breathe{from{transform:scaleY(.55);opacity:.4}to{transform:scaleY(1);opacity:.85}}
 @media(max-width:680px){body.theme-hyperloop .hero-hyperloop{min-height:650px;padding:48px 0 32px}body.theme-hyperloop .hyperloop-hero-bottom{grid-template-columns:1fr;gap:26px;margin-top:34px}body.theme-hyperloop .hyperloop-sticker{width:100px;height:100px;justify-self:end;margin-top:-16px}body.theme-hyperloop .hyperloop-sticker span{font-size:2.6rem}body.theme-hyperloop .hyperloop-spectrum{gap:3px;margin-top:34px}}
+
+/* New hero hierarchy: year, person, then a kinetic editorial statement. */
+body.theme-hyperloop .hyperloop-year{display:block;line-height:.94;padding-bottom:.1em;overflow:visible;margin:0 0 6px}
+body.theme-hyperloop .hero-user-name{max-width:760px;margin:0 0 18px;color:#f2ffff;font-size:clamp(1.9rem,4.8vw,3.35rem);font-weight:950;line-height:1.02;letter-spacing:-.055em;overflow-wrap:anywhere;border-left:4px solid #5de7d2;padding-left:16px;text-shadow:0 0 28px rgba(93,231,210,.16)}
+body.theme-hyperloop .hyperloop-hero-bottom{display:block;margin-top:22px;padding:24px 0 18px;border-top:1px solid rgba(93,231,210,.28);border-bottom:1px solid rgba(93,231,210,.18)}
+body.theme-hyperloop .hyperloop-hero-bottom h1{font-size:clamp(2.8rem,7.2vw,5.8rem);font-weight:950;line-height:.9;letter-spacing:-.085em;margin:0;max-width:780px}
+body.theme-hyperloop .hyperloop-hero-bottom h1 em{color:#5de7d2}
+body.theme-hyperloop .hyperloop-hero-bottom .intro{max-width:620px;margin-top:14px}
+body.theme-hyperloop .hyperloop-spectrum{margin-top:28px;height:48px;gap:6px}
+body.theme-hyperloop .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:transparent;border-top:1px solid rgba(93,231,210,.3);border-bottom:1px solid rgba(93,231,210,.22)}
+body.theme-hyperloop .stats .stat{min-height:0;padding:24px 20px;background:transparent;border:0;border-radius:0;box-shadow:none}
+body.theme-hyperloop .stats .stat+.stat{border-left:1px solid rgba(93,231,210,.22)}
+body.theme-hyperloop .stats .stat strong{font-size:clamp(2rem,6vw,4.1rem);line-height:1;color:#5de7d2}
+body.theme-hyperloop .stats .stat span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+body.theme-hyperloop .stats .stat:hover{transform:none;box-shadow:none}
+@media(max-width:680px){body.theme-hyperloop .stats .stat{padding:18px 12px}}

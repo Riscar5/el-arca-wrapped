@@ -73,6 +73,32 @@ internal static class ThemeCompositionRenderer
                     """);
                 break;
 
+            case "neon":
+                sb.Append("""
+                    <div class="theme-ambient neon-ambient" aria-hidden="true">
+                      <svg viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                          <radialGradient id="neonPinkGlow"><stop stop-color="#ff4db8" stop-opacity=".36"/><stop offset="1" stop-color="#ff4db8" stop-opacity="0"/></radialGradient>
+                          <radialGradient id="neonBlueGlow"><stop stop-color="#63f4ff" stop-opacity=".3"/><stop offset="1" stop-color="#63f4ff" stop-opacity="0"/></radialGradient>
+                          <linearGradient id="neonSignalLine"><stop stop-color="#ff4db8" stop-opacity="0"/><stop offset=".5" stop-color="#63f4ff" stop-opacity=".35"/><stop offset="1" stop-color="#ff4db8" stop-opacity="0"/></linearGradient>
+                        </defs>
+                        <ellipse class="neon-backdrop-glow neon-backdrop-glow-one" cx="230" cy="210" rx="430" ry="330" fill="url(#neonPinkGlow)"/>
+                        <ellipse class="neon-backdrop-glow neon-backdrop-glow-two" cx="1230" cy="650" rx="470" ry="360" fill="url(#neonBlueGlow)"/>
+                        <g fill="none" stroke="url(#neonSignalLine)" stroke-width="1.5">
+                          <path class="neon-backdrop-line" d="M-100 360 C170 120 360 550 650 330 S1110 140 1540 370"/>
+                          <path class="neon-backdrop-line neon-backdrop-line-two" d="M-100 760 C230 560 440 910 770 700 S1190 520 1540 760"/>
+                          <circle cx="310" cy="410" r="180" stroke-dasharray="3 12"/>
+                          <circle cx="1120" cy="300" r="230" stroke-dasharray="2 15"/>
+                        </g>
+                        <g fill="#b9faff" opacity=".7">
+                          <circle cx="310" cy="410" r="3"/><circle cx="650" cy="330" r="4"/>
+                          <circle cx="1120" cy="300" r="3"/><circle cx="770" cy="700" r="3"/>
+                        </g>
+                      </svg>
+                    </div>
+                    """);
+                break;
+
             case "hyperloop":
                 sb.Append("""
                     <div class="theme-ambient hyperloop-ambient" aria-hidden="true">
@@ -111,25 +137,25 @@ internal static class ThemeCompositionRenderer
             case "aura":
                 sb.Append("<section class=\"hero hero-aura\"><div class=\"hero-copy\"><p class=\"eyebrow\">TU AÑO EN JELLYFIN · EDICIÓN PERSONAL</p><div class=\"year\">");
                 sb.Append(year);
-                sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Este es el resumen de visionado de <strong>");
+                sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
-                sb.Append("</strong>.</p><span class=\"hero-caption\">DOCE MESES. INFINITAS HISTORIAS.</span></div><div class=\"aura-hero-art\" aria-hidden=\"true\"><svg viewBox=\"0 0 520 520\"><defs><radialGradient id=\"auraHeroCore\"><stop stop-color=\"#ffe2b7\"/><stop offset=\".24\" stop-color=\"#ff8e9e\"/><stop offset=\".62\" stop-color=\"#c45ac2\" stop-opacity=\".82\"/><stop offset=\"1\" stop-color=\"#5e397d\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"auraHeroRing\"><stop stop-color=\"#ffb08a\"/><stop offset=\".48\" stop-color=\"#e65caa\"/><stop offset=\"1\" stop-color=\"#9879e8\"/></linearGradient></defs><circle cx=\"260\" cy=\"260\" r=\"190\" fill=\"url(#auraHeroCore)\" opacity=\".8\"/><circle class=\"aura-orbit aura-orbit-one\" cx=\"260\" cy=\"260\" r=\"178\" fill=\"none\" stroke=\"url(#auraHeroRing)\" stroke-width=\"2\" stroke-dasharray=\"250 42 100 35\"/><circle class=\"aura-orbit aura-orbit-two\" cx=\"260\" cy=\"260\" r=\"132\" fill=\"none\" stroke=\"#ffb2b9\" stroke-opacity=\".55\" stroke-width=\"1.5\" stroke-dasharray=\"6 13\"/><path d=\"M65 300 C140 110 340 90 455 220 C360 180 170 390 65 300Z\" fill=\"#ff9b9e\" fill-opacity=\".12\"/><circle cx=\"380\" cy=\"115\" r=\"8\" fill=\"#ffe4ba\"/><circle cx=\"104\" cy=\"360\" r=\"5\" fill=\"#f58cc9\"/></svg><span class=\"aura-art-label\">YOUR YEAR<br>IN MOTION</span></div></section>");
+                sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Así se dibuja tu año de visionado.</p><span class=\"hero-caption\">DOCE MESES. INFINITAS HISTORIAS.</span></div><div class=\"aura-hero-art\" aria-hidden=\"true\"><svg viewBox=\"0 0 520 520\"><defs><radialGradient id=\"auraHeroCore\"><stop stop-color=\"#ffe2b7\"/><stop offset=\".24\" stop-color=\"#ff8e9e\"/><stop offset=\".62\" stop-color=\"#c45ac2\" stop-opacity=\".82\"/><stop offset=\"1\" stop-color=\"#5e397d\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"auraHeroRing\"><stop stop-color=\"#ffb08a\"/><stop offset=\".48\" stop-color=\"#e65caa\"/><stop offset=\"1\" stop-color=\"#9879e8\"/></linearGradient></defs><circle cx=\"260\" cy=\"260\" r=\"190\" fill=\"url(#auraHeroCore)\" opacity=\".8\"/><circle class=\"aura-orbit aura-orbit-one\" cx=\"260\" cy=\"260\" r=\"178\" fill=\"none\" stroke=\"url(#auraHeroRing)\" stroke-width=\"2\" stroke-dasharray=\"250 42 100 35\"/><circle class=\"aura-orbit aura-orbit-two\" cx=\"260\" cy=\"260\" r=\"132\" fill=\"none\" stroke=\"#ffb2b9\" stroke-opacity=\".55\" stroke-width=\"1.5\" stroke-dasharray=\"6 13\"/><path d=\"M65 300 C140 110 340 90 455 220 C360 180 170 390 65 300Z\" fill=\"#ff9b9e\" fill-opacity=\".12\"/><circle cx=\"380\" cy=\"115\" r=\"8\" fill=\"#ffe4ba\"/><circle cx=\"104\" cy=\"360\" r=\"5\" fill=\"#f58cc9\"/></svg><span class=\"aura-art-label\">YOUR YEAR<br>IN MOTION</span></div></section>");
                 break;
 
             case "constellation":
                 sb.Append("<section class=\"hero hero-constellation\"><div class=\"constellation-hero-map\" aria-hidden=\"true\"><svg viewBox=\"0 0 800 520\" preserveAspectRatio=\"xMidYMid meet\"><defs><radialGradient id=\"constellationCore\"><stop stop-color=\"#9adfff\" stop-opacity=\".38\"/><stop offset=\"1\" stop-color=\"#9adfff\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"510\" cy=\"255\" r=\"220\" fill=\"url(#constellationCore)\"/><g fill=\"none\" stroke=\"#8acbf3\" stroke-opacity=\".46\" stroke-width=\"1.5\"><path d=\"M100 110 L240 175 L350 75 L510 150 L650 80 L730 205 L600 340 L460 400 L320 310 L170 390 L100 110\"/><path d=\"M240 175 L320 310 L510 150 L600 340 M350 75 L460 400 M510 150 L730 205\"/><ellipse cx=\"500\" cy=\"260\" rx=\"260\" ry=\"125\" transform=\"rotate(-22 500 260)\" stroke-opacity=\".22\" stroke-dasharray=\"4 9\"/></g><g fill=\"#d5f1ff\"><circle cx=\"100\" cy=\"110\" r=\"3\"/><circle cx=\"240\" cy=\"175\" r=\"5\"/><circle cx=\"350\" cy=\"75\" r=\"3\"/><circle cx=\"510\" cy=\"150\" r=\"6\"/><circle cx=\"650\" cy=\"80\" r=\"4\"/><circle cx=\"730\" cy=\"205\" r=\"3\"/><circle cx=\"600\" cy=\"340\" r=\"5\"/><circle cx=\"460\" cy=\"400\" r=\"3\"/><circle cx=\"320\" cy=\"310\" r=\"4\"/><circle cx=\"170\" cy=\"390\" r=\"3\"/></g></svg></div><div class=\"constellation-hero-copy\"><p class=\"eyebrow\">ATLAS PERSONAL DE VISIONADO</p><div class=\"year\">");
                 sb.Append(year);
-                sb.Append("</div><h1>Tu propio<br><em>universo.</em></h1><p class=\"intro\">Un mapa de las historias que acompañaron a <strong>");
+                sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
-                sb.Append("</strong>.</p><span class=\"hero-caption\">CADA REPRODUCCIÓN DEJA SU HUELLA.</span></div></section>");
+                sb.Append("</div><h1>Tu propio<br><em>universo.</em></h1><p class=\"intro\">Un mapa de las historias que acompañaron tus días.</p><span class=\"hero-caption\">CADA REPRODUCCIÓN DEJA SU HUELLA.</span></div></section>");
                 break;
 
             case "hyperloop":
                 sb.Append("<section class=\"hero hero-hyperloop\"><p class=\"eyebrow\">EL ARCA WRAPPED · RECAP ANUAL</p><div class=\"hyperloop-year\">");
                 sb.Append(year);
-                sb.Append("</div><div class=\"hyperloop-hero-bottom\"><div><h1>UN AÑO<br><em>EN PLAY.</em></h1><p class=\"intro\">Las historias que no dejaste de reproducir, reunidas para <strong>");
+                sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
-                sb.Append("</strong>.</p></div><div class=\"hyperloop-sticker\" aria-hidden=\"true\"><span>12</span><small>MESES<br>EN PLAY</small></div></div><div class=\"hyperloop-spectrum\" aria-hidden=\"true\">");
+                sb.Append("</div><div class=\"hyperloop-hero-bottom\"><div><h1>TODO LO QUE<br><em>TE HA MOVIDO.</em></h1><p class=\"intro\">Un recorrido por las películas y series que dejaron huella.</p></div></div><div class=\"hyperloop-spectrum\" aria-hidden=\"true\">");
                 AppendHyperloopSpectrum(sb, report.Statistics.MonthlyActivity);
                 sb.Append("</div></section>");
                 break;
@@ -137,9 +163,9 @@ internal static class ThemeCompositionRenderer
             default: // Neon: preserve its tested composition and styling.
                 sb.Append("<section class=\"hero\"><p class=\"eyebrow\">Tu año en Jellyfin</p><div class=\"year\">");
                 sb.Append(year);
-                sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Este es el resumen de visionado de <strong>");
+                sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
-                sb.Append("</strong>.</p></section>");
+                sb.Append("</div><div class=\"neon-hero-signal\" aria-hidden=\"true\"><svg viewBox=\"0 0 220 170\"><defs><linearGradient id=\"neonHeroLine\"><stop stop-color=\"#ff4db8\"/><stop offset=\"1\" stop-color=\"#63f4ff\"/></linearGradient></defs><circle class=\"neon-signal-ring neon-signal-ring-one\" cx=\"110\" cy=\"82\" r=\"58\" fill=\"none\" stroke=\"url(#neonHeroLine)\" stroke-width=\"2\" stroke-dasharray=\"90 18 42 20\"/><circle class=\"neon-signal-ring neon-signal-ring-two\" cx=\"110\" cy=\"82\" r=\"38\" fill=\"none\" stroke=\"#63f4ff\" stroke-opacity=\".55\" stroke-dasharray=\"4 8\"/><path class=\"neon-signal-line\" d=\"M16 82 H66 L80 60 L96 108 L112 42 L130 98 L146 82 H204\" fill=\"none\" stroke=\"url(#neonHeroLine)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"neon-signal-core\" cx=\"110\" cy=\"82\" r=\"6\" fill=\"#fff\"/></svg><span>SEÑAL PERSONAL</span></div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Un recorrido personal por las historias que marcaron tu año.</p></section>");
                 break;
         }
     }

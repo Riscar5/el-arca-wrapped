@@ -44,3 +44,9 @@ body.theme-aura footer{border-top-color:rgba(232,119,155,.2)}
 @keyframes aura-spin{to{transform:rotate(360deg)}}
 @keyframes aura-drift{from{transform:translate3d(-1.5%,0,0)}to{transform:translate3d(1.5%,-2%,0)}}
 @media(max-width:680px){body.theme-aura .hero-aura{grid-template-columns:1fr;min-height:auto;padding:62px 0 36px}body.theme-aura .aura-hero-art{min-height:280px;margin-top:-12px}body.theme-aura .aura-hero-art svg{width:min(78vw,340px)}body.theme-aura .aura-art-label{left:10%;bottom:3%}}
+
+/* Personal identity and typography refinements. */
+body.theme-aura .hero-aura .year{line-height:.98;padding-bottom:.08em;margin:18px 0 8px;display:block;overflow:visible}
+body.theme-aura .hero-user-name{max-width:620px;margin:0 0 18px;color:#fff0f5;font-size:clamp(1.75rem,4.2vw,3rem);font-weight:900;line-height:1.04;letter-spacing:-.055em;overflow-wrap:anywhere;text-shadow:0 5px 28px rgba(230,78,155,.22)}
+body.theme-aura .aura-ambient svg{width:104%;height:104%;margin:-2%;transform-origin:50% 50%;animation:aura-backdrop-float 38s ease-in-out infinite alternate}
+@keyframes aura-backdrop-float{from{transform:translate3d(-.8%,-.4%,0) scale(1.01)}to{transform:translate3d(.8%,.5%,0) scale(1.045)}}

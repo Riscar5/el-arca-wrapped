@@ -193,7 +193,7 @@ public sealed class StandaloneHtmlRenderer
         var leadingCells = ((int)firstDate.DayOfWeek + 6) % 7;
         var weekCount = Math.Max(1, (leadingCells + days.Length + 6) / 7);
 
-        sb.Append("<section class=\"story\"><p class=\"kicker\">Calendario de actividad</p><h2>Tu año, día a día.</h2><p class=\"muted\">Cada columna representa una semana. L = lunes, D = domingo. El color muestra los minutos registrados; pasa el cursor por un día para consultar su fecha y detalle.</p>");
+        sb.Append("<section class=\"story\"><p class=\"kicker\">Calendario de actividad</p><h2>Tu ADN cinematográfico.</h2><p class=\"muted\">Cada columna representa una semana. L = lunes, D = domingo. El color muestra los minutos registrados; pasa el cursor por un día para consultar su fecha y detalle.</p>");
         sb.Append("<div class=\"calendar-layout\"><div class=\"calendar-days\" aria-hidden=\"true\"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class=\"calendar-scroll\">");
         sb.Append("<div class=\"calendar-months\" style=\"--weeks:");
         sb.Append(weekCount.ToString(CultureInfo.InvariantCulture));

@@ -38,6 +38,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("08 /", html);
         Assert.Contains("class=\"brand-top\">EL ARCA", html);
         Assert.Contains("class=\"brand-main\">WRAPPED", html);
+        Assert.Contains("Tu ADN cinematográfico", html, StringComparison.Ordinal);
         Assert.Contains("calendar-months", html);
         Assert.Contains(">ENE</span>", html);
         Assert.Contains("calendar-days", html);
@@ -140,6 +141,15 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"hero hero-constellation\"", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"monthly-constellation\"", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"hero hero-hyperloop\"", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero-user-name\">User</div>", neon, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero-user-name\">User</div>", aura, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero-user-name\">User</div>", constellation, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero-user-name\">User</div>", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("class=\"neon-ambient\"", neon, StringComparison.Ordinal);
+        Assert.Contains("class=\"neon-hero-signal\"", neon, StringComparison.Ordinal);
+        Assert.Contains("TODO LO QUE", hyperloop, StringComparison.Ordinal);
+        Assert.DoesNotContain("EN PLAY", hyperloop, StringComparison.Ordinal);
+        Assert.DoesNotContain("hyperloop-sticker", hyperloop, StringComparison.Ordinal);
         Assert.Contains("class=\"monthly-waveform\"", hyperloop, StringComparison.Ordinal);
         Assert.Contains("<svg", aura, StringComparison.Ordinal);
         Assert.Contains("<svg", constellation, StringComparison.Ordinal);
