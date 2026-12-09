@@ -164,18 +164,22 @@ public sealed class StandaloneHtmlRenderer
         var presetRules = preset switch
         {
             "neon" => """
+                body.theme-neon .hero-year-row>.year{margin:0}
                 body.theme-neon .hero-year-row .hero-user-name{font-size:clamp(2.7rem,5.88vw,4.38rem)}
                 @media(max-width:680px){body.theme-neon .hero-year-row>.year{font-size:clamp(3.5rem,15vw,5.8rem);letter-spacing:-.08em;line-height:.95}body.theme-neon .hero-year-row .hero-user-name{font-size:clamp(1.65rem,6.1vw,2.5rem);max-width:58%}}
                 """,
             "aura" => """
+                body.theme-aura .hero-year-row>.year{margin:0}
                 body.theme-aura .hero-year-row .hero-user-name{font-size:clamp(2.64rem,5.76vw,4.56rem)}
                 @media(max-width:680px){body.theme-aura .hero-year-row>.year{font-size:clamp(3.5rem,15vw,5.8rem);letter-spacing:-.08em;line-height:.95}body.theme-aura .hero-year-row .hero-user-name{font-size:clamp(1.7rem,6.2vw,2.65rem);max-width:58%}}
                 """,
             "constellation" => """
-                body.theme-constellation .hero-year-row .hero-user-name{font-size:clamp(2.4rem,5.16vw,3.9rem)}
+                body.theme-constellation .hero-year-row>.year{margin:0}
+                body.theme-constellation .hero-year-row .hero-user-name{font-family:'ArcaKnewave','Trebuchet MS',sans-serif;font-size:clamp(2.4rem,5.16vw,3.9rem);font-style:normal;font-weight:400;line-height:1.04;letter-spacing:.005em;color:#e3f5ff;text-shadow:0 0 28px rgba(139,210,255,.2)}
                 @media(max-width:680px){body.theme-constellation .hero-year-row>.year{font-size:clamp(3.5rem,15vw,5.8rem);letter-spacing:-.08em;line-height:.95}body.theme-constellation .hero-year-row .hero-user-name{font-size:clamp(1.7rem,6.2vw,2.65rem);max-width:58%}}
                 """,
             _ => """
+                body.theme-hyperloop .hero-year-row>.hyperloop-year{margin:0}
                 body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(2.34rem,5.64vw,4.02rem);border-left:0;border-right:4px solid #ff2bd6;padding-left:0;padding-right:16px}
                 @media(max-width:680px){body.theme-hyperloop .hero-year-row>.hyperloop-year{font-size:clamp(3.8rem,16vw,5.9rem);letter-spacing:-.1em;line-height:.95}body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(1.65rem,6vw,2.5rem);max-width:58%;padding-right:10px}}
                 """
