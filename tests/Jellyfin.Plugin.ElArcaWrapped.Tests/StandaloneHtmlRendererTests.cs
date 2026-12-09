@@ -95,12 +95,15 @@ public sealed class StandaloneHtmlRendererTests
     }
 
     [Theory]
-    [InlineData(null, "hollywood")]
-    [InlineData("hollywood", "hollywood")]
+    [InlineData(null, "aura")]
+    [InlineData("aura", "aura")]
+    [InlineData("hollywood", "aura")]
     [InlineData("Neon", "neon")]
-    [InlineData("editorial", "editorial")]
-    [InlineData("retro-cinema", "retro-cinema")]
-    [InlineData("unsupported-theme", "hollywood")]
+    [InlineData("constellation", "constellation")]
+    [InlineData("editorial", "constellation")]
+    [InlineData("hyperloop", "hyperloop")]
+    [InlineData("retro-cinema", "hyperloop")]
+    [InlineData("unsupported-theme", "aura")]
     public void UsesSelectedEmbeddedPresetAndFallsBackSafely(string? preset, string expectedTheme)
     {
         var report = WrappedReportDataFactory.Create(
@@ -114,6 +117,59 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains($"body.theme-{expectedTheme}", html, StringComparison.Ordinal);
         Assert.Contains("@media(prefers-reduced-motion:reduce)", html, StringComparison.Ordinal);
         Assert.DoesNotContain("https://", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RendersDistinctSelfContainedCompositionsForAllFourPresets()
+    {
+        var report = WrappedReportDataFactory.Create(
+            WrappedStatisticsCalculator.Calculate([], "u1", 2026),
+            "User",
+            DateTimeOffset.UtcNow);
+        var renderer = new StandaloneHtmlRenderer();
+
+        var neon = renderer.Render(report, preset: "neon");
+        var aura = renderer.Render(report, preset: "aura");
+        var constellation = renderer.Render(report, preset: "constellation");
+        var hyperloop = renderer.Render(report, preset: "hyperloop");
+
+        Assert.Contains("<section class=\"hero\">", neon, StringComparison.Ordinal);
+        Assert.Contains("<div class=\"bars\">", neon, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero hero-aura\"", aura, StringComparison.Ordinal);
+        Assert.Contains("class=\"monthly-radial\"", aura, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero hero-constellation\"", constellation, StringComparison.Ordinal);
+        Assert.Contains("class=\"monthly-constellation\"", constellation, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero hero-hyperloop\"", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("class=\"monthly-waveform\"", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("<svg", aura, StringComparison.Ordinal);
+        Assert.Contains("<svg", constellation, StringComparison.Ordinal);
+        Assert.Contains("<svg", hyperloop, StringComparison.Ordinal);
+        Assert.DoesNotContain("https://", aura, StringComparison.Ordinal);
+        Assert.DoesNotContain("https://", constellation, StringComparison.Ordinal);
+        Assert.DoesNotContain("https://", hyperloop, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RendersConstellationGenreMapFromActualGenreActivity()
+    {
+        var record = new PlaybackRecord
+        {
+            UserId = "u1", ItemId = "movie1", ItemName = "Film", ItemType = "Movie",
+            StartedAtUtc = new DateTimeOffset(2026, 2, 1, 20, 0, 0, TimeSpan.Zero),
+            EndedAtUtc = new DateTimeOffset(2026, 2, 1, 21, 0, 0, TimeSpan.Zero),
+            RuntimeTicks = TimeSpan.FromHours(1).Ticks, WatchedTicks = TimeSpan.FromHours(1).Ticks,
+            PlayedToCompletion = true, ProductionYear = 2024, Genres = ["Science Fiction"]
+        };
+        var report = WrappedReportDataFactory.Create(
+            WrappedStatisticsCalculator.Calculate([record], "u1", 2026),
+            "User",
+            DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
+
+        Assert.Contains("constellation-genre-map", html, StringComparison.Ordinal);
+        Assert.Contains("Science Fiction", html, StringComparison.Ordinal);
+        Assert.Contains("genre-star", html, StringComparison.Ordinal);
     }
 
 }
