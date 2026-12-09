@@ -1,0 +1,49 @@
+/* Constellation — nocturnal atlas, precise stars and mapped listening patterns. */
+body.theme-constellation{color-scheme:dark;--bg:#07111d;--panel:#101d2b;--ink:#eff8ff;--muted:#9db1c4;--lime:#a8e4ff;--pink:#c7b5ff;--line:#263c50;background:radial-gradient(ellipse at 72% 14%,rgba(49,113,158,.18),transparent 38%),radial-gradient(ellipse at 12% 74%,rgba(69,91,151,.14),transparent 34%),#07111d;background-attachment:fixed}
+body.theme-constellation .wrap{position:relative;z-index:1}
+body.theme-constellation .theme-ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body.theme-constellation .theme-ambient svg{width:100%;height:100%;opacity:.72}
+body.theme-constellation header{border-bottom:1px solid rgba(149,198,231,.19)}
+body.theme-constellation .brand-main,body.theme-constellation .year,body.theme-constellation .stat strong,body.theme-constellation .num{color:#a8e4ff;text-shadow:0 0 24px rgba(126,199,239,.16)}
+body.theme-constellation .hero-constellation{position:relative;min-height:min(760px,86vh);display:flex;align-items:center;padding:72px 0 66px;overflow:hidden}
+body.theme-constellation .constellation-hero-copy{position:relative;z-index:2;max-width:620px}
+body.theme-constellation .hero-constellation .year{font-size:clamp(5rem,17vw,10rem);font-weight:300;letter-spacing:-.09em;line-height:.9;margin:18px 0 22px;color:#d9f3ff}
+body.theme-constellation .hero-constellation h1{font-size:clamp(3.2rem,8vw,6.3rem);font-weight:650;letter-spacing:-.075em;line-height:.92;margin:0}
+body.theme-constellation .hero-constellation h1 em{font-style:normal;color:#9bdcff}
+body.theme-constellation .hero-caption{display:inline-block;margin-top:24px;color:#93bedb;font-size:.68rem;letter-spacing:.19em;font-weight:800}
+body.theme-constellation .constellation-hero-map{position:absolute;right:-5%;top:3%;width:72%;height:95%;opacity:.78;pointer-events:none}
+body.theme-constellation .constellation-hero-map svg{width:100%;height:100%;overflow:visible}
+body.theme-constellation .constellation-hero-map path{stroke-dasharray:900;stroke-dashoffset:900;animation:constellation-draw 4s ease forwards}
+body.theme-constellation .constellation-hero-map circle{filter:drop-shadow(0 0 8px rgba(154,223,255,.7))}
+body.theme-constellation .stat,body.theme-constellation .tile,body.theme-constellation .chart,body.theme-constellation .insight-bars,body.theme-constellation .format-split,body.theme-constellation .calendar-layout,body.theme-constellation .decade-item,body.theme-constellation .rankrow{background:linear-gradient(145deg,rgba(16,30,44,.94),rgba(9,20,32,.96));border:1px solid rgba(128,184,218,.19);box-shadow:0 14px 40px rgba(0,0,0,.24)}
+body.theme-constellation .stat,body.theme-constellation .tile{border-radius:12px}
+body.theme-constellation .profile{background:radial-gradient(circle at 75% 20%,rgba(89,152,195,.19),transparent 38%),linear-gradient(135deg,#142a3b,#101b2c);border:1px solid rgba(143,202,236,.26);border-radius:16px}
+body.theme-constellation .profile h2{color:#b4e7ff}
+body.theme-constellation .story{border-top-color:rgba(128,184,218,.22)}
+body.theme-constellation .kicker,body.theme-constellation .eyebrow{color:#b5c8ff}
+body.theme-constellation .chart{padding:18px}
+body.theme-constellation .monthly-constellation{display:block;width:100%;height:auto;overflow:visible}
+body.theme-constellation .constellation-month-star{filter:drop-shadow(0 0 7px rgba(139,210,255,.75));transform-box:fill-box;transform-origin:center;animation:star-pulse 4s ease-in-out infinite alternate}
+body.theme-constellation .constellation-month-star:nth-of-type(3n){animation-delay:-1.7s}
+body.theme-constellation .constellation-month-label{fill:#a8bfd2;font-size:11px;text-anchor:middle;font-weight:700;letter-spacing:.06em}
+body.theme-constellation .chart-note{margin:0;color:var(--muted);font-size:.8rem;text-align:center}
+body.theme-constellation .constellation-genre-map{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(128,184,218,.2);border-radius:18px;background:radial-gradient(ellipse at 50% 30%,rgba(66,122,166,.14),transparent 60%),rgba(10,22,35,.76);padding:24px}
+body.theme-constellation .genre-constellation-lines{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.85}
+body.theme-constellation .constellation-genre-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 26px}
+body.theme-constellation .constellation-genre-node{display:flex;align-items:center;gap:13px;min-width:0;padding:12px 10px;border-bottom:1px solid rgba(128,184,218,.13)}
+body.theme-constellation .genre-star{flex:0 0 var(--star-size);width:var(--star-size);height:var(--star-size);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 7%,#c9f0ff 18%,#62a9d8 50%,rgba(67,117,166,.12) 76%);box-shadow:0 0 14px rgba(140,207,244,.44),0 0 34px rgba(100,166,213,.2)}
+body.theme-constellation .constellation-genre-node strong{display:block;color:#e4f4ff}
+body.theme-constellation .constellation-genre-node small{display:block;color:#92abc0;font-size:.76rem}
+body.theme-constellation .bar{background:linear-gradient(180deg,#b7ebff,#5089b4)}
+body.theme-constellation .barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,#c7b5ff,#6d68ae)}
+body.theme-constellation .insight-fill,body.theme-constellation .decade-bar span{background:linear-gradient(90deg,#5b9fc9,#a8e4ff,#c7b5ff)}
+body.theme-constellation .format-movies{background:linear-gradient(90deg,#609bc0,#b2e8ff)}
+body.theme-constellation .format-episodes{background:linear-gradient(90deg,#7770bd,#c7b5ff)}
+body.theme-constellation .level1{background:#20384e}body.theme-constellation .level2{background:#356282}body.theme-constellation .level3{background:#578fb4}body.theme-constellation .level4{background:#a8e4ff}
+body.theme-constellation .insight-track,body.theme-constellation .format-track,body.theme-constellation .decade-bar{background:#1d3448}
+body.theme-constellation .poster,body.theme-constellation .poster-placeholder{border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+body.theme-constellation .decade-item summary::after{color:#a8e4ff}
+body.theme-constellation footer{border-top-color:rgba(128,184,218,.2)}
+@keyframes constellation-draw{to{stroke-dashoffset:0}}
+@keyframes star-pulse{from{opacity:.68;transform:scale(.88)}to{opacity:1;transform:scale(1.08)}}
+@media(max-width:680px){body.theme-constellation .hero-constellation{min-height:620px;padding:44px 0}body.theme-constellation .constellation-hero-map{right:-34%;top:14%;width:120%;height:85%;opacity:.56}body.theme-constellation .constellation-hero-copy{max-width:100%}body.theme-constellation .constellation-genre-map{padding:14px}body.theme-constellation .constellation-genre-nodes{grid-template-columns:1fr}}
