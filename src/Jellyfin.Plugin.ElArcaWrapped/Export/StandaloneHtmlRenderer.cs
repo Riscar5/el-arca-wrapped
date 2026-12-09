@@ -129,10 +129,11 @@ public sealed class StandaloneHtmlRenderer
         stream.CopyTo(memory);
         var fontData = Convert.ToBase64String(memory.ToArray());
 
-        return $"""
-            @font-face{{font-family:'Splash';src:url(data:font/woff2;base64,{fontData}) format('woff2');font-style:normal;font-weight:400;font-display:swap}}
-            .hero-user-name{{font-family:'Splash','Brush Script MT',cursive!important;font-size:clamp(2.45rem,5.6vw,4.2rem)!important;font-weight:400!important;line-height:1.08!important;letter-spacing:-.02em!important;overflow-wrap:anywhere}}
+        const string cssTemplate = """
+            @font-face{font-family:'Splash';src:url(data:font/woff2;base64,__SPLASH_FONT_BASE64__) format('woff2');font-style:normal;font-weight:400;font-display:swap}
+            .hero-user-name{font-family:'Splash','Brush Script MT',cursive!important;font-size:clamp(2.45rem,5.6vw,4.2rem)!important;font-weight:400!important;line-height:1.08!important;letter-spacing:-.02em!important;overflow-wrap:anywhere}
             """;
+        return cssTemplate.Replace("__SPLASH_FONT_BASE64__", fontData, StringComparison.Ordinal);
     }
 
     private static string? ValidateServerLogoDataUri(string? value)
