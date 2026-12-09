@@ -13,7 +13,9 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.4.0.0 development build: introduces four CSS visual presets (Hollywood, Neon,
-  Editorial and Retro Cinema), a globally saved default preset and per-report selection.
-  Presets are independent of report year. The HTML export remains self-contained;
-  playback history still comes from Jellystat and no plugin-owned database is created.
+  0.4.0.0 development build: keeps Neon and introduces three distinct visual compositions:
+  Aura, Constellation and Hyperloop. Each theme has its own hero layout and data-driven
+  SVG infographics, with inline vector artwork and motion that respects reduced-motion
+  preferences. A global default preset can be overridden per report, independently
+  of report year. HTML exports remain self-contained and use Jellystat history without
+  creating a plugin-owned database.
