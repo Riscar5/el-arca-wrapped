@@ -168,7 +168,7 @@ public sealed class StandaloneHtmlRendererTests
         var html = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
 
         Assert.Contains("constellation-genre-map", html, StringComparison.Ordinal);
-        Assert.Contains("Science Fiction", html, StringComparison.Ordinal);
+        Assert.Contains("Ciencia ficción", html, StringComparison.Ordinal);
         Assert.Contains("genre-star", html, StringComparison.Ordinal);
     }
 
