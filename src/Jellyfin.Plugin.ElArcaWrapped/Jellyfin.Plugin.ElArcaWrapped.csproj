@@ -37,6 +37,10 @@
     <EmbeddedResource Include="Assets/Fonts/DancingScript-Variable.ttf">
       <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.DancingScript-Variable.ttf</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/Knewave-Regular.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.Knewave-Regular.ttf</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/OFL-Knewave.txt" />
     <EmbeddedResource Include="Assets/Fonts/SpaceGrotesk-Variable.ttf">
       <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.SpaceGrotesk-Variable.ttf</LogicalName>
     </EmbeddedResource>

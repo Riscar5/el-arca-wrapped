@@ -22,6 +22,7 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(MotionCss);
         sb.Append(GetPresetCss(selectedPreset));
         sb.Append(GetIdentityFontCss(selectedPreset));
+        sb.Append(GetIdentityLayoutCss(selectedPreset));
         sb.Append("</style></head><body class=\"theme-");
         sb.Append(selectedPreset);
         sb.Append("\">");
@@ -122,6 +123,7 @@ public sealed class StandaloneHtmlRenderer
         {
             "neon" => ("Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.CaveatBrush-Regular.ttf", "ArcaCaveatBrush", "400"),
             "aura" => ("Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.DancingScript-Variable.ttf", "ArcaDancingScript", "400 700"),
+            "constellation" => ("Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.Knewave-Regular.ttf", "ArcaKnewave", "400"),
             "hyperloop" => ("Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.SpaceGrotesk-Variable.ttf", "ArcaSpaceGrotesk", "400 700"),
             _ => (null, null, null)
         };
@@ -148,6 +150,38 @@ public sealed class StandaloneHtmlRenderer
             .Replace("__FONT_FAMILY__", fontFamily, StringComparison.Ordinal)
             .Replace("__FONT_BASE64__", fontData, StringComparison.Ordinal)
             .Replace("__FONT_WEIGHT__", fontWeight, StringComparison.Ordinal);
+    }
+
+    private static string GetIdentityLayoutCss(string preset)
+    {
+        const string shared = """
+            .hero-year-row{display:flex;align-items:baseline;justify-content:space-between;gap:clamp(10px,2.2vw,24px);width:100%;min-width:0;margin:18px 0 24px}
+            .hero-year-row>.year,.hero-year-row>.hyperloop-year{flex:0 0 auto;min-width:0;max-width:100%;margin:0;white-space:nowrap}
+            .hero-year-row>.hero-user-name{flex:1 1 auto;min-width:0;max-width:none;margin:0;text-align:right;overflow-wrap:anywhere}
+            @media(max-width:680px){.hero-year-row{gap:8px;margin:12px 0 20px}}
+            """;
+
+        var presetRules = preset switch
+        {
+            "neon" => """
+                body.theme-neon .hero-year-row .hero-user-name{font-size:clamp(2.7rem,5.88vw,4.38rem)}
+                @media(max-width:680px){body.theme-neon .hero-year-row>.year{font-size:clamp(3.5rem,15vw,5.8rem);letter-spacing:-.08em;line-height:.95}body.theme-neon .hero-year-row .hero-user-name{font-size:clamp(1.65rem,6.1vw,2.5rem);max-width:58%}}
+                """,
+            "aura" => """
+                body.theme-aura .hero-year-row .hero-user-name{font-size:clamp(2.64rem,5.76vw,4.56rem)}
+                @media(max-width:680px){body.theme-aura .hero-year-row>.year{font-size:clamp(3.5rem,15vw,5.8rem);letter-spacing:-.08em;line-height:.95}body.theme-aura .hero-year-row .hero-user-name{font-size:clamp(1.7rem,6.2vw,2.65rem);max-width:58%}}
+                """,
+            "constellation" => """
+                body.theme-constellation .hero-year-row .hero-user-name{font-size:clamp(2.4rem,5.16vw,3.9rem)}
+                @media(max-width:680px){body.theme-constellation .hero-year-row>.year{font-size:clamp(3.5rem,15vw,5.8rem);letter-spacing:-.08em;line-height:.95}body.theme-constellation .hero-year-row .hero-user-name{font-size:clamp(1.7rem,6.2vw,2.65rem);max-width:58%}}
+                """,
+            _ => """
+                body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(2.34rem,5.64vw,4.02rem);border-left:0;border-right:4px solid #ff2bd6;padding-left:0;padding-right:16px}
+                @media(max-width:680px){body.theme-hyperloop .hero-year-row>.hyperloop-year{font-size:clamp(3.8rem,16vw,5.9rem);letter-spacing:-.1em;line-height:.95}body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(1.65rem,6vw,2.5rem);max-width:58%;padding-right:10px}}
+                """
+        };
+
+        return shared + presetRules;
     }
 
     private static string? ValidateServerLogoDataUri(string? value)
