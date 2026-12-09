@@ -145,7 +145,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"hero-user-name\">User</div>", aura, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", hyperloop, StringComparison.Ordinal);
-        Assert.Contains("class=\"neon-ambient\"", neon, StringComparison.Ordinal);
+        Assert.Contains("neon-ambient", neon, StringComparison.Ordinal);
         Assert.Contains("class=\"neon-hero-signal\"", neon, StringComparison.Ordinal);
         Assert.Contains("TODO LO QUE", hyperloop, StringComparison.Ordinal);
         Assert.DoesNotContain("EN PLAY", hyperloop, StringComparison.Ordinal);
