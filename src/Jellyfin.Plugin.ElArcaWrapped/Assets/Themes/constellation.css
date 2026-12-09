@@ -51,3 +51,7 @@ body.theme-constellation footer{border-top-color:rgba(128,184,218,.2)}
 /* Stronger year hierarchy and personal atlas label. */
 body.theme-constellation .hero-constellation .year{font-weight:850;line-height:.96;letter-spacing:-.085em;padding-bottom:.04em}
 body.theme-constellation .hero-user-name{max-width:620px;margin:0 0 18px;color:#f0f9ff;font-size:clamp(1.8rem,4.1vw,2.9rem);font-weight:850;line-height:1.04;letter-spacing:-.045em;overflow-wrap:anywhere;text-shadow:0 0 28px rgba(139,210,255,.16)}
+
+ 
+/* Editorial serif italic keeps the star-atlas identity refined and readable. */
+body.theme-constellation .hero-user-name{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2rem,4.3vw,3.25rem);font-style:italic;font-weight:600;line-height:1.08;letter-spacing:-.025em;}

@@ -83,3 +83,7 @@ body.theme-hyperloop .stats .stat span{color:#e3d4e8}
   body.theme-hyperloop .hyperloop-cassette{width:min(76%,300px);justify-self:end;margin-top:4px}
   body.theme-hyperloop .hyperloop-cassette-caption{font-size:.52rem}
 }
+
+ 
+/* Crisp geometric lettering complements the 1980s cassette and neon palette. */
+body.theme-hyperloop .hero-user-name{font-family:'ArcaSpaceGrotesk','Arial',sans-serif;font-size:clamp(1.95rem,4.7vw,3.35rem);font-style:normal;font-weight:700;line-height:1.04;letter-spacing:-.045em;}

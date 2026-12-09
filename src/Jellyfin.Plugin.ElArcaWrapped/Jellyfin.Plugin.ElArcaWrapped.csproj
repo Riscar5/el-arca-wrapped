@@ -31,11 +31,17 @@
     <EmbeddedResource Include="Configuration/configPage.html" />
     <EmbeddedResource Include="Assets/logo-horizontal.svg" />
     <EmbeddedResource Include="Assets/Themes/*.css" />
-    <EmbeddedResource Include="Assets/Fonts/Splash-Regular.woff2">
-      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.Splash-Regular.woff2</LogicalName>
+    <EmbeddedResource Include="Assets/Fonts/CaveatBrush-Regular.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.CaveatBrush-Regular.ttf</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="Assets/Fonts/OFL-Splash.txt">
-      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.OFL-Splash.txt</LogicalName>
+    <EmbeddedResource Include="Assets/Fonts/DancingScript-Variable.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.DancingScript-Variable.ttf</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/SpaceGrotesk-Variable.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.SpaceGrotesk-Variable.ttf</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/OFL-CaveatBrush.txt" />
+    <EmbeddedResource Include="Assets/Fonts/OFL-DancingScript.txt" />
+    <EmbeddedResource Include="Assets/Fonts/OFL-SpaceGrotesk.txt" />
   </ItemGroup>
 </Project>

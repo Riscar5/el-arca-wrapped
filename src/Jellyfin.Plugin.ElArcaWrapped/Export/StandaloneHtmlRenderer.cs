@@ -21,7 +21,7 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(Css);
         sb.Append(MotionCss);
         sb.Append(GetPresetCss(selectedPreset));
-        sb.Append(GetIdentityFontCss());
+        sb.Append(GetIdentityFontCss(selectedPreset));
         sb.Append("</style></head><body class=\"theme-");
         sb.Append(selectedPreset);
         sb.Append("\">");
@@ -116,9 +116,21 @@ public sealed class StandaloneHtmlRenderer
         return reader.ReadToEnd();
     }
 
-    private static string GetIdentityFontCss()
+    private static string GetIdentityFontCss(string preset)
     {
-        const string resourceName = "Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.Splash-Regular.woff2";
+        var (resourceName, fontFamily, fontWeight) = preset switch
+        {
+            "neon" => ("Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.CaveatBrush-Regular.ttf", "ArcaCaveatBrush", "400"),
+            "aura" => ("Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.DancingScript-Variable.ttf", "ArcaDancingScript", "400 700"),
+            "hyperloop" => ("Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.SpaceGrotesk-Variable.ttf", "ArcaSpaceGrotesk", "400 700"),
+            _ => (null, null, null)
+        };
+
+        if (resourceName is null || fontFamily is null || fontWeight is null)
+        {
+            return string.Empty;
+        }
+
         using var stream = typeof(StandaloneHtmlRenderer).Assembly.GetManifestResourceStream(resourceName);
         if (stream is null || stream.Length <= 0 || stream.Length > 1024 * 1024)
         {
@@ -130,10 +142,12 @@ public sealed class StandaloneHtmlRenderer
         var fontData = Convert.ToBase64String(memory.ToArray());
 
         const string cssTemplate = """
-            @font-face{font-family:'Splash';src:url(data:font/woff2;base64,__SPLASH_FONT_BASE64__) format('woff2');font-style:normal;font-weight:400;font-display:swap}
-            .hero-user-name{font-family:'Splash','Brush Script MT',cursive!important;font-size:clamp(2.45rem,5.6vw,4.2rem)!important;font-weight:400!important;line-height:1.08!important;letter-spacing:-.02em!important;overflow-wrap:anywhere}
+            @font-face{font-family:'__FONT_FAMILY__';src:url(data:font/ttf;base64,__FONT_BASE64__) format('truetype');font-style:normal;font-weight:__FONT_WEIGHT__;font-display:swap}
             """;
-        return cssTemplate.Replace("__SPLASH_FONT_BASE64__", fontData, StringComparison.Ordinal);
+        return cssTemplate
+            .Replace("__FONT_FAMILY__", fontFamily, StringComparison.Ordinal)
+            .Replace("__FONT_BASE64__", fontData, StringComparison.Ordinal)
+            .Replace("__FONT_WEIGHT__", fontWeight, StringComparison.Ordinal);
     }
 
     private static string? ValidateServerLogoDataUri(string? value)
