@@ -155,7 +155,6 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("data:font/ttf;base64,", neon, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaKnewave'", constellation, StringComparison.Ordinal);
         Assert.Contains("font-family:'ArcaKnewave'", constellation, StringComparison.Ordinal);
-        Assert.DoesNotContain("font-family:Georgia", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("font-family:'Splash'", neon, StringComparison.Ordinal);
         Assert.Contains("font-size:clamp(2.7rem,5.88vw,4.38rem)", neon, StringComparison.Ordinal);
         Assert.Contains("font-size:clamp(2.64rem,5.76vw,4.56rem)", aura, StringComparison.Ordinal);

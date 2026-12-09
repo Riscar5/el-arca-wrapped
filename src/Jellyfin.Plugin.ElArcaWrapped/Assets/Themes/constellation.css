@@ -54,4 +54,3 @@ body.theme-constellation .hero-user-name{max-width:620px;margin:0 0 18px;color:#
 
  
 /* Editorial serif italic keeps the star-atlas identity refined and readable. */
-body.theme-constellation .hero-user-name{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2rem,4.3vw,3.25rem);font-style:italic;font-weight:600;line-height:1.08;letter-spacing:-.025em;}
