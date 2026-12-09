@@ -155,10 +155,13 @@ public sealed class StandaloneHtmlRenderer
     private static string GetIdentityLayoutCss(string preset)
     {
         const string shared = """
-            .hero-year-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:clamp(2px,.6vw,8px);width:fit-content;max-width:100%;min-width:0;margin:18px 0 24px}
-            .hero-year-row>.year,.hero-year-row>.hyperloop-year{flex:0 0 auto;min-width:0;max-width:100%;margin:0;white-space:nowrap}
-            .hero-year-row>.hero-user-name{align-self:flex-end;flex:0 1 auto;min-width:0;max-width:min(80vw,100%);width:100%;margin:0;text-align:right;overflow-wrap:anywhere}
-            @media(max-width:680px){.hero-year-row{gap:2px;margin:12px 0 20px}}
+            .hero-year-row{position:relative;display:inline-block;vertical-align:top;width:max-content;max-width:100%;min-width:0;margin:18px 0 clamp(4rem,6.8vw,5.9rem)}
+            .hero-year-row>.year,.hero-year-row>.hyperloop-year{display:block;width:max-content;min-width:0;max-width:100%;margin:0;white-space:nowrap}
+            body.theme-neon .hero-year-row>.hero-user-name,
+            body.theme-aura .hero-year-row>.hero-user-name,
+            body.theme-constellation .hero-year-row>.hero-user-name,
+            body.theme-hyperloop .hero-year-row>.hero-user-name{position:absolute;left:0;top:calc(100% + clamp(2px,.6vw,8px));display:block;min-width:0;max-width:100%;width:max-content;margin:0;text-align:left;overflow-wrap:anywhere;font-family:'Cyber Brush','ArcaCaveatBrush','ArcaDancingScript','ArcaKnewave','ArcaSpaceGrotesk',cursive;font-style:normal;font-weight:400;line-height:1.04;letter-spacing:0;border:0;padding:0}
+            @media(max-width:680px){.hero-year-row{margin:12px 0 clamp(3rem,7vw,3.6rem)}body.theme-neon .hero-year-row>.hero-user-name,body.theme-aura .hero-year-row>.hero-user-name,body.theme-constellation .hero-year-row>.hero-user-name,body.theme-hyperloop .hero-year-row>.hero-user-name{top:calc(100% + 2px)}}
             """;
 
         var presetRules = preset switch
@@ -175,13 +178,13 @@ public sealed class StandaloneHtmlRenderer
                 """,
             "constellation" => """
                 body.theme-constellation .hero-year-row>.year{margin:0}
-                body.theme-constellation .hero-year-row .hero-user-name{font-family:'ArcaKnewave','Trebuchet MS',sans-serif;font-size:clamp(2.4rem,5.16vw,3.9rem);font-style:normal;font-weight:400;line-height:1.04;letter-spacing:.005em;color:#e3f5ff;text-shadow:0 0 28px rgba(139,210,255,.2)}
+                body.theme-constellation .hero-year-row .hero-user-name{font-size:clamp(2.4rem,5.16vw,3.9rem);color:#e3f5ff;text-shadow:0 0 28px rgba(139,210,255,.2)}
                 @media(max-width:680px){body.theme-constellation .hero-year-row>.year{font-size:clamp(3.5rem,15vw,5.8rem);letter-spacing:-.08em;line-height:.95}body.theme-constellation .hero-year-row .hero-user-name{font-size:clamp(1.7rem,6.2vw,2.65rem);max-width:58%}}
                 """,
             _ => """
                 body.theme-hyperloop .hero-year-row>.hyperloop-year{margin:0}
-                body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(2.34rem,5.64vw,4.02rem);border-left:0;border-right:4px solid #ff2bd6;padding-left:0;padding-right:16px}
-                @media(max-width:680px){body.theme-hyperloop .hero-year-row>.hyperloop-year{font-size:clamp(3.8rem,16vw,5.9rem);letter-spacing:-.1em;line-height:.95}body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(1.65rem,6vw,2.5rem);max-width:58%;padding-right:10px}}
+                body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(2.34rem,5.64vw,4.02rem)}
+                @media(max-width:680px){body.theme-hyperloop .hero-year-row>.hyperloop-year{font-size:clamp(3.8rem,16vw,5.9rem);letter-spacing:-.1em;line-height:.95}body.theme-hyperloop .hero-year-row .hero-user-name{font-size:clamp(1.65rem,6vw,2.5rem);max-width:58%}}
                 """
         };
 
