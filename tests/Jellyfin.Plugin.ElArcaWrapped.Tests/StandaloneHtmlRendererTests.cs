@@ -149,7 +149,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("@font-face{font-family:'ArcaDancingScript'", aura, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaSpaceGrotesk'", hyperloop, StringComparison.Ordinal);
         Assert.Contains("data:font/ttf;base64,", neon, StringComparison.Ordinal);
-        Assert.Contains("font-family:'Georgia'", constellation, StringComparison.Ordinal);
+        Assert.Contains("font-family:Georgia", constellation, StringComparison.Ordinal);
         Assert.Contains("font-style:italic", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("font-family:'Splash'", neon, StringComparison.Ordinal);
         Assert.Contains("class=\"hyperloop-cassette\"", hyperloop, StringComparison.Ordinal);
