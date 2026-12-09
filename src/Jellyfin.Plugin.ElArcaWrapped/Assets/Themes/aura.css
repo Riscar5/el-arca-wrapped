@@ -1,0 +1,46 @@
+/* Aura — atmospheric, organic and luminous editorial composition. */
+body.theme-aura{color-scheme:dark;--bg:#100d13;--panel:#1b151f;--ink:#fff5f1;--muted:#bcaeb8;--lime:#ff927e;--pink:#e64e9b;--line:#49303f;background:radial-gradient(ellipse at 12% 18%,rgba(230,78,155,.18),transparent 34%),radial-gradient(ellipse at 88% 40%,rgba(255,146,126,.13),transparent 36%),#100d13;background-attachment:fixed}
+body.theme-aura .wrap{position:relative;z-index:1}
+body.theme-aura .theme-ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+body.theme-aura .theme-ambient svg{width:100%;height:100%;opacity:.9}
+body.theme-aura .aura-ribbon{animation:aura-drift 24s ease-in-out infinite alternate}
+body.theme-aura .aura-ribbon-secondary{animation-delay:-11s;animation-duration:30s}
+body.theme-aura header{border-bottom:1px solid rgba(255,146,126,.2)}
+body.theme-aura .brand-main,body.theme-aura .year,body.theme-aura .stat strong,body.theme-aura .num{color:#ff927e}
+body.theme-aura .hero-aura{min-height: min(780px,88vh);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);align-items:center;gap:12px;position:relative;padding:50px 0 70px}
+body.theme-aura .hero-copy{position:relative;z-index:2}
+body.theme-aura .hero-aura .year{font-size:clamp(5rem,17vw,11rem);line-height:.82;letter-spacing:-.11em;font-weight:950;margin:24px 0;background:linear-gradient(100deg,#ffb18d 5%,#ff6e9d 48%,#bd83ed 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.theme-aura .hero-aura h1{font-size:clamp(3.2rem,8vw,6.6rem);font-weight:900;letter-spacing:-.085em;line-height:.88;margin:0}
+body.theme-aura .hero-aura h1 em{color:#f06aa8;font-style:normal}
+body.theme-aura .hero-caption{display:inline-block;margin-top:24px;color:#eaa8bd;font-size:.7rem;letter-spacing:.2em;font-weight:800}
+body.theme-aura .aura-hero-art{position:relative;display:grid;place-items:center;min-height:460px}
+body.theme-aura .aura-hero-art svg{width:min(100%,500px);overflow:visible;filter:drop-shadow(0 22px 65px rgba(230,78,155,.14))}
+body.theme-aura .aura-orbit-one{transform-origin:260px 260px;animation:aura-spin 38s linear infinite}
+body.theme-aura .aura-orbit-two{transform-origin:260px 260px;animation:aura-spin 52s linear infinite reverse}
+body.theme-aura .aura-art-label{position:absolute;left:8%;bottom:8%;font-size:.68rem;letter-spacing:.2em;line-height:1.55;color:#f6c5cf;font-weight:800}
+body.theme-aura .stat,body.theme-aura .tile,body.theme-aura .chart,body.theme-aura .insight-bars,body.theme-aura .format-split,body.theme-aura .calendar-layout,body.theme-aura .decade-item,body.theme-aura .rankrow{background:linear-gradient(145deg,rgba(39,26,43,.94),rgba(23,19,29,.96));border:1px solid rgba(232,119,155,.2);box-shadow:0 16px 42px rgba(0,0,0,.24);backdrop-filter:blur(10px)}
+body.theme-aura .stat,body.theme-aura .tile{border-radius:20px}
+body.theme-aura .stat strong,body.theme-aura .tile strong{font-weight:900;letter-spacing:-.055em}
+body.theme-aura .profile{background:radial-gradient(ellipse at 85% 15%,rgba(230,78,155,.28),transparent 42%),linear-gradient(135deg,#302039,#191622);border:1px solid #67405b;border-radius:22px}
+body.theme-aura .profile h2{color:#ff927e}
+body.theme-aura .story{border-top-color:rgba(232,119,155,.22)}
+body.theme-aura .kicker,body.theme-aura .eyebrow{color:#f06aa8}
+body.theme-aura .chart{display:grid;justify-items:center;gap:14px;padding:24px}
+body.theme-aura .monthly-radial{width:min(100%,520px);height:auto;overflow:visible}
+body.theme-aura .radial-month{fill:#e9cfdf;font-size:10px;font-weight:750;text-anchor:middle;letter-spacing:.04em}
+body.theme-aura .radial-total{fill:#fff4f5;font-size:38px;font-weight:900;text-anchor:middle;letter-spacing:-.07em}
+body.theme-aura .radial-caption{fill:#c5a5bb;font-size:10px;font-weight:800;text-anchor:middle;letter-spacing:.2em}
+body.theme-aura .chart-note{margin:0;color:var(--muted);font-size:.8rem;text-align:center}
+body.theme-aura .bar{background:linear-gradient(180deg,#ffb18d,#e64e9b);box-shadow:0 0 16px rgba(230,78,155,.2)}
+body.theme-aura .barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,#c59aff,#7957b6)}
+body.theme-aura .insight-fill,body.theme-aura .decade-bar span{background:linear-gradient(90deg,#e64e9b,#ff927e,#c59aff)}
+body.theme-aura .format-movies{background:linear-gradient(90deg,#e64e9b,#ff927e)}
+body.theme-aura .format-episodes{background:linear-gradient(90deg,#7657b8,#c59aff)}
+body.theme-aura .level1{background:#512d51}body.theme-aura .level2{background:#87416f}body.theme-aura .level3{background:#c85e83}body.theme-aura .level4{background:#ff927e}
+body.theme-aura .insight-track,body.theme-aura .format-track,body.theme-aura .decade-bar{background:#38263b}
+body.theme-aura .poster,body.theme-aura .poster-placeholder{box-shadow:0 8px 26px rgba(230,78,155,.16);border-radius:12px}
+body.theme-aura .rankrow{border-radius:16px}
+body.theme-aura footer{border-top-color:rgba(232,119,155,.2)}
+@keyframes aura-spin{to{transform:rotate(360deg)}}
+@keyframes aura-drift{from{transform:translate3d(-1.5%,0,0)}to{transform:translate3d(1.5%,-2%,0)}}
+@media(max-width:680px){body.theme-aura .hero-aura{grid-template-columns:1fr;min-height:auto;padding:62px 0 36px}body.theme-aura .aura-hero-art{min-height:280px;margin-top:-12px}body.theme-aura .aura-hero-art svg{width:min(78vw,340px)}body.theme-aura .aura-art-label{left:10%;bottom:3%}}
