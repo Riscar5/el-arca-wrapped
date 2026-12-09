@@ -149,6 +149,11 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"hero-user-name\">User</div>", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-year-row\"><div class=\"hyperloop-year\">2026</div><div class=\"hero-user-name\">User</div></div>", hyperloop, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", hyperloop, StringComparison.Ordinal);
+        Assert.Contains(".hero-year-row{display:flex;flex-direction:column", neon, StringComparison.Ordinal);
+        Assert.Contains(".hero-year-row>.hero-user-name{align-self:flex-end", neon, StringComparison.Ordinal);
+        Assert.Contains("width:100%;margin:0;text-align:right", aura, StringComparison.Ordinal);
+        Assert.Contains(".hero-year-row>.hero-user-name{align-self:flex-end", constellation, StringComparison.Ordinal);
+        Assert.Contains(".hero-year-row>.hero-user-name{align-self:flex-end", hyperloop, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaCaveatBrush'", neon, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaDancingScript'", aura, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaSpaceGrotesk'", hyperloop, StringComparison.Ordinal);

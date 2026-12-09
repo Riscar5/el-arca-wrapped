@@ -155,10 +155,10 @@ public sealed class StandaloneHtmlRenderer
     private static string GetIdentityLayoutCss(string preset)
     {
         const string shared = """
-            .hero-year-row{display:flex;align-items:baseline;justify-content:space-between;gap:clamp(10px,2.2vw,24px);width:100%;min-width:0;margin:18px 0 24px}
+            .hero-year-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:clamp(2px,.6vw,8px);width:fit-content;max-width:100%;min-width:0;margin:18px 0 24px}
             .hero-year-row>.year,.hero-year-row>.hyperloop-year{flex:0 0 auto;min-width:0;max-width:100%;margin:0;white-space:nowrap}
-            .hero-year-row>.hero-user-name{flex:1 1 auto;min-width:0;max-width:none;margin:0;text-align:right;overflow-wrap:anywhere}
-            @media(max-width:680px){.hero-year-row{gap:8px;margin:12px 0 20px}}
+            .hero-year-row>.hero-user-name{align-self:flex-end;flex:0 1 auto;min-width:0;max-width:min(80vw,100%);width:100%;margin:0;text-align:right;overflow-wrap:anywhere}
+            @media(max-width:680px){.hero-year-row{gap:2px;margin:12px 0 20px}}
             """;
 
         var presetRules = preset switch
