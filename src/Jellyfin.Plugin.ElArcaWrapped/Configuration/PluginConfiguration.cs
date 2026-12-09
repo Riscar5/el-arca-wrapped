@@ -15,5 +15,5 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public string ServerLogoDataUri { get; set; } = string.Empty;
 
     /// <summary>Globally preferred visual preset used for generated reports; never stored per year.</summary>
-    public string DefaultPreset { get; set; } = "hollywood";
+    public string DefaultPreset { get; set; } = "aura";
 }
