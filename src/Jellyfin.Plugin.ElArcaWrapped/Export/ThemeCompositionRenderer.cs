@@ -129,7 +129,9 @@ internal static class ThemeCompositionRenderer
                 sb.Append(year);
                 sb.Append("</div><div class=\"hyperloop-hero-bottom\"><div><h1>UN AÑO<br><em>EN PLAY.</em></h1><p class=\"intro\">Las historias que no dejaste de reproducir, reunidas para <strong>");
                 sb.Append(displayName);
-                sb.Append("</strong>.</p></div><div class=\"hyperloop-sticker\" aria-hidden=\"true\"><span>12</span><small>MESES<br>EN PLAY</small></div></div><div class=\"hyperloop-spectrum\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>");
+                sb.Append("</strong>.</p></div><div class=\"hyperloop-sticker\" aria-hidden=\"true\"><span>12</span><small>MESES<br>EN PLAY</small></div></div><div class=\"hyperloop-spectrum\" aria-hidden=\"true\">");
+                AppendHyperloopSpectrum(sb, report.Statistics.MonthlyActivity);
+                sb.Append("</div></section>");
                 break;
 
             default: // Neon: preserve its tested composition and styling.
@@ -200,6 +202,18 @@ internal static class ThemeCompositionRenderer
             sb.Append("%\"></div></div></div>");
         }
         sb.Append("</div><p class=\"muted\">Si echas en falta una etiqueta como «Bélico», revisa los géneros de las fichas correspondientes en Jellyfin: el informe no inventa etiquetas que no estén asignadas en el catálogo.</p></section>");
+    }
+
+    private static void AppendHyperloopSpectrum(StringBuilder sb, IReadOnlyList<MonthlyActivity> monthlyActivity)
+    {
+        var months = monthlyActivity.OrderBy(item => item.Month).ToArray();
+        var maximum = Math.Max(1, months.Length == 0 ? 0 : months.Max(item => item.MinutesWatched));
+        foreach (var month in months)
+        {
+            var strength = Math.Clamp(month.MinutesWatched / maximum, 0, 1);
+            var height = 14 + (strength * 86);
+            sb.Append("<i style=\"--h:"); sb.Append(N(height)); sb.Append("%\"></i>");
+        }
     }
 
     private static void AppendNeonBars(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
