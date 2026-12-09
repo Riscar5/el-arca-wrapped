@@ -1,0 +1,317 @@
+using System.Globalization;
+using System.Net;
+using System.Text;
+using Jellyfin.Plugin.ElArcaWrapped.Statistics;
+
+namespace Jellyfin.Plugin.ElArcaWrapped.Export;
+
+/// <summary>
+/// Supplies preset-specific HTML composition and data-driven vector infographics.
+/// Every visual asset is emitted inline so the exported report remains self-contained.
+/// </summary>
+internal static class ThemeCompositionRenderer
+{
+    private static readonly string[] RadialColors =
+    [
+        "#ff8c83", "#f06aa8", "#cf77cf", "#a58bfa",
+        "#887cf2", "#718fff", "#64b9ec", "#63d7cb",
+        "#a0df9e", "#d4e66f", "#ffcb72", "#ff9f75"
+    ];
+
+    public static void AppendBackdrop(StringBuilder sb, string preset)
+    {
+        switch (preset)
+        {
+            case "aura":
+                sb.Append("""
+                    <div class="theme-ambient aura-ambient" aria-hidden="true">
+                      <svg viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                          <radialGradient id="auraPink"><stop stop-color="#f05a9b" stop-opacity=".48"/><stop offset="1" stop-color="#f05a9b" stop-opacity="0"/></radialGradient>
+                          <radialGradient id="auraPeach"><stop stop-color="#ff9d82" stop-opacity=".38"/><stop offset="1" stop-color="#ff9d82" stop-opacity="0"/></radialGradient>
+                          <radialGradient id="auraViolet"><stop stop-color="#9c71dc" stop-opacity=".32"/><stop offset="1" stop-color="#9c71dc" stop-opacity="0"/></radialGradient>
+                          <filter id="auraBlur"><feGaussianBlur stdDeviation="34"/></filter>
+                        </defs>
+                        <g filter="url(#auraBlur)">
+                          <ellipse cx="180" cy="170" rx="340" ry="260" fill="url(#auraPink)"/>
+                          <ellipse cx="1300" cy="410" rx="360" ry="300" fill="url(#auraPeach)"/>
+                          <ellipse cx="720" cy="940" rx="520" ry="280" fill="url(#auraViolet)"/>
+                        </g>
+                        <path class="aura-ribbon" d="M-120 650 C180 430 280 780 560 560 S980 260 1550 500" fill="none" stroke="#f36baf" stroke-opacity=".15" stroke-width="2"/>
+                        <path class="aura-ribbon aura-ribbon-secondary" d="M-80 760 C240 600 420 850 700 680 S1120 420 1510 650" fill="none" stroke="#ffad8b" stroke-opacity=".12" stroke-width="2"/>
+                      </svg>
+                    </div>
+                    """);
+                break;
+
+            case "constellation":
+                sb.Append("""
+                    <div class="theme-ambient constellation-ambient" aria-hidden="true">
+                      <svg viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                          <radialGradient id="starGlow"><stop stop-color="#9bdcff" stop-opacity=".8"/><stop offset="1" stop-color="#9bdcff" stop-opacity="0"/></radialGradient>
+                          <linearGradient id="starLine"><stop stop-color="#7cb8e9" stop-opacity="0"/><stop offset=".5" stop-color="#9bdcff" stop-opacity=".34"/><stop offset="1" stop-color="#7cb8e9" stop-opacity="0"/></linearGradient>
+                        </defs>
+                        <g fill="none" stroke="url(#starLine)" stroke-width="1.2">
+                          <path d="M70 240 L210 150 L355 260 L475 110 L625 180 L760 70"/>
+                          <path d="M850 360 L980 220 L1130 300 L1270 170 L1390 240"/>
+                          <path d="M130 760 L270 650 L430 720 L590 570 L740 650 L890 520"/>
+                          <path d="M900 820 L1040 690 L1190 760 L1330 610"/>
+                          <path d="M355 260 Q520 390 625 180 M980 220 Q1080 440 1130 300 M590 570 Q720 470 850 360"/>
+                        </g>
+                        <g fill="#c6eaff">
+                          <circle cx="70" cy="240" r="2"/><circle cx="210" cy="150" r="3"/><circle cx="355" cy="260" r="2.5"/><circle cx="475" cy="110" r="2"/><circle cx="625" cy="180" r="3"/><circle cx="760" cy="70" r="2"/>
+                          <circle cx="850" cy="360" r="2"/><circle cx="980" cy="220" r="3"/><circle cx="1130" cy="300" r="2.5"/><circle cx="1270" cy="170" r="2"/><circle cx="1390" cy="240" r="3"/>
+                          <circle cx="130" cy="760" r="2"/><circle cx="270" cy="650" r="3"/><circle cx="430" cy="720" r="2"/><circle cx="590" cy="570" r="3"/><circle cx="740" cy="650" r="2"/><circle cx="890" cy="520" r="2.5"/>
+                          <circle cx="900" cy="820" r="2"/><circle cx="1040" cy="690" r="2.5"/><circle cx="1190" cy="760" r="3"/><circle cx="1330" cy="610" r="2"/>
+                        </g>
+                        <g fill="url(#starGlow)">
+                          <circle cx="210" cy="150" r="28"/><circle cx="625" cy="180" r="34"/><circle cx="980" cy="220" r="30"/><circle cx="590" cy="570" r="34"/><circle cx="1190" cy="760" r="30"/>
+                        </g>
+                      </svg>
+                    </div>
+                    """);
+                break;
+
+            case "hyperloop":
+                sb.Append("""
+                    <div class="theme-ambient hyperloop-ambient" aria-hidden="true">
+                      <svg viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                          <linearGradient id="loopOne" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#51e2d0" stop-opacity="0"/><stop offset=".45" stop-color="#51e2d0" stop-opacity=".24"/><stop offset="1" stop-color="#51a8dc" stop-opacity="0"/></linearGradient>
+                          <linearGradient id="loopTwo" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff875f" stop-opacity="0"/><stop offset=".5" stop-color="#ff875f" stop-opacity=".2"/><stop offset="1" stop-color="#a56be4" stop-opacity="0"/></linearGradient>
+                        </defs>
+                        <path class="hyperloop-flow" d="M-120 270 C180 80 350 470 650 280 S1060 70 1560 300" fill="none" stroke="url(#loopOne)" stroke-width="90" stroke-linecap="round"/>
+                        <path class="hyperloop-flow hyperloop-flow-two" d="M-100 720 C220 520 420 900 760 680 S1150 480 1550 710" fill="none" stroke="url(#loopTwo)" stroke-width="120" stroke-linecap="round"/>
+                        <path d="M-80 500 C250 320 470 600 760 450 S1180 300 1530 460" fill="none" stroke="#78b8cf" stroke-opacity=".09" stroke-width="2"/>
+                        <path d="M-60 560 C250 380 480 660 770 510 S1170 360 1510 520" fill="none" stroke="#ff967a" stroke-opacity=".08" stroke-width="2"/>
+                      </svg>
+                    </div>
+                    """);
+                break;
+        }
+    }
+
+    public static void AppendHeaderAndHero(StringBuilder sb, WrappedReportData report, string? serverLogoDataUri, string preset)
+    {
+        sb.Append("<header><div class=\"brand-row\">");
+        if (serverLogoDataUri is not null)
+        {
+            sb.Append("<img class=\"server-logo\" alt=\"Logotipo del servidor\" src=\"");
+            sb.Append(serverLogoDataUri);
+            sb.Append("\" />");
+        }
+        sb.Append("<div class=\"brand\"><span class=\"brand-top\">EL ARCA</span><span class=\"brand-main\">WRAPPED</span></div></div><small>RESUMEN ANUAL</small></header>");
+
+        var year = report.Year.ToString(CultureInfo.InvariantCulture);
+        var displayName = E(report.DisplayName);
+
+        switch (preset)
+        {
+            case "aura":
+                sb.Append("<section class=\"hero hero-aura\"><div class=\"hero-copy\"><p class=\"eyebrow\">TU AÑO EN JELLYFIN · EDICIÓN PERSONAL</p><div class=\"year\">");
+                sb.Append(year);
+                sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Este es el resumen de visionado de <strong>");
+                sb.Append(displayName);
+                sb.Append("</strong>.</p><span class=\"hero-caption\">DOCE MESES. INFINITAS HISTORIAS.</span></div><div class=\"aura-hero-art\" aria-hidden=\"true\"><svg viewBox=\"0 0 520 520\"><defs><radialGradient id=\"auraHeroCore\"><stop stop-color=\"#ffe2b7\"/><stop offset=\".24\" stop-color=\"#ff8e9e\"/><stop offset=\".62\" stop-color=\"#c45ac2\" stop-opacity=\".82\"/><stop offset=\"1\" stop-color=\"#5e397d\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"auraHeroRing\"><stop stop-color=\"#ffb08a\"/><stop offset=\".48\" stop-color=\"#e65caa\"/><stop offset=\"1\" stop-color=\"#9879e8\"/></linearGradient></defs><circle cx=\"260\" cy=\"260\" r=\"190\" fill=\"url(#auraHeroCore)\" opacity=\".8\"/><circle class=\"aura-orbit aura-orbit-one\" cx=\"260\" cy=\"260\" r=\"178\" fill=\"none\" stroke=\"url(#auraHeroRing)\" stroke-width=\"2\" stroke-dasharray=\"250 42 100 35\"/><circle class=\"aura-orbit aura-orbit-two\" cx=\"260\" cy=\"260\" r=\"132\" fill=\"none\" stroke=\"#ffb2b9\" stroke-opacity=\".55\" stroke-width=\"1.5\" stroke-dasharray=\"6 13\"/><path d=\"M65 300 C140 110 340 90 455 220 C360 180 170 390 65 300Z\" fill=\"#ff9b9e\" fill-opacity=\".12\"/><circle cx=\"380\" cy=\"115\" r=\"8\" fill=\"#ffe4ba\"/><circle cx=\"104\" cy=\"360\" r=\"5\" fill=\"#f58cc9\"/></svg><span class=\"aura-art-label\">YOUR YEAR<br>IN MOTION</span></div></section>");
+                break;
+
+            case "constellation":
+                sb.Append("<section class=\"hero hero-constellation\"><div class=\"constellation-hero-map\" aria-hidden=\"true\"><svg viewBox=\"0 0 800 520\" preserveAspectRatio=\"xMidYMid meet\"><defs><radialGradient id=\"constellationCore\"><stop stop-color=\"#9adfff\" stop-opacity=\".38\"/><stop offset=\"1\" stop-color=\"#9adfff\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"510\" cy=\"255\" r=\"220\" fill=\"url(#constellationCore)\"/><g fill=\"none\" stroke=\"#8acbf3\" stroke-opacity=\".46\" stroke-width=\"1.5\"><path d=\"M100 110 L240 175 L350 75 L510 150 L650 80 L730 205 L600 340 L460 400 L320 310 L170 390 L100 110\"/><path d=\"M240 175 L320 310 L510 150 L600 340 M350 75 L460 400 M510 150 L730 205\"/><ellipse cx=\"500\" cy=\"260\" rx=\"260\" ry=\"125\" transform=\"rotate(-22 500 260)\" stroke-opacity=\".22\" stroke-dasharray=\"4 9\"/></g><g fill=\"#d5f1ff\"><circle cx=\"100\" cy=\"110\" r=\"3\"/><circle cx=\"240\" cy=\"175\" r=\"5\"/><circle cx=\"350\" cy=\"75\" r=\"3\"/><circle cx=\"510\" cy=\"150\" r=\"6\"/><circle cx=\"650\" cy=\"80\" r=\"4\"/><circle cx=\"730\" cy=\"205\" r=\"3\"/><circle cx=\"600\" cy=\"340\" r=\"5\"/><circle cx=\"460\" cy=\"400\" r=\"3\"/><circle cx=\"320\" cy=\"310\" r=\"4\"/><circle cx=\"170\" cy=\"390\" r=\"3\"/></g></svg></div><div class=\"constellation-hero-copy\"><p class=\"eyebrow\">ATLAS PERSONAL DE VISIONADO</p><div class=\"year\">");
+                sb.Append(year);
+                sb.Append("</div><h1>Tu propio<br><em>universo.</em></h1><p class=\"intro\">Un mapa de las historias que acompañaron a <strong>");
+                sb.Append(displayName);
+                sb.Append("</strong>.</p><span class=\"hero-caption\">CADA REPRODUCCIÓN DEJA SU HUELLA.</span></div></section>");
+                break;
+
+            case "hyperloop":
+                sb.Append("<section class=\"hero hero-hyperloop\"><p class=\"eyebrow\">EL ARCA WRAPPED · RECAP ANUAL</p><div class=\"hyperloop-year\">");
+                sb.Append(year);
+                sb.Append("</div><div class=\"hyperloop-hero-bottom\"><div><h1>UN AÑO<br><em>EN PLAY.</em></h1><p class=\"intro\">Las historias que no dejaste de reproducir, reunidas para <strong>");
+                sb.Append(displayName);
+                sb.Append("</strong>.</p></div><div class=\"hyperloop-sticker\" aria-hidden=\"true\"><span>12</span><small>MESES<br>EN PLAY</small></div></div><div class=\"hyperloop-spectrum\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>");
+                break;
+
+            default: // Neon: preserve its tested composition and styling.
+                sb.Append("<section class=\"hero\"><p class=\"eyebrow\">Tu año en Jellyfin</p><div class=\"year\">");
+                sb.Append(year);
+                sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Este es el resumen de visionado de <strong>");
+                sb.Append(displayName);
+                sb.Append("</strong>.</p></section>");
+                break;
+        }
+    }
+
+    public static void AppendMonthlyChart(StringBuilder sb, IReadOnlyList<MonthlyActivity> monthlyActivity, string preset)
+    {
+        var months = monthlyActivity.OrderBy(item => item.Month).ToArray();
+        if (months.Length == 0)
+        {
+            sb.Append("<p class=\"muted\">No hay datos mensuales para representar.</p>");
+            return;
+        }
+
+        var maximum = Math.Max(1, months.Max(item => item.MinutesWatched));
+        switch (preset)
+        {
+            case "aura":
+                AppendAuraRadial(sb, months, maximum);
+                break;
+            case "constellation":
+                AppendConstellationTimeline(sb, months, maximum);
+                break;
+            case "hyperloop":
+                AppendHyperloopWaveform(sb, months, maximum);
+                break;
+            default:
+                AppendNeonBars(sb, months, maximum);
+                break;
+        }
+    }
+
+    public static void AppendGenres(StringBuilder sb, IReadOnlyList<GenreActivity> genres, string preset)
+    {
+        if (preset == "constellation" && genres.Count > 0)
+        {
+            AppendConstellationGenres(sb, genres);
+            return;
+        }
+
+        sb.Append("<section class=\"story\"><p class=\"kicker\">05 / Tus géneros</p><h2>Lo que más te gusta ver.</h2><p class=\"muted\">Ordenados por minutos de visionado acumulados. Se utilizan los géneros asignados en Jellyfin; un mismo título puede sumar en varios géneros.</p>");
+        if (genres.Count == 0)
+        {
+            sb.Append("<p class=\"muted\">No hay etiquetas de género disponibles en la biblioteca para este periodo.</p></section>");
+            return;
+        }
+
+        var maximum = Math.Max(1, genres.Max(item => item.MinutesWatched));
+        sb.Append("<div class=\"insight-bars\">");
+        foreach (var item in genres)
+        {
+            var width = Math.Clamp(item.MinutesWatched / maximum * 100, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
+            sb.Append("<div class=\"insight-row\"><div class=\"insight-label\"><strong>");
+            sb.Append(E(item.Genre));
+            sb.Append("</strong><small>");
+            sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture));
+            sb.Append(" registros · ");
+            sb.Append(FormatMinutes(item.MinutesWatched));
+            sb.Append("</small></div><div class=\"insight-track\"><div class=\"insight-fill\" style=\"width:");
+            sb.Append(width);
+            sb.Append("%\"></div></div></div>");
+        }
+        sb.Append("</div><p class=\"muted\">Si echas en falta una etiqueta como «Bélico», revisa los géneros de las fichas correspondientes en Jellyfin: el informe no inventa etiquetas que no estén asignadas en el catálogo.</p></section>");
+    }
+
+    private static void AppendNeonBars(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
+    {
+        sb.Append("<div class=\"bars\">");
+        foreach (var month in months)
+        {
+            var height = Math.Clamp(month.MinutesWatched / maximum * 100, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
+            sb.Append("<div class=\"barwrap\"><div class=\"bar\" style=\"height:");
+            sb.Append(height);
+            sb.Append("%\" title=\"");
+            sb.Append(E(CultureInfo.InvariantCulture, "{0}: {1} min", MonthName(month.Month), Math.Round(month.MinutesWatched)));
+            sb.Append("\"></div><small>");
+            sb.Append(MonthShort(month.Month));
+            sb.Append("</small></div>");
+        }
+        sb.Append("</div>");
+    }
+
+    private static void AppendAuraRadial(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
+    {
+        const double center = 210;
+        const double innerRadius = 62;
+        const double maxRadius = 142;
+        sb.Append("<svg class=\"monthly-radial\" viewBox=\"0 0 420 350\" role=\"img\" aria-label=\"Actividad mensual en gráfico radial\"><defs><radialGradient id=\"auraRadialCore\"><stop stop-color=\"#ffb39e\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#ffb39e\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"210\" cy=\"166\" r=\"144\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".08\" stroke-dasharray=\"2 7\"/><circle cx=\"210\" cy=\"166\" r=\"105\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".08\"/><circle cx=\"210\" cy=\"166\" r=\"62\" fill=\"url(#auraRadialCore)\"/>");
+        for (var index = 0; index < months.Count; index++)
+        {
+            var angle = (-Math.PI / 2) + (index * Math.PI * 2 / months.Count);
+            var radius = innerRadius + (Math.Clamp(months[index].MinutesWatched / maximum, 0, 1) * (maxRadius - innerRadius));
+            var x1 = center + Math.Cos(angle) * innerRadius;
+            var y1 = 166 + Math.Sin(angle) * innerRadius;
+            var x2 = center + Math.Cos(angle) * radius;
+            var y2 = 166 + Math.Sin(angle) * radius;
+            var labelX = center + Math.Cos(angle) * 158;
+            var labelY = 166 + Math.Sin(angle) * 158 + 4;
+            sb.Append("<line x1=\""); sb.Append(N(x1)); sb.Append("\" y1=\""); sb.Append(N(y1));
+            sb.Append("\" x2=\""); sb.Append(N(x2)); sb.Append("\" y2=\""); sb.Append(N(y2));
+            sb.Append("\" stroke=\""); sb.Append(RadialColors[index % RadialColors.Length]); sb.Append("\" stroke-width=\"10\" stroke-linecap=\"round\"/>");
+            sb.Append("<circle cx=\""); sb.Append(N(x2)); sb.Append("\" cy=\""); sb.Append(N(y2)); sb.Append("\" r=\"4\" fill=\"#fff2ed\"/>");
+            sb.Append("<text x=\""); sb.Append(N(labelX)); sb.Append("\" y=\""); sb.Append(N(labelY)); sb.Append("\" class=\"radial-month\">"); sb.Append(MonthShort(months[index].Month)); sb.Append("</text>");
+        }
+        sb.Append("<text x=\"210\" y=\"158\" class=\"radial-total\">12</text><text x=\"210\" y=\"181\" class=\"radial-caption\">MESES</text></svg><p class=\"chart-note\">Cada radio representa un mes. La longitud muestra sus minutos acumulados de visionado.</p>");
+    }
+
+    private static void AppendConstellationTimeline(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
+    {
+        var points = new StringBuilder();
+        var coordinates = new List<(double X, double Y, double Radius)>();
+        for (var index = 0; index < months.Count; index++)
+        {
+            var x = 42 + (index * 816d / Math.Max(1, months.Count - 1));
+            var strength = Math.Clamp(months[index].MinutesWatched / maximum, 0, 1);
+            var y = 220 - (strength * 160);
+            var radius = 3.5 + (strength * 7.5);
+            coordinates.Add((x, y, radius));
+            if (index > 0) points.Append(' ');
+            points.Append(N(x)).Append(',').Append(N(y));
+        }
+
+        sb.Append("<svg class=\"monthly-constellation\" viewBox=\"0 0 900 300\" role=\"img\" aria-label=\"Mapa estelar de actividad mensual\"><defs><linearGradient id=\"constellationPath\"><stop stop-color=\"#6c9bcf\"/><stop offset=\".5\" stop-color=\"#b5e5ff\"/><stop offset=\"1\" stop-color=\"#d6c6ff\"/></linearGradient><filter id=\"constellationGlow\"><feGaussianBlur stdDeviation=\"5\"/></filter></defs><path d=\"M35 238 H865\" stroke=\"#9ac9e9\" stroke-opacity=\".16\" stroke-dasharray=\"3 8\"/>");
+        sb.Append("<polyline points=\""); sb.Append(points); sb.Append("\" fill=\"none\" stroke=\"url(#constellationPath)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
+        for (var index = 0; index < coordinates.Count; index++)
+        {
+            var point = coordinates[index];
+            sb.Append("<circle cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius * 2.8)); sb.Append("\" fill=\"#8acbf3\" opacity=\".17\" filter=\"url(#constellationGlow)\"/>");
+            sb.Append("<circle class=\"constellation-month-star\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius)); sb.Append("\" fill=\"#d9f3ff\" stroke=\"#7fc9f4\" stroke-width=\"2\"/>");
+            sb.Append("<text x=\""); sb.Append(N(point.X)); sb.Append("\" y=\"266\" class=\"constellation-month-label\">"); sb.Append(MonthShort(months[index].Month)); sb.Append("</text>");
+        }
+        sb.Append("</svg><p class=\"chart-note\">Cada estrella es un mes. Su altura y tamaño reflejan el tiempo de visionado registrado.</p>");
+    }
+
+    private static void AppendHyperloopWaveform(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
+    {
+        var step = 900d / months.Count;
+        sb.Append("<svg class=\"monthly-waveform\" viewBox=\"0 0 960 280\" role=\"img\" aria-label=\"Ondas de actividad mensual\"><defs><linearGradient id=\"hyperloopBars\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#67ead8\"/><stop offset=\".55\" stop-color=\"#61aee1\"/><stop offset=\"1\" stop-color=\"#ff8767\"/></linearGradient><linearGradient id=\"hyperloopWave\"><stop stop-color=\"#57d9ce\" stop-opacity=\".05\"/><stop offset=\".5\" stop-color=\"#6bb8e2\" stop-opacity=\".18\"/><stop offset=\"1\" stop-color=\"#ff8767\" stop-opacity=\".04\"/></linearGradient></defs><path d=\"M20 212 C150 115 240 255 360 174 S570 115 700 190 S850 240 940 130 L940 250 L20 250Z\" fill=\"url(#hyperloopWave)\"/>");
+        for (var index = 0; index < months.Count; index++)
+        {
+            var strength = Math.Clamp(months[index].MinutesWatched / maximum, 0, 1);
+            var height = 16 + (strength * 160);
+            var x = 30 + (index * step);
+            var width = Math.Max(12, step * .56);
+            var y = 210 - height;
+            sb.Append("<rect class=\"wave-bar\" x=\""); sb.Append(N(x)); sb.Append("\" y=\""); sb.Append(N(y));
+            sb.Append("\" width=\""); sb.Append(N(width)); sb.Append("\" height=\""); sb.Append(N(height));
+            sb.Append("\" rx=\""); sb.Append(N(width / 2)); sb.Append("\" fill=\"url(#hyperloopBars)\" opacity=\""); sb.Append(N(.58 + (strength * .42))); sb.Append("\"/>");
+            sb.Append("<text x=\""); sb.Append(N(x + (width / 2))); sb.Append("\" y=\"246\" class=\"wave-month-label\">"); sb.Append(MonthShort(months[index].Month)); sb.Append("</text>");
+        }
+        sb.Append("<path d=\"M20 218 H940\" stroke=\"#9bd5dd\" stroke-opacity=\".22\" stroke-width=\"1\" stroke-dasharray=\"4 7\"/></svg><p class=\"chart-note\">La onda traduce el ritmo del año: cada pulso corresponde a un mes.</p>");
+    }
+
+    private static void AppendConstellationGenres(StringBuilder sb, IReadOnlyList<GenreActivity> genres)
+    {
+        var maximum = Math.Max(1, genres.Max(item => item.MinutesWatched));
+        sb.Append("<section class=\"story constellation-genre-story\"><p class=\"kicker\">05 / Mapa de afinidades</p><h2>Los mundos que más visitaste.</h2><p class=\"muted\">Cada punto representa un género de tu biblioteca. Su tamaño indica los minutos de visionado acumulados.</p><div class=\"constellation-genre-map\"><svg class=\"genre-constellation-lines\" viewBox=\"0 0 900 420\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M60 330 L210 110 L360 280 L510 80 L690 230 L840 100 M210 110 L510 80 L840 100 M60 330 L360 280 L690 230\" fill=\"none\" stroke=\"#84c8ed\" stroke-opacity=\".24\" stroke-width=\"1.5\"/><circle cx=\"510\" cy=\"80\" r=\"32\" fill=\"#8bdcff\" fill-opacity=\".06\"/></svg><div class=\"constellation-genre-nodes\">");
+        foreach (var item in genres)
+        {
+            var share = Math.Clamp(item.MinutesWatched / maximum, 0, 1);
+            var starSize = 10 + (share * 25);
+            sb.Append("<article class=\"constellation-genre-node\" style=\"--star-size:"); sb.Append(N(starSize)); sb.Append("px\"><span class=\"genre-star\" aria-hidden=\"true\"></span><div><strong>");
+            sb.Append(E(item.Genre));
+            sb.Append("</strong><small>"); sb.Append(FormatMinutes(item.MinutesWatched)); sb.Append(" · "); sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture)); sb.Append(item.Plays == 1 ? " registro" : " registros"); sb.Append("</small></div></article>");
+        }
+        sb.Append("</div></div><p class=\"muted\">Si echas en falta una etiqueta como «Bélico», revisa los géneros asignados a las fichas correspondientes en Jellyfin.</p></section>");
+    }
+
+    private static string MonthName(int month) => CultureInfo.GetCultureInfo("es-ES").DateTimeFormat.GetMonthName(month);
+    private static string MonthShort(int month) => CultureInfo.GetCultureInfo("es-ES").DateTimeFormat.GetAbbreviatedMonthName(month).ToUpperInvariant();
+    private static string FormatMinutes(double minutes) => minutes < 60
+        ? Math.Round(minutes).ToString("N0", CultureInfo.InvariantCulture) + " min"
+        : $"{(int)(minutes / 60)} h {Math.Round(minutes % 60):N0} min";
+    private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    private static string E(string value) => WebUtility.HtmlEncode(value);
+    private static string E(IFormatProvider provider, string format, params object[] args) =>
+        WebUtility.HtmlEncode(string.Format(provider, format, args));
+}
