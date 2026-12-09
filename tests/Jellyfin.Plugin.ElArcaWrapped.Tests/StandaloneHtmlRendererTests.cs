@@ -145,6 +145,13 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"hero-user-name\">User</div>", aura, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("@font-face{font-family:'Splash'", neon, StringComparison.Ordinal);
+        Assert.Contains("data:font/woff2;base64,", neon, StringComparison.Ordinal);
+        Assert.Contains("Splash", aura, StringComparison.Ordinal);
+        Assert.Contains("class=\"hyperloop-cassette\"", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("SIDE A", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("#ff2bd6", hyperloop, StringComparison.Ordinal);
+        Assert.Contains("#b6ff00", hyperloop, StringComparison.Ordinal);
         Assert.Contains("neon-ambient", neon, StringComparison.Ordinal);
         Assert.Contains("class=\"neon-hero-signal\"", neon, StringComparison.Ordinal);
         Assert.Contains("TODO LO QUE", hyperloop, StringComparison.Ordinal);

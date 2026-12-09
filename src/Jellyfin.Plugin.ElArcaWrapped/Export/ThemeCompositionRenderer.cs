@@ -104,8 +104,8 @@ internal static class ThemeCompositionRenderer
                     <div class="theme-ambient hyperloop-ambient" aria-hidden="true">
                       <svg viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
                         <defs>
-                          <linearGradient id="loopOne" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#51e2d0" stop-opacity="0"/><stop offset=".45" stop-color="#51e2d0" stop-opacity=".24"/><stop offset="1" stop-color="#51a8dc" stop-opacity="0"/></linearGradient>
-                          <linearGradient id="loopTwo" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff875f" stop-opacity="0"/><stop offset=".5" stop-color="#ff875f" stop-opacity=".2"/><stop offset="1" stop-color="#a56be4" stop-opacity="0"/></linearGradient>
+                          <linearGradient id="loopOne" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6ff00" stop-opacity="0"/><stop offset=".45" stop-color="#b6ff00" stop-opacity=".24"/><stop offset="1" stop-color="#fffaff" stop-opacity="0"/></linearGradient>
+                          <linearGradient id="loopTwo" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff2bd6" stop-opacity="0"/><stop offset=".5" stop-color="#ff2bd6" stop-opacity=".2"/><stop offset="1" stop-color="#9d22ff" stop-opacity="0"/></linearGradient>
                         </defs>
                         <path class="hyperloop-flow" d="M-120 270 C180 80 350 470 650 280 S1060 70 1560 300" fill="none" stroke="url(#loopOne)" stroke-width="90" stroke-linecap="round"/>
                         <path class="hyperloop-flow hyperloop-flow-two" d="M-100 720 C220 520 420 900 760 680 S1150 480 1550 710" fill="none" stroke="url(#loopTwo)" stroke-width="120" stroke-linecap="round"/>
@@ -155,7 +155,53 @@ internal static class ThemeCompositionRenderer
                 sb.Append(year);
                 sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
-                sb.Append("</div><div class=\"hyperloop-hero-bottom\"><div><h1>TODO LO QUE<br><em>TE HA MOVIDO.</em></h1><p class=\"intro\">Un recorrido por las películas y series que dejaron huella.</p></div></div><div class=\"hyperloop-spectrum\" aria-hidden=\"true\">");
+                sb.Append("""
+                    </div>
+                    <div class="hyperloop-hero-bottom">
+                      <div class="hyperloop-hero-copy">
+                        <h1>TODO LO QUE<br><em>TE HA MOVIDO.</em></h1>
+                        <p class="intro">Un recorrido por las películas y series que dejaron huella.</p>
+                      </div>
+                      <div class="hyperloop-cassette" aria-hidden="true">
+                        <svg viewBox="0 0 420 300" role="presentation">
+                          <defs>
+                            <linearGradient id="cassetteShell" x1="0" y1="0" x2="1" y2="1">
+                              <stop stop-color="#ff2bd6"/><stop offset=".52" stop-color="#8f22ff"/><stop offset="1" stop-color="#b6ff00"/>
+                            </linearGradient>
+                            <linearGradient id="cassetteLabel" x1="0" y1="0" x2="1" y2="0">
+                              <stop stop-color="#b6ff00"/><stop offset=".48" stop-color="#f8fff0"/><stop offset="1" stop-color="#ff2bd6"/>
+                            </linearGradient>
+                            <radialGradient id="cassetteReel">
+                              <stop stop-color="#fffaff"/><stop offset=".25" stop-color="#b6ff00"/><stop offset=".55" stop-color="#ff2bd6"/><stop offset="1" stop-color="#16081f"/>
+                            </radialGradient>
+                          </defs>
+                          <g transform="rotate(-5 210 150)">
+                            <rect x="18" y="18" width="384" height="264" rx="22" fill="#12091b" stroke="url(#cassetteShell)" stroke-width="8"/>
+                            <rect x="34" y="34" width="352" height="48" rx="8" fill="url(#cassetteLabel)"/>
+                            <text x="52" y="54" fill="#17051b" font-size="10" font-weight="900" letter-spacing="2">EL ARCA WRAPPED</text>
+                            <text x="52" y="72" fill="#17051b" font-size="13" font-weight="950" letter-spacing="3">SIDE A · PERSONAL MIX</text>
+                            <rect x="38" y="94" width="344" height="112" rx="13" fill="#08010d" stroke="#fffaff" stroke-opacity=".42" stroke-width="2"/>
+                            <path d="M92 150 C126 111 154 111 178 150 S232 190 260 150 S310 111 332 150" fill="none" stroke="#ff2bd6" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="126" cy="150" r="36" fill="#1d1029" stroke="#b6ff00" stroke-width="3"/>
+                            <circle cx="294" cy="150" r="36" fill="#1d1029" stroke="#ff2bd6" stroke-width="3"/>
+                            <circle cx="126" cy="150" r="22" fill="url(#cassetteReel)"/>
+                            <circle cx="294" cy="150" r="22" fill="url(#cassetteReel)"/>
+                            <circle cx="126" cy="150" r="7" fill="#100817"/>
+                            <circle cx="294" cy="150" r="7" fill="#100817"/>
+                            <path d="M126 128 L126 172 M104 150 H148 M294 128 L294 172 M272 150 H316" stroke="#fffaff" stroke-opacity=".78" stroke-width="2"/>
+                            <rect x="158" y="128" width="104" height="44" rx="6" fill="#27112f" stroke="#ff2bd6" stroke-width="2"/>
+                            <path d="M173 138 H247 M173 148 H247 M173 158 H226" stroke="#b6ff00" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M64 224 H356" stroke="#b6ff00" stroke-opacity=".8" stroke-width="3"/>
+                            <path d="M82 240 H338" stroke="#fffaff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 7"/>
+                            <g fill="#b6ff00"><circle cx="58" cy="252" r="5"/><circle cx="362" cy="252" r="5"/></g>
+                            <g fill="#fffaff" opacity=".8"><circle cx="58" cy="62" r="3"/><circle cx="362" cy="62" r="3"/><circle cx="58" cy="224" r="3"/><circle cx="362" cy="224" r="3"/></g>
+                          </g>
+                        </svg>
+                        <span class="hyperloop-cassette-caption">TU BANDA SONORA · 1980s EDITION</span>
+                      </div>
+                    </div>
+                    <div class="hyperloop-spectrum" aria-hidden="true">
+                    """);
                 AppendHyperloopSpectrum(sb, report.Statistics.MonthlyActivity);
                 sb.Append("</div></section>");
                 break;

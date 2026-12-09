@@ -1,44 +1,44 @@
-/* Hyperloop — kinetic typography, flowing bands and audio-spectrum data language. */
-body.theme-hyperloop{color-scheme:dark;--bg:#080d12;--panel:#121b22;--ink:#f4fbff;--muted:#a9bac5;--lime:#5de7d2;--pink:#ff805d;--line:#29434a;background:radial-gradient(ellipse at 15% 8%,rgba(45,191,185,.13),transparent 30%),radial-gradient(ellipse at 90% 34%,rgba(255,128,93,.1),transparent 30%),#080d12;background-attachment:fixed}
+body.theme-hyperloop{color-scheme:dark;--bg:#09000f;--panel:#1a1021;--ink:#fffaff;--muted:#e3d4e8;--lime:#b6ff00;--pink:#ff2bd6;--line:#51205b;background:radial-gradient(ellipse at 15% 8%,rgba(255,43,214,.22),transparent 31%),radial-gradient(ellipse at 90% 34%,rgba(182,255,0,.13),transparent 31%),radial-gradient(ellipse at 48% 95%,rgba(142,34,255,.12),transparent 34%),#09000f;background-attachment:fixed}
+body.theme-hyperloop{color-scheme:dark;--bg:#080d12;--panel:#121b22;--ink:#f4fbff;--muted:#e3d4e8;--lime:#b6ff00;--pink:#ff2bd6;--line:#51205b;background:radial-gradient(ellipse at 15% 8%,rgba(255,43,214,.13),transparent 30%),radial-gradient(ellipse at 90% 34%,rgba(182,255,0,.1),transparent 30%),#080d12;background-attachment:fixed}
 body.theme-hyperloop .wrap{position:relative;z-index:1}
 body.theme-hyperloop .theme-ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 body.theme-hyperloop .theme-ambient svg{width:100%;height:100%;opacity:.9}
 body.theme-hyperloop .hyperloop-flow{stroke-dasharray:24 18;animation:hyperloop-flow 42s linear infinite}
 body.theme-hyperloop .hyperloop-flow-two{animation-duration:54s;animation-direction:reverse}
-body.theme-hyperloop header{border-bottom:1px solid rgba(93,231,210,.22)}
-body.theme-hyperloop .brand-main,body.theme-hyperloop .year,body.theme-hyperloop .stat strong,body.theme-hyperloop .num{color:#5de7d2}
+body.theme-hyperloop header{border-bottom:1px solid rgba(182,255,0,.22)}
+body.theme-hyperloop .brand-main,body.theme-hyperloop .year,body.theme-hyperloop .stat strong,body.theme-hyperloop .num{color:#b6ff00}
 body.theme-hyperloop .hero-hyperloop{min-height:min(820px,92vh);display:flex;flex-direction:column;justify-content:center;align-items:stretch;position:relative;padding:60px 0 48px;overflow:hidden}
 body.theme-hyperloop .hero-hyperloop>.eyebrow{margin-bottom:26px}
-body.theme-hyperloop .hyperloop-year{font-size:clamp(7rem,24vw,17rem);line-height:.7;font-weight:950;letter-spacing:-.13em;color:#e9fbff;background:linear-gradient(100deg,#d9ffff 0%,#5de7d2 36%,#72a9ff 66%,#ff805d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;margin-left:-.055em}
+body.theme-hyperloop .hyperloop-year{font-size:clamp(7rem,24vw,17rem);line-height:.7;font-weight:950;letter-spacing:-.13em;color:#e9fbff;background:linear-gradient(100deg,#fffaff 0%,#b6ff00 36%,#f4efff 66%,#ff2bd6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;margin-left:-.055em}
 body.theme-hyperloop .hyperloop-hero-bottom{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:end;gap:24px;margin-top:44px}
 body.theme-hyperloop .hyperloop-hero-bottom h1{font-size:clamp(3.4rem,9vw,7.2rem);font-weight:950;line-height:.82;letter-spacing:-.09em;margin:0}
-body.theme-hyperloop .hyperloop-hero-bottom h1 em{font-style:normal;color:#ff805d}
+body.theme-hyperloop .hyperloop-hero-bottom h1 em{font-style:normal;color:#ff2bd6}
 body.theme-hyperloop .hyperloop-hero-bottom .intro{max-width:560px;margin-top:22px}
 body.theme-hyperloop .hyperloop-spectrum{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;height:40px;margin-top:50px;align-items:center}
-body.theme-hyperloop .hyperloop-spectrum i{height:var(--h,55%);border-radius:99px;background:linear-gradient(180deg,#5de7d2,#72a9ff 55%,#ff805d);opacity:.7;animation:spectrum-breathe 2.8s ease-in-out infinite alternate}
+body.theme-hyperloop .hyperloop-spectrum i{height:var(--h,55%);border-radius:99px;background:linear-gradient(180deg,#b6ff00,#f4efff 55%,#ff2bd6);opacity:.7;animation:spectrum-breathe 2.8s ease-in-out infinite alternate}
 body.theme-hyperloop .hyperloop-spectrum i:nth-child(3n){animation-delay:-.8s}body.theme-hyperloop .hyperloop-spectrum i:nth-child(4n){animation-delay:-1.6s}
-body.theme-hyperloop .stat,body.theme-hyperloop .tile,body.theme-hyperloop .chart,body.theme-hyperloop .insight-bars,body.theme-hyperloop .format-split,body.theme-hyperloop .calendar-layout,body.theme-hyperloop .decade-item,body.theme-hyperloop .rankrow{background:linear-gradient(145deg,rgba(22,35,43,.98),rgba(15,24,32,.98));border:1px solid rgba(93,231,210,.18);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+body.theme-hyperloop .stat,body.theme-hyperloop .tile,body.theme-hyperloop .chart,body.theme-hyperloop .insight-bars,body.theme-hyperloop .format-split,body.theme-hyperloop .calendar-layout,body.theme-hyperloop .decade-item,body.theme-hyperloop .rankrow{background:linear-gradient(145deg,rgba(22,35,43,.98),rgba(15,24,32,.98));border:1px solid rgba(182,255,0,.18);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.25)}
 body.theme-hyperloop .stat strong,body.theme-hyperloop .tile strong{font-weight:950;letter-spacing:-.06em}
-body.theme-hyperloop .profile{background:linear-gradient(110deg,rgba(93,231,210,.12),transparent 42%),linear-gradient(135deg,#152b32,#17202d);border:1px solid rgba(93,231,210,.32);border-radius:18px}
-body.theme-hyperloop .profile h2{color:#5de7d2}
-body.theme-hyperloop .story{border-top-color:rgba(93,231,210,.22)}
-body.theme-hyperloop .kicker,body.theme-hyperloop .eyebrow{color:#ff805d}
+body.theme-hyperloop .profile{background:linear-gradient(110deg,rgba(182,255,0,.12),transparent 42%),linear-gradient(135deg,#152b32,#17202d);border:1px solid rgba(182,255,0,.32);border-radius:18px}
+body.theme-hyperloop .profile h2{color:#b6ff00}
+body.theme-hyperloop .story{border-top-color:rgba(182,255,0,.22)}
+body.theme-hyperloop .kicker,body.theme-hyperloop .eyebrow{color:#ff2bd6}
 body.theme-hyperloop .chart{padding:16px}
 body.theme-hyperloop .monthly-waveform{display:block;width:100%;height:auto;overflow:visible}
 body.theme-hyperloop .wave-bar{transform-box:fill-box;transform-origin:center bottom;animation:wave-rise .8s cubic-bezier(.2,.8,.2,1) both}
 body.theme-hyperloop .wave-bar:nth-of-type(3n){animation-delay:.08s}body.theme-hyperloop .wave-bar:nth-of-type(4n){animation-delay:.16s}
 body.theme-hyperloop .wave-month-label{fill:#a9c5cb;font-size:11px;text-anchor:middle;font-weight:750;letter-spacing:.04em}
 body.theme-hyperloop .chart-note{margin:0;color:var(--muted);font-size:.8rem;text-align:center}
-body.theme-hyperloop .bar{background:linear-gradient(180deg,#5de7d2,#328f9b);border-radius:4px 4px 0 0}
-body.theme-hyperloop .barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,#ff805d,#bd5f76)}
-body.theme-hyperloop .insight-fill,body.theme-hyperloop .decade-bar span{background:linear-gradient(90deg,#5de7d2,#72a9ff,#ff805d)}
-body.theme-hyperloop .format-movies{background:linear-gradient(90deg,#ff805d,#e16e9d)}
-body.theme-hyperloop .format-episodes{background:linear-gradient(90deg,#328f9b,#5de7d2)}
-body.theme-hyperloop .insight-track,body.theme-hyperloop .format-track,body.theme-hyperloop .decade-bar{background:#243941}
-body.theme-hyperloop .level1{background:#24404a}body.theme-hyperloop .level2{background:#267b80}body.theme-hyperloop .level3{background:#3bb6aa}body.theme-hyperloop .level4{background:#5de7d2}
+body.theme-hyperloop .bar{background:linear-gradient(180deg,#b6ff00,#9d22ff);border-radius:4px 4px 0 0}
+body.theme-hyperloop .barwrap:nth-child(3n) .bar{background:linear-gradient(180deg,#ff2bd6,#ff2bd6)}
+body.theme-hyperloop .insight-fill,body.theme-hyperloop .decade-bar span{background:linear-gradient(90deg,#b6ff00,#f4efff,#ff2bd6)}
+body.theme-hyperloop .format-movies{background:linear-gradient(90deg,#ff2bd6,#e16e9d)}
+body.theme-hyperloop .format-episodes{background:linear-gradient(90deg,#9d22ff,#b6ff00)}
+body.theme-hyperloop .insight-track,body.theme-hyperloop .format-track,body.theme-hyperloop .decade-bar{background:#291332}
+body.theme-hyperloop .level1{background:#35133d}body.theme-hyperloop .level2{background:#8b159b}body.theme-hyperloop .level3{background:#b6ff00}body.theme-hyperloop .level4{background:#b6ff00}
 body.theme-hyperloop .poster,body.theme-hyperloop .poster-placeholder{border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-body.theme-hyperloop .decade-item summary::after{color:#5de7d2}
-body.theme-hyperloop footer{border-top-color:rgba(93,231,210,.24)}
+body.theme-hyperloop .decade-item summary::after{color:#b6ff00}
+body.theme-hyperloop footer{border-top-color:rgba(182,255,0,.24)}
 @keyframes hyperloop-flow{to{stroke-dashoffset:-850}}
 @keyframes wave-rise{from{transform:scaleY(.05);opacity:.2}to{transform:scaleY(1);opacity:1}}
 @keyframes spectrum-breathe{from{transform:scaleY(.55);opacity:.4}to{transform:scaleY(1);opacity:.85}}
@@ -46,16 +46,40 @@ body.theme-hyperloop footer{border-top-color:rgba(93,231,210,.24)}
 
 /* New hero hierarchy: year, person, then a kinetic editorial statement. */
 body.theme-hyperloop .hyperloop-year{display:block;line-height:.94;padding-bottom:.1em;overflow:visible;margin:0 0 6px}
-body.theme-hyperloop .hero-user-name{max-width:760px;margin:0 0 18px;color:#f2ffff;font-size:clamp(1.9rem,4.8vw,3.35rem);font-weight:950;line-height:1.02;letter-spacing:-.055em;overflow-wrap:anywhere;border-left:4px solid #5de7d2;padding-left:16px;text-shadow:0 0 28px rgba(93,231,210,.16)}
-body.theme-hyperloop .hyperloop-hero-bottom{display:block;margin-top:22px;padding:24px 0 18px;border-top:1px solid rgba(93,231,210,.28);border-bottom:1px solid rgba(93,231,210,.18)}
+body.theme-hyperloop .hero-user-name{max-width:760px;margin:0 0 18px;color:#f2ffff;font-size:clamp(1.9rem,4.8vw,3.35rem);font-weight:950;line-height:1.02;letter-spacing:-.055em;overflow-wrap:anywhere;border-left:4px solid #b6ff00;padding-left:16px;text-shadow:0 0 28px rgba(182,255,0,.16)}
+body.theme-hyperloop .hyperloop-hero-bottom{display:block;margin-top:22px;padding:24px 0 18px;border-top:1px solid rgba(182,255,0,.28);border-bottom:1px solid rgba(182,255,0,.18)}
 body.theme-hyperloop .hyperloop-hero-bottom h1{font-size:clamp(2.8rem,7.2vw,5.8rem);font-weight:950;line-height:.9;letter-spacing:-.085em;margin:0;max-width:780px}
-body.theme-hyperloop .hyperloop-hero-bottom h1 em{color:#5de7d2}
+body.theme-hyperloop .hyperloop-hero-bottom h1 em{color:#b6ff00}
 body.theme-hyperloop .hyperloop-hero-bottom .intro{max-width:620px;margin-top:14px}
 body.theme-hyperloop .hyperloop-spectrum{margin-top:28px;height:48px;gap:6px}
-body.theme-hyperloop .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:transparent;border-top:1px solid rgba(93,231,210,.3);border-bottom:1px solid rgba(93,231,210,.22)}
+body.theme-hyperloop .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:transparent;border-top:1px solid rgba(182,255,0,.3);border-bottom:1px solid rgba(182,255,0,.22)}
 body.theme-hyperloop .stats .stat{min-height:0;padding:24px 20px;background:transparent;border:0;border-radius:0;box-shadow:none}
-body.theme-hyperloop .stats .stat+.stat{border-left:1px solid rgba(93,231,210,.22)}
-body.theme-hyperloop .stats .stat strong{font-size:clamp(2rem,6vw,4.1rem);line-height:1;color:#5de7d2}
+body.theme-hyperloop .stats .stat+.stat{border-left:1px solid rgba(182,255,0,.22)}
+body.theme-hyperloop .stats .stat strong{font-size:clamp(2rem,6vw,4.1rem);line-height:1;color:#b6ff00}
 body.theme-hyperloop .stats .stat span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
 body.theme-hyperloop .stats .stat:hover{transform:none;box-shadow:none}
 @media(max-width:680px){body.theme-hyperloop .stats .stat{padding:18px 12px}}
+
+/* 1980s neon cassette treatment. */
+body.theme-hyperloop .brand-main,body.theme-hyperloop .year,body.theme-hyperloop .stat strong,body.theme-hyperloop .num{color:#b6ff00;text-shadow:0 0 22px rgba(182,255,0,.22)}
+body.theme-hyperloop .hero-user-name{color:#fffaff;border-left-color:#ff2bd6;text-shadow:0 0 24px rgba(255,43,214,.28)}
+body.theme-hyperloop .hyperloop-year{background:linear-gradient(100deg,#ff2bd6 0%,#fffaff 48%,#b6ff00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 35px rgba(255,43,214,.14)}
+body.theme-hyperloop .hyperloop-hero-bottom{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(190px,.8fr);align-items:center;gap:clamp(18px,4vw,44px);margin-top:22px;padding:24px 0 18px;border-top:1px solid rgba(255,43,214,.4);border-bottom:1px solid rgba(182,255,0,.28)}
+body.theme-hyperloop .hyperloop-hero-copy{min-width:0}
+body.theme-hyperloop .hyperloop-hero-bottom h1{font-size:clamp(2.7rem,6.6vw,5.7rem);font-weight:950;line-height:.92;letter-spacing:-.085em;margin:0;max-width:780px;color:#fffaff;text-shadow:0 0 28px rgba(255,43,214,.16)}
+body.theme-hyperloop .hyperloop-hero-bottom h1 em{color:#b6ff00;text-shadow:0 0 26px rgba(182,255,0,.2)}
+body.theme-hyperloop .hyperloop-hero-bottom .intro{max-width:620px;margin-top:14px;color:#eadcf0}
+body.theme-hyperloop .hyperloop-cassette{position:relative;display:grid;justify-items:center;align-content:center;transform:rotate(3deg);filter:drop-shadow(0 18px 24px rgba(255,43,214,.18));animation:hyperloop-cassette-float 6.5s ease-in-out infinite alternate}
+body.theme-hyperloop .hyperloop-cassette svg{display:block;width:100%;max-width:320px;height:auto;overflow:visible}
+body.theme-hyperloop .hyperloop-cassette-caption{margin-top:-2px;color:#b6ff00;font-size:.57rem;font-weight:900;letter-spacing:.16em;text-align:center;text-shadow:0 0 14px rgba(182,255,0,.32)}
+body.theme-hyperloop .hyperloop-spectrum i{background:linear-gradient(180deg,#b6ff00,#fffaff 48%,#ff2bd6);box-shadow:0 0 12px rgba(255,43,214,.2)}
+body.theme-hyperloop .stats{border-top-color:rgba(255,43,214,.5);border-bottom-color:rgba(182,255,0,.36)}
+body.theme-hyperloop .stats .stat+.stat{border-left-color:rgba(255,43,214,.3)}
+body.theme-hyperloop .stats .stat strong{color:#b6ff00;text-shadow:0 0 18px rgba(182,255,0,.18)}
+body.theme-hyperloop .stats .stat span{color:#e3d4e8}
+@keyframes hyperloop-cassette-float{from{transform:translateY(-5px) rotate(1deg)}to{transform:translateY(7px) rotate(5deg)}}
+@media(max-width:680px){
+  body.theme-hyperloop .hyperloop-hero-bottom{grid-template-columns:1fr;gap:12px}
+  body.theme-hyperloop .hyperloop-cassette{width:min(76%,300px);justify-self:end;margin-top:4px}
+  body.theme-hyperloop .hyperloop-cassette-caption{font-size:.52rem}
+}

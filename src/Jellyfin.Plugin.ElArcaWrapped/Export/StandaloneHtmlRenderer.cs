@@ -21,6 +21,7 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(Css);
         sb.Append(MotionCss);
         sb.Append(GetPresetCss(selectedPreset));
+        sb.Append(GetIdentityFontCss());
         sb.Append("</style></head><body class=\"theme-");
         sb.Append(selectedPreset);
         sb.Append("\">");
@@ -113,6 +114,25 @@ public sealed class StandaloneHtmlRenderer
 
         using var reader = new StreamReader(stream, Encoding.UTF8);
         return reader.ReadToEnd();
+    }
+
+    private static string GetIdentityFontCss()
+    {
+        const string resourceName = "Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.Splash-Regular.woff2";
+        using var stream = typeof(StandaloneHtmlRenderer).Assembly.GetManifestResourceStream(resourceName);
+        if (stream is null || stream.Length <= 0 || stream.Length > 1024 * 1024)
+        {
+            return string.Empty;
+        }
+
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        var fontData = Convert.ToBase64String(memory.ToArray());
+
+        return $"""
+            @font-face{{font-family:'Splash';src:url(data:font/woff2;base64,{fontData}) format('woff2');font-style:normal;font-weight:400;font-display:swap}}
+            .hero-user-name{{font-family:'Splash','Brush Script MT',cursive!important;font-size:clamp(2.45rem,5.6vw,4.2rem)!important;font-weight:400!important;line-height:1.08!important;letter-spacing:-.02em!important;overflow-wrap:anywhere}}
+            """;
     }
 
     private static string? ValidateServerLogoDataUri(string? value)

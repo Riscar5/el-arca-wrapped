@@ -31,5 +31,11 @@
     <EmbeddedResource Include="Configuration/configPage.html" />
     <EmbeddedResource Include="Assets/logo-horizontal.svg" />
     <EmbeddedResource Include="Assets/Themes/*.css" />
+    <EmbeddedResource Include="Assets/Fonts/Splash-Regular.woff2">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.Splash-Regular.woff2</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/OFL-Splash.txt">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.OFL-Splash.txt</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>
