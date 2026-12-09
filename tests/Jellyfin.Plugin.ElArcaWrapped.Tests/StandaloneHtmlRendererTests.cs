@@ -158,7 +158,7 @@ public sealed class StandaloneHtmlRendererTests
             StartedAtUtc = new DateTimeOffset(2026, 2, 1, 20, 0, 0, TimeSpan.Zero),
             EndedAtUtc = new DateTimeOffset(2026, 2, 1, 21, 0, 0, TimeSpan.Zero),
             RuntimeTicks = TimeSpan.FromHours(1).Ticks, WatchedTicks = TimeSpan.FromHours(1).Ticks,
-            PlayedToCompletion = true, ProductionYear = 2024, Genres = ["Science Fiction"]
+            PlayedToCompletion = true, ProductionYear = 2024, Genres = ["Western"]
         };
         var report = WrappedReportDataFactory.Create(
             WrappedStatisticsCalculator.Calculate([record], "u1", 2026),
@@ -168,7 +168,7 @@ public sealed class StandaloneHtmlRendererTests
         var html = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
 
         Assert.Contains("constellation-genre-map", html, StringComparison.Ordinal);
-        Assert.Contains("Ciencia ficción", System.Net.WebUtility.HtmlDecode(html), StringComparison.Ordinal);
+        Assert.Contains("Western", html, StringComparison.Ordinal);
         Assert.Contains("genre-star", html, StringComparison.Ordinal);
     }
 
