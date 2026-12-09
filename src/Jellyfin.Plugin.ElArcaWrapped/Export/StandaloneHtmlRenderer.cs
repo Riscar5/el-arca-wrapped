@@ -23,18 +23,11 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(GetPresetCss(selectedPreset));
         sb.Append("</style></head><body class=\"theme-");
         sb.Append(selectedPreset);
-        sb.Append("\"><main class=\"wrap\"><header><div class=\"brand-row\">");
-        if (safeServerLogo is not null)
-        {
-            sb.Append("<img class=\"server-logo\" alt=\"Logotipo del servidor\" src=\"");
-            sb.Append(safeServerLogo);
-            sb.Append("\" />");
-        }
-        sb.Append("<div class=\"brand\"><span class=\"brand-top\">EL ARCA</span><span class=\"brand-main\">WRAPPED</span></div></div><small>RESUMEN ANUAL</small></header><section class=\"hero\"><p class=\"eyebrow\">Tu año en Jellyfin</p><div class=\"year\">");
-        sb.Append(report.Year.ToString(CultureInfo.InvariantCulture));
-        sb.Append("</div><h1>Un año de<br><em>historias.</em></h1><p class=\"intro\">Este es el resumen de visionado de <strong>");
-        sb.Append(E(report.DisplayName));
-        sb.Append("</strong>.</p></section><section class=\"stats\">");
+        sb.Append("\">");
+        ThemeCompositionRenderer.AppendBackdrop(sb, selectedPreset);
+        sb.Append("<main class=\"wrap\">");
+        ThemeCompositionRenderer.AppendHeaderAndHero(sb, report, safeServerLogo, selectedPreset);
+        sb.Append("<section class=\"stats\">");
         Stat(sb, FormatHours(stats.TotalMinutesWatched), "horas de visionado");
         Stat(sb, stats.TotalPlays.ToString("N0", CultureInfo.InvariantCulture), "registros de visionado");
         Stat(sb, stats.ActiveDays.ToString("N0", CultureInfo.InvariantCulture), "días activos");
@@ -42,20 +35,9 @@ public sealed class StandaloneHtmlRenderer
         sb.Append("</section>");
         RenderProfile(sb, stats.ViewingProfile);
         RenderFormatSplit(sb, stats);
-        sb.Append("<section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart\"><div class=\"bars\">");
-        var maxMonth = Math.Max(1, stats.MonthlyActivity.Max(m => m.MinutesWatched));
-        foreach (var month in stats.MonthlyActivity.OrderBy(m => m.Month))
-        {
-            var height = Math.Clamp(month.MinutesWatched / maxMonth * 100, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
-            sb.Append("<div class=\"barwrap\"><div class=\"bar\" style=\"height:");
-            sb.Append(height);
-            sb.Append("%\" title=\"");
-            sb.Append(E(CultureInfo.InvariantCulture, "{0}: {1} min", MonthName(month.Month), Math.Round(month.MinutesWatched)));
-            sb.Append("\"></div><small>");
-            sb.Append(MonthShort(month.Month));
-            sb.Append("</small></div>");
-        }
-        sb.Append("</div></div><p class=\"muted\">Meses con actividad registrada: <strong>");
+        sb.Append("<section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart theme-monthly-chart\">");
+        ThemeCompositionRenderer.AppendMonthlyChart(sb, stats.MonthlyActivity, selectedPreset);
+        sb.Append("</div><p class=\"muted\">Meses con actividad registrada: <strong>");
         sb.Append(stats.MonthsWithActivity.ToString(CultureInfo.InvariantCulture));
         sb.Append(" de 12</strong>. El periodo de captura puede ser incompleto.");
         if (stats.PeakMonth is { } peakMonth)
@@ -92,7 +74,7 @@ public sealed class StandaloneHtmlRenderer
             sb.Append(" registros).</p>");
         }
         sb.Append("</section>");
-        RenderGenreBars(sb, stats.TopGenres);
+        ThemeCompositionRenderer.AppendGenres(sb, stats.TopGenres, selectedPreset);
         RenderDecades(sb, stats.MovieDecades);
         RenderInsightBars(sb, "07 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
         RenderInsightBars(sb, "08 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
@@ -113,9 +95,10 @@ public sealed class StandaloneHtmlRenderer
         return preset?.Trim().ToLowerInvariant() switch
         {
             "neon" => "neon",
-            "editorial" => "editorial",
-            "retro-cinema" => "retro-cinema",
-            _ => "hollywood"
+            "aura" or "hollywood" => "aura",
+            "constellation" or "editorial" => "constellation",
+            "hyperloop" or "retro-cinema" => "hyperloop",
+            _ => "aura"
         };
     }
 
