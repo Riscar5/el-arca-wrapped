@@ -65,10 +65,10 @@
                     <div class="inputContainer">
                         <label class="inputLabel" for="ReportPreset">Diseño visual</label>
                         <select id="ReportPreset" is="emby-select" class="emby-select">
-                            <option value="hollywood">Aura — degradados y retratos</option>
+                            <option value="aura">Aura — atmósferas y degradados</option>
                             <option value="neon">Neon — futurista y luminoso</option>
-                            <option value="editorial">Monogram — formas geométricas</option>
-                            <option value="retro-cinema">Hyperloop — tipografía y color</option>
+                            <option value="constellation">Constellation — atlas estelar</option>
+                            <option value="hyperloop">Hyperloop — tipografía y movimiento</option>
                         </select>
                         <div class="fieldDescription">El diseño elegido se aplica al Wrapped que generes, independientemente del año. Puedes cambiarlo cuando quieras. Al guardar la configuración quedará como preferencia predeterminada global; no se guarda una selección por año.</div>
                     </div>
@@ -101,6 +101,19 @@
 
                 function byId(id) {
                     return document.getElementById(id);
+                }
+
+                function normalizePresetValue(value) {
+                    switch ((value || '').toString().trim().toLowerCase()) {
+                        case 'neon': return 'neon';
+                        case 'aura':
+                        case 'hollywood': return 'aura';
+                        case 'constellation':
+                        case 'editorial': return 'constellation';
+                        case 'hyperloop':
+                        case 'retro-cinema': return 'hyperloop';
+                        default: return 'aura';
+                    }
                 }
 
                 function setStatus(id, message) {
@@ -144,7 +157,7 @@
                         byId('JellystatBaseUrl').value = config.JellystatBaseUrl || '';
                         byId('JellystatApiKey').value = config.JellystatApiKey || '';
                         updateServerLogoPreview(config.ServerLogoDataUri || '');
-                        byId('ReportPreset').value = config.DefaultPreset || 'hollywood';
+                        byId('ReportPreset').value = normalizePresetValue(config.DefaultPreset);
                     }).catch(function (error) {
                         setStatus('ConnectionStatus', requestError(error, 'No se pudo cargar la configuración del plugin.'));
                         throw error;
@@ -226,7 +239,7 @@
                     return ApiClient.getUrl('ElArcaWrapped/Export', {
                         userId: userId,
                         year: year,
-                        preset: byId('ReportPreset').value || 'hollywood'
+                        preset: normalizePresetValue(byId('ReportPreset').value)
                     });
                 }
 
@@ -378,7 +391,7 @@
                         config.JellystatBaseUrl = byId('JellystatBaseUrl').value.trim();
                         config.JellystatApiKey = byId('JellystatApiKey').value;
                         config.ServerLogoDataUri = serverLogoDataUri;
-                        config.DefaultPreset = byId('ReportPreset').value || 'hollywood';
+                        config.DefaultPreset = normalizePresetValue(byId('ReportPreset').value);
                         return ApiClient.updatePluginConfiguration(pluginUniqueId, config);
                     }).then(function (result) {
                         Dashboard.processPluginConfigurationUpdateResult(result);
