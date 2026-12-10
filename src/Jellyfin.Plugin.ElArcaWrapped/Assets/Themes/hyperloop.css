@@ -99,3 +99,6 @@ body.theme-hyperloop .hyperloop-cassette{animation:hyperloop-cassette-float 5.2s
 body.theme-hyperloop .cassette-reel{animation:cassette-reel-spin 2.6s linear infinite;transform-box:fill-box;transform-origin:center;will-change:transform}
 body.theme-hyperloop .cassette-reel-right{animation-direction:reverse}
 @media(prefers-reduced-motion:reduce){body.theme-hyperloop .hyperloop-cassette{animation-duration:5.2s!important;animation-iteration-count:infinite!important}body.theme-hyperloop .cassette-reel{animation-duration:2.6s!important;animation-iteration-count:infinite!important}}
+
+/* Preserve the cassette's 3D depth while its shell and reels animate. */
+body.theme-hyperloop .hyperloop-cassette{backface-visibility:visible;transform-origin:50% 50%}
