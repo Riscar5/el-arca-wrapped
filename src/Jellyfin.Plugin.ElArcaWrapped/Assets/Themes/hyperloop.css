@@ -94,8 +94,8 @@ body.theme-hyperloop .hero-user-name{font-family:'ArcaSpaceGrotesk','Arial',sans
 /* Give the floating cassette a real perspective plane for its 3D tilt. */
 body.theme-hyperloop .hyperloop-hero-bottom{perspective:900px}
 
-/* 0.4.0 motion pass: cassette and reels use a single WAAPI animation controller. */
-body.theme-hyperloop .hyperloop-cassette{animation:none;transform-style:preserve-3d;will-change:transform}
-body.theme-hyperloop .cassette-reel{animation:none;transform-box:fill-box;transform-origin:center;will-change:transform}
-
-/* CI build marker: validate the new embedded motion resources in v0.4.0. */
+/* 0.4.0 motion fix: CSS-only motion, independent of the Web Animations API. */
+body.theme-hyperloop .hyperloop-cassette{animation:hyperloop-cassette-float 5.2s ease-in-out infinite alternate;transform-style:preserve-3d;will-change:transform}
+body.theme-hyperloop .cassette-reel{animation:cassette-reel-spin 2.6s linear infinite;transform-box:fill-box;transform-origin:center;will-change:transform}
+body.theme-hyperloop .cassette-reel-right{animation-direction:reverse}
+@media(prefers-reduced-motion:reduce){body.theme-hyperloop .hyperloop-cassette{animation-duration:5.2s!important;animation-iteration-count:infinite!important}body.theme-hyperloop .cassette-reel{animation-duration:2.6s!important;animation-iteration-count:infinite!important}}

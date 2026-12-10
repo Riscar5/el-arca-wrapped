@@ -1,83 +1,73 @@
 (() => {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  // Tilt del año: equivalente a la tarjeta 3D del ejemplo, limitado al bloque del año.
-  document.querySelectorAll('.hero-year-row').forEach((surface) => {
+  document.querySelectorAll('.hero').forEach((hero) => {
+    const year = hero.querySelector('.hero-year-row');
+    const title = hero.querySelector('h1');
+    if (!year && !title) return;
+
     let touchActive = false;
+    let activePointerId = null;
+
     const reset = () => {
       touchActive = false;
-      surface.classList.remove('is-tilting');
-      surface.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+      activePointerId = null;
+      if (year) {
+        year.classList.remove('is-tilting');
+        year.style.transform = '';
+        year.style.removeProperty('--tilt-x');
+        year.style.removeProperty('--tilt-y');
+      }
+      if (title) title.style.transform = '';
     };
+
     const update = (event) => {
-      if (reducedMotion) return;
       if (event.pointerType === 'touch' && !touchActive) return;
-      const rect = surface.getBoundingClientRect();
+      // Do not change the hero while the user is directly manipulating a canvas.
+      if (event.target instanceof Element && event.target.closest('canvas')) return;
+
+      const rect = hero.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const nx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-      const ny = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-      const rotateY = (nx - 0.5) * 13;
-      const rotateX = (0.5 - ny) * 9;
-      surface.classList.add('is-tilting');
-      surface.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(0)`;
-      surface.style.setProperty('--tilt-x', `${(nx * 100).toFixed(1)}%`);
-      surface.style.setProperty('--tilt-y', `${(ny * 100).toFixed(1)}%`);
+
+      const nx = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+      const ny = clamp((event.clientY - rect.top) / rect.height, 0, 1);
+      const rotateY = (nx - 0.5) * 11;
+      const rotateX = (0.5 - ny) * 7;
+
+      if (year) {
+        year.classList.add('is-tilting');
+        year.style.transform =
+          `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(0)`;
+        year.style.setProperty('--tilt-x', `${(nx * 100).toFixed(1)}%`);
+        year.style.setProperty('--tilt-y', `${(ny * 100).toFixed(1)}%`);
+      }
+
+      if (title) {
+        const shiftX = (nx - 0.5) * 9;
+        const shiftY = (ny - 0.5) * 6;
+        title.style.transform =
+          `translate3d(${shiftX.toFixed(1)}px,${shiftY.toFixed(1)}px,0) rotateX(${(rotateX * 0.32).toFixed(2)}deg) rotateY(${(rotateY * 0.32).toFixed(2)}deg)`;
+      }
     };
-    surface.addEventListener('pointerenter', (event) => {
+
+    hero.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'touch') update(event);
     });
-    surface.addEventListener('pointermove', update);
-    surface.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'touch') {
-        touchActive = true;
-        try { surface.setPointerCapture(event.pointerId); } catch (_) {}
-        update(event);
-      }
-    });
-    surface.addEventListener('pointerup', (event) => {
-      if (event.pointerType === 'touch') reset();
-    });
-    surface.addEventListener('pointercancel', reset);
-    surface.addEventListener('lostpointercapture', reset);
-    surface.addEventListener('pointerleave', (event) => {
+    hero.addEventListener('pointermove', update);
+    hero.addEventListener('pointerleave', (event) => {
       if (event.pointerType !== 'touch') reset();
     });
-  });
-
-  if (reducedMotion || typeof Element.prototype.animate !== 'function') return;
-  const animate = (selector, frames, options) => {
-    document.querySelectorAll(selector).forEach((element) => {
-      try {
-        element.animate(frames, { ...options, iterations: Infinity });
-      } catch (_) { /* La composición sigue siendo válida aunque WAAPI no esté disponible. */ }
+    hero.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch') return;
+      touchActive = true;
+      activePointerId = event.pointerId;
+      try { hero.setPointerCapture(event.pointerId); } catch (_) { /* Pointer capture is optional. */ }
+      update(event);
     });
-  };
-
-  // Aura: el objeto central flota; sus dos anillos giran a velocidades distintas.
-  animate('.aura-hero-art', [
-    { transform: 'translate3d(0,-7px,0) rotate(-1.5deg)' },
-    { transform: 'translate3d(0,8px,0) rotate(1.5deg)' }
-  ], { duration: 6200, direction: 'alternate', easing: 'ease-in-out' });
-  animate('.aura-orbit-one', [
-    { transform: 'rotate(0deg)' },
-    { transform: 'rotate(360deg)' }
-  ], { duration: 23000, easing: 'linear' });
-  animate('.aura-orbit-two', [
-    { transform: 'rotate(360deg)' },
-    { transform: 'rotate(0deg)' }
-  ], { duration: 17000, easing: 'linear' });
-
-  // Hyperloop: bobbing perceptible del casete y giro continuo de los carretes.
-  animate('.hyperloop-cassette', [
-    { transform: 'translateY(-13px) rotateX(8deg) rotateY(-12deg) rotateZ(-3deg)' },
-    { transform: 'translateY(13px) rotateX(-7deg) rotateY(12deg) rotateZ(4deg)' }
-  ], { duration: 5400, direction: 'alternate', easing: 'ease-in-out' });
-  animate('.cassette-reel-left', [
-    { transform: 'rotate(0deg)' },
-    { transform: 'rotate(360deg)' }
-  ], { duration: 2100, easing: 'linear' });
-  animate('.cassette-reel-right', [
-    { transform: 'rotate(360deg)' },
-    { transform: 'rotate(0deg)' }
-  ], { duration: 2100, easing: 'linear' });
+    hero.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'touch' && event.pointerId === activePointerId) reset();
+    });
+    hero.addEventListener('pointercancel', reset);
+    hero.addEventListener('lostpointercapture', reset);
+  });
 })();

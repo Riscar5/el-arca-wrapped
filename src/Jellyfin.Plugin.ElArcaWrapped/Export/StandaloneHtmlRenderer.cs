@@ -141,13 +141,13 @@ public sealed class StandaloneHtmlRenderer
       body.theme-constellation{--wash-a:rgba(49,113,158,.35);--wash-b:rgba(157,130,255,.26)}
       body.theme-hyperloop{--wash-a:rgba(255,43,214,.33);--wash-b:rgba(182,255,0,.24)}
       @keyframes wrapped-gradient-drift{0%{transform:translate3d(-3%,-2%,0) scale(1.04) rotate(-3deg)}100%{transform:translate3d(3%,2%,0) scale(1.12) rotate(3deg)}}
-      .hero-year-row{position:relative;transform-style:preserve-3d;transform-origin:center;transition:transform .42s cubic-bezier(.2,.75,.2,1);will-change:transform;touch-action:pan-y}
+      .hero-year-row{position:relative;transform-style:preserve-3d;transform-origin:center;transition:transform .34s cubic-bezier(.2,.75,.2,1);will-change:transform;touch-action:pan-y}.hero h1{transform-origin:center;transform-style:preserve-3d;transition:transform .34s cubic-bezier(.2,.75,.2,1);will-change:transform}
       .hero-year-row::after{content:"";position:absolute;inset:-9% -8%;z-index:0;pointer-events:none;opacity:0;border-radius:18px;background:radial-gradient(circle at var(--tilt-x,50%) var(--tilt-y,50%),rgba(255,255,255,.18),transparent 62%);mix-blend-mode:screen;transition:opacity .25s ease}
       .hero-year-row.is-tilting::after{opacity:1}
       .hero-year-row>.year,.hero-year-row>.hyperloop-year{position:relative;z-index:1;backface-visibility:hidden}
       .hero-year-row>.hero-user-name{transform:translateZ(26px);backface-visibility:hidden}
-      @media(max-width:680px){.wrapped-gradient-wash{opacity:.15;filter:blur(30px)}.hero-year-row.is-tilting{transition-duration:.18s}}
-      @media(prefers-reduced-motion:reduce){.wrapped-gradient-wash{display:none!important}.hero-year-row{transition:none!important;will-change:auto}}
+      @media(max-width:680px){.wrapped-gradient-wash{opacity:.15;filter:blur(30px)}.hero-year-row.is-tilting{transition-duration:.24s}.hero h1{transition-duration:.24s}}
+      @media(prefers-reduced-motion:reduce){.wrapped-gradient-wash{opacity:.12}.hero-year-row,.hero h1{transition-duration:.18s!important;will-change:auto}}
       """;
 
     private static string NormalizePreset(string? preset)
@@ -557,7 +557,7 @@ public sealed class StandaloneHtmlRenderer
       @keyframes wrapped-hero-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
       .hero{animation:wrapped-hero-in .75s cubic-bezier(.2,.7,.2,1) both}.stat,.tile,.rankrow,.decade-item{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
       @media(hover:hover){.stat:hover,.tile:hover{transform:translateY(-3px)}}
-      @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+      @media(prefers-reduced-motion:reduce){.stat,.tile,.rankrow,.decade-item{transition-duration:.01ms!important}.hero{animation:none!important}.hero-year-row,.hero h1{transition-duration:.18s!important}.wrapped-gradient-wash{opacity:.14}}
       """;
 
     private const string Css = """

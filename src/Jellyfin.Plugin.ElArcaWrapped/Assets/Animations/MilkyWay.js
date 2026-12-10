@@ -55,7 +55,6 @@
   let lastPointerX = 0;
   let lastPointerY = 0;
   let last = performance.now();
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let inView = true;
   if (typeof IntersectionObserver !== 'undefined') {
     const observer = new IntersectionObserver(entries => {
@@ -65,15 +64,15 @@
   }
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
-  wrap.addEventListener('pointerdown', function (e) {
+  canvas.addEventListener('pointerdown', function (e) {
     isDragging = true;
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
-    wrap.style.cursor = 'grabbing';
-    try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+    canvas.style.cursor = 'grabbing';
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
-  wrap.addEventListener('pointermove', function (e) {
+  canvas.addEventListener('pointermove', function (e) {
     if (!isDragging) return;
     const dx = e.clientX - lastPointerX;
     const dy = e.clientY - lastPointerY;
@@ -90,21 +89,21 @@
   function releasePointer(e) {
     if (!isDragging) return;
     isDragging = false;
-    wrap.style.cursor = 'grab';
-    if (e && wrap.hasPointerCapture && wrap.hasPointerCapture(e.pointerId)) {
-      try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+    canvas.style.cursor = 'grab';
+    if (e && wrap.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
     }
   }
 
-  wrap.addEventListener('pointerup', releasePointer);
-  wrap.addEventListener('pointercancel', releasePointer);
-  wrap.addEventListener('lostpointercapture', () => { isDragging = false; wrap.style.cursor = 'grab'; });
+  canvas.addEventListener('pointerup', releasePointer);
+  canvas.addEventListener('pointercancel', releasePointer);
+  canvas.addEventListener('lostpointercapture', () => { isDragging = false; canvas.style.cursor = 'grab'; });
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
-    if (!isDragging && !reducedMotion) {
+    if (!isDragging) {
       // Recupera la rotación lenta tras el arrastre manual.
       angularVelocity += (0.42 - angularVelocity) * Math.min(1, dt * 2.5);
       angle += dt * angularVelocity;

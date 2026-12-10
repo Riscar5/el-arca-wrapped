@@ -59,8 +59,10 @@ body.theme-aura .hero-user-name{font-family:'ArcaDancingScript','Brush Script MT
 /* Keep the one-column Aura hero on narrow screens after the desktop balance adjustment. */
 @media(max-width:680px){body.theme-aura .hero-aura{grid-template-columns:1fr}}
 
-/* 0.4.0 motion pass: the orbital art is animated by the shared WAAPI controller. */
-body.theme-aura .aura-hero-art{transform-origin:50% 50%;will-change:transform}
+/* 0.4.0 motion fix: visible, independent orbital speeds with no JavaScript dependency. */
+body.theme-aura .aura-hero-art{transform-origin:50% 50%;will-change:transform;animation:aura-art-float 6.4s ease-in-out infinite alternate}
 body.theme-aura .aura-hero-art svg{animation:none}
-body.theme-aura .aura-orbit-one,body.theme-aura .aura-orbit-two{animation:none;transform-box:fill-box;transform-origin:center}
+body.theme-aura .aura-orbit-one{animation:aura-spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+body.theme-aura .aura-orbit-two{animation:aura-spin 13s linear infinite reverse;transform-box:fill-box;transform-origin:center}
+@keyframes aura-art-float{0%{transform:translate3d(0,-9px,0) rotate(-1.6deg)}100%{transform:translate3d(0,10px,0) rotate(1.6deg)}}
 body.theme-aura .hero-aura{background:radial-gradient(ellipse at 80% 34%,rgba(230,78,155,.075),transparent 36%)}

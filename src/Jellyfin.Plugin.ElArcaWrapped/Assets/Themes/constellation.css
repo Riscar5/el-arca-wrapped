@@ -62,7 +62,8 @@ body.theme-constellation .constellation-milky-way{transform-box:fill-box;transfo
 /* 0.4.0 motion pass: real spiral Milky Way rendered on a transparent canvas. */
 body.theme-constellation .constellation-hero-map{display:none}
 body.theme-constellation .constellation-galaxy-stage{position:absolute;right:-3%;top:3%;z-index:1;width:min(68%,650px);height:90%;display:grid;place-items:center;overflow:visible;opacity:.98;pointer-events:none;mask-image:radial-gradient(ellipse at center,#000 48%,transparent 80%)}
-body.theme-constellation .constellation-galaxy-canvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y;mix-blend-mode:screen;pointer-events:auto}
+body.theme-constellation .constellation-galaxy-canvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:1;cursor:grab;touch-action:none;mix-blend-mode:screen;pointer-events:auto;transform-origin:center;animation:constellation-milky-way-spin 82s linear infinite}
 body.theme-constellation .galaxy-caption{position:absolute;right:2%;bottom:3%;color:#a8e4ff;font-size:.58rem;font-weight:850;letter-spacing:.22em;text-shadow:0 0 16px rgba(130,206,255,.4);pointer-events:none}
 @keyframes constellation-milky-way-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media(max-width:680px){body.theme-constellation .constellation-galaxy-stage{right:-13%;top:18%;width:92%;height:74%;opacity:.72}body.theme-constellation .galaxy-caption{bottom:1%;font-size:.48rem}}
+@media(prefers-reduced-motion:reduce){body.theme-constellation .constellation-galaxy-canvas{animation-duration:82s!important;animation-iteration-count:infinite!important}}
