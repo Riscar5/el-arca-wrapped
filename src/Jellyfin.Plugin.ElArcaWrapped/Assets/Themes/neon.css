@@ -84,3 +84,11 @@ body.theme-neon .year{line-height:.94;padding-bottom:.06em}
  
 /* More legible brush lettering for the Neon identity. */
 body.theme-neon .hero-user-name{font-family:'ArcaCaveatBrush','Segoe Print',cursive;font-size:clamp(2.25rem,4.9vw,3.65rem);font-style:normal;font-weight:400;line-height:1.05;letter-spacing:0;}
+/* 0.4.0 motion pass: interactive 3D fighter canvas, blended into the Neon hero. */
+body.theme-neon .neon-hero-ship{position:absolute;right:-1%;top:12%;z-index:0;width:min(46%,420px);height:clamp(280px,38vw,410px);opacity:.88;pointer-events:none;perspective:1000px;filter:drop-shadow(0 0 24px rgba(99,244,255,.2))}
+body.theme-neon .neon-ship-stage{width:100%;height:100%;position:relative;pointer-events:auto;touch-action:pan-y}
+body.theme-neon .neon-ship-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+body.theme-neon .neon-ship-3d{animation:none}
+body.theme-neon .hero{isolation:isolate}
+body.theme-neon .hero-user-name{position:relative;z-index:2}
+@media(max-width:680px){body.theme-neon .neon-hero-ship{right:-8%;top:23%;width:58%;height:clamp(220px,58vw,310px);opacity:.64}}

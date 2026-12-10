@@ -58,3 +58,9 @@ body.theme-aura .aura-ambient svg{width:104%;height:104%;margin:-2%;transform-or
 body.theme-aura .hero-user-name{font-family:'ArcaDancingScript','Brush Script MT',cursive;font-size:clamp(2.2rem,4.8vw,3.8rem);font-style:normal;font-weight:700;line-height:1.08;letter-spacing:0;}
 /* Keep the one-column Aura hero on narrow screens after the desktop balance adjustment. */
 @media(max-width:680px){body.theme-aura .hero-aura{grid-template-columns:1fr}}
+
+/* 0.4.0 motion pass: the orbital art is animated by the shared WAAPI controller. */
+body.theme-aura .aura-hero-art{transform-origin:50% 50%;will-change:transform}
+body.theme-aura .aura-hero-art svg{animation:none}
+body.theme-aura .aura-orbit-one,body.theme-aura .aura-orbit-two{animation:none;transform-box:fill-box;transform-origin:center}
+body.theme-aura .hero-aura{background:radial-gradient(ellipse at 80% 34%,rgba(230,78,155,.075),transparent 36%)}

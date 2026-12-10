@@ -143,7 +143,7 @@ internal static class ThemeCompositionRenderer
                 break;
 
             case "constellation":
-                sb.Append("<section class=\"hero hero-constellation\"><div class=\"constellation-hero-map\" aria-hidden=\"true\"><svg viewBox=\"0 0 800 520\" preserveAspectRatio=\"xMidYMid meet\"><defs><radialGradient id=\"constellationCore\"><stop stop-color=\"#9adfff\" stop-opacity=\".38\"/><stop offset=\"1\" stop-color=\"#9adfff\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"510\" cy=\"255\" r=\"220\" fill=\"url(#constellationCore)\"/><g class=\"constellation-milky-way\"><ellipse cx=\"510\" cy=\"255\" rx=\"286\" ry=\"98\" transform=\"rotate(-22 510 255)\" fill=\"#6da9d8\" fill-opacity=\".08\"/><ellipse cx=\"510\" cy=\"255\" rx=\"252\" ry=\"76\" transform=\"rotate(-22 510 255)\" fill=\"none\" stroke=\"#91d5ff\" stroke-opacity=\".24\" stroke-width=\"2\"/><path d=\"M510 255 C575 164 695 166 731 236 C773 319 660 381 558 335 C459 291 431 195 506 143 C602 76 755 139 778 253\" fill=\"none\" stroke=\"#9ddcff\" stroke-opacity=\".34\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M510 255 C447 344 327 344 289 274 C244 190 357 126 459 174 C558 220 586 316 511 369 C415 436 262 374 240 260\" fill=\"none\" stroke=\"#c4b8ff\" stroke-opacity=\".22\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M510 255 C573 216 638 218 674 252 M510 255 C446 294 383 292 347 258\" fill=\"none\" stroke=\"#e6f8ff\" stroke-opacity=\".32\" stroke-width=\"3\"/><g fill=\"#e8f7ff\"><circle cx=\"300\" cy=\"206\" r=\"2.5\"/><circle cx=\"380\" cy=\"336\" r=\"2\"/><circle cx=\"635\" cy=\"151\" r=\"3\"/><circle cx=\"702\" cy=\"288\" r=\"2.2\"/><circle cx=\"482\" cy=\"112\" r=\"2\"/><circle cx=\"565\" cy=\"390\" r=\"2.6\"/><circle cx=\"745\" cy=\"204\" r=\"1.8\"/><circle cx=\"275\" cy=\"298\" r=\"2\"/></g></g><g fill=\"none\" stroke=\"#8acbf3\" stroke-opacity=\".46\" stroke-width=\"1.5\"><path d=\"M100 110 L240 175 L350 75 L510 150 L650 80 L730 205 L600 340 L460 400 L320 310 L170 390 L100 110\"/><path d=\"M240 175 L320 310 L510 150 L600 340 M350 75 L460 400 M510 150 L730 205\"/><ellipse cx=\"500\" cy=\"260\" rx=\"260\" ry=\"125\" transform=\"rotate(-22 500 260)\" stroke-opacity=\".22\" stroke-dasharray=\"4 9\"/></g><g fill=\"#d5f1ff\"><circle cx=\"100\" cy=\"110\" r=\"3\"/><circle cx=\"240\" cy=\"175\" r=\"5\"/><circle cx=\"350\" cy=\"75\" r=\"3\"/><circle cx=\"510\" cy=\"150\" r=\"6\"/><circle cx=\"650\" cy=\"80\" r=\"4\"/><circle cx=\"730\" cy=\"205\" r=\"3\"/><circle cx=\"600\" cy=\"340\" r=\"5\"/><circle cx=\"460\" cy=\"400\" r=\"3\"/><circle cx=\"320\" cy=\"310\" r=\"4\"/><circle cx=\"170\" cy=\"390\" r=\"3\"/></g></svg></div><div class=\"constellation-hero-copy\"><p class=\"eyebrow\">ATLAS PERSONAL DE VISIONADO</p><div class=\"hero-year-row\"><div class=\"year\">");
+                sb.Append("<section class=\"hero hero-constellation\"><div class=\"constellation-galaxy-stage constellation-milky-way\" aria-hidden=\"true\"><canvas class=\"constellation-galaxy-canvas\" width=\"640\" height=\"640\"></canvas><span class=\"galaxy-caption\">UN UNIVERSO EN MOVIMIENTO</span></div><div class=\"constellation-hero-copy\"><p class=\"eyebrow\">ATLAS PERSONAL DE VISIONADO</p><div class=\"hero-year-row\"><div class=\"year\">");
                 sb.Append(year);
                 sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
@@ -219,33 +219,8 @@ internal static class ThemeCompositionRenderer
                 sb.Append("""
                     </div></div>
                     <div class="neon-hero-ship" aria-hidden="true">
-                      <div class="neon-ship-3d">
-                        <svg viewBox="0 0 420 300" role="presentation">
-                          <defs>
-                            <linearGradient id="neonShipLine" x1="0" y1="0" x2="1" y2="1">
-                              <stop stop-color="#63f4ff"/><stop offset=".55" stop-color="#c5a5ff"/><stop offset="1" stop-color="#ff4db8"/>
-                            </linearGradient>
-                            <radialGradient id="neonShipEngine">
-                              <stop stop-color="#fff"/><stop offset=".3" stop-color="#63f4ff" stop-opacity=".9"/><stop offset="1" stop-color="#63f4ff" stop-opacity="0"/>
-                            </radialGradient>
-                          </defs>
-                          <g class="ship-engine-glow">
-                            <circle cx="92" cy="194" r="30" fill="url(#neonShipEngine)"/><circle cx="328" cy="194" r="30" fill="url(#neonShipEngine)"/>
-                            <circle cx="142" cy="158" r="22" fill="url(#neonShipEngine)"/><circle cx="278" cy="158" r="22" fill="url(#neonShipEngine)"/>
-                          </g>
-                          <g class="ship-wireframe" fill="none" stroke="url(#neonShipLine)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M210 18 L232 96 L386 202 L278 180 L235 148 L185 148 L142 180 L34 202 L188 96 Z"/>
-                            <path d="M210 18 L210 278 M188 96 L142 180 L210 218 L278 180 L232 96"/>
-                            <path d="M34 202 L112 132 L188 96 M386 202 L308 132 L232 96"/>
-                            <path d="M126 174 L86 224 L54 218 L74 174 M294 174 L334 224 L366 218 L346 174"/>
-                            <path d="M210 72 L228 120 L210 151 L192 120 Z" stroke-width="2.8"/>
-                            <path d="M192 120 L158 143 L210 160 L262 143 L228 120 M210 160 L210 218"/>
-                            <path d="M72 174 L110 185 L142 180 M348 174 L310 185 L278 180" stroke-opacity=".72"/>
-                            <path d="M70 194 L92 180 L114 194 L92 208 Z M306 194 L328 180 L350 194 L328 208 Z" stroke-width="1.8"/>
-                            <path d="M142 158 L158 143 M278 158 L262 143 M188 96 L210 112 L232 96" stroke-opacity=".8"/>
-                          </g>
-                          <g fill="#63f4ff"><circle cx="92" cy="194" r="3"/><circle cx="328" cy="194" r="3"/><circle cx="142" cy="158" r="2.5"/><circle cx="278" cy="158" r="2.5"/></g>
-                        </svg>
+                      <div class="neon-ship-stage">
+                        <canvas class="neon-ship-canvas"></canvas>
                       </div>
                     </div>
                     <h1>Un año de<br><em>historias.</em></h1><p class="intro">Un recorrido personal por las historias que marcaron tu año.</p></section>

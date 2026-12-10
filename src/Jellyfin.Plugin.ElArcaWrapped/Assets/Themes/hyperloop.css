@@ -93,3 +93,7 @@ body.theme-hyperloop .stats .stat span{color:#e3d4e8}
 body.theme-hyperloop .hero-user-name{font-family:'ArcaSpaceGrotesk','Arial',sans-serif;font-size:clamp(1.95rem,4.7vw,3.35rem);font-style:normal;font-weight:700;line-height:1.04;letter-spacing:-.045em;}
 /* Give the floating cassette a real perspective plane for its 3D tilt. */
 body.theme-hyperloop .hyperloop-hero-bottom{perspective:900px}
+
+/* 0.4.0 motion pass: cassette and reels use a single WAAPI animation controller. */
+body.theme-hyperloop .hyperloop-cassette{animation:none;transform-style:preserve-3d;will-change:transform}
+body.theme-hyperloop .cassette-reel{animation:none;transform-box:fill-box;transform-origin:center;will-change:transform}

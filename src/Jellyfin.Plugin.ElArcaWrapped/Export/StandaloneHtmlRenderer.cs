@@ -23,10 +23,12 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(GetPresetCss(selectedPreset));
         sb.Append(GetIdentityFontCss(selectedPreset));
         sb.Append(GetIdentityLayoutCss(selectedPreset));
+        sb.Append(EnhancementCss);
         sb.Append("</style></head><body class=\"theme-");
         sb.Append(selectedPreset);
         sb.Append("\">");
         ThemeCompositionRenderer.AppendBackdrop(sb, selectedPreset);
+        sb.Append("<div class=\"wrapped-gradient-wash\" aria-hidden=\"true\"></div>");
         sb.Append("<main class=\"wrap\">");
         ThemeCompositionRenderer.AppendHeaderAndHero(sb, report, safeServerLogo, selectedPreset);
         sb.Append("<section class=\"stats\">");
@@ -88,9 +90,65 @@ public sealed class StandaloneHtmlRenderer
             sb.Append(productLogo);
             sb.Append("\" />");
         }
-        sb.Append("<small>Generated with Jellyfin Wrapped. All rights reserved.</small></footer></main></body></html>");
+        sb.Append("<small>Generated with Jellyfin Wrapped. All rights reserved.</small></footer></main>");
+        var motionScript = GetMotionScript(selectedPreset);
+        if (!string.IsNullOrEmpty(motionScript))
+        {
+            sb.Append("<script>");
+            sb.Append(motionScript);
+            sb.Append("</script>");
+        }
+        sb.Append("</body></html>");
         return sb.ToString();
     }
+
+
+    private static string GetMotionScript(string preset)
+    {
+        var sb = new StringBuilder();
+        AppendMotionResource(sb, "HeroMotion.js");
+        if (preset == "constellation")
+        {
+            AppendMotionResource(sb, "MilkyWay.js");
+        }
+        else if (preset == "neon")
+        {
+            AppendMotionResource(sb, "Starfighter.js");
+        }
+
+        return sb.ToString();
+    }
+
+    private static void AppendMotionResource(StringBuilder sb, string fileName)
+    {
+        var resourceName = $"Jellyfin.Plugin.ElArcaWrapped.Assets.Animations.{fileName}";
+        using var stream = typeof(StandaloneHtmlRenderer).Assembly.GetManifestResourceStream(resourceName);
+        if (stream is null || stream.Length <= 0 || stream.Length > 64 * 1024)
+        {
+            return;
+        }
+
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        sb.Append(reader.ReadToEnd());
+        sb.Append('\n');
+    }
+
+    private const string EnhancementCss = """
+      .wrapped-gradient-wash{position:fixed;inset:-18%;z-index:0;pointer-events:none;overflow:hidden;opacity:.24;mix-blend-mode:screen;filter:blur(46px);contain:strict}
+      .wrapped-gradient-wash::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 24% 26%,rgba(255,255,255,.08),transparent 35%),radial-gradient(ellipse at 72% 64%,var(--wash-a,rgba(0,0,0,0)),transparent 39%),radial-gradient(ellipse at 54% 15%,var(--wash-b,rgba(0,0,0,0)),transparent 34%);transform:translate3d(-3%,-2%,0) scale(1.04);animation:wrapped-gradient-drift 24s ease-in-out infinite alternate}
+      body.theme-aura{--wash-a:rgba(230,78,155,.38);--wash-b:rgba(255,146,126,.3)}
+      body.theme-neon{--wash-a:rgba(255,77,184,.38);--wash-b:rgba(99,244,255,.32)}
+      body.theme-constellation{--wash-a:rgba(49,113,158,.35);--wash-b:rgba(157,130,255,.26)}
+      body.theme-hyperloop{--wash-a:rgba(255,43,214,.33);--wash-b:rgba(182,255,0,.24)}
+      @keyframes wrapped-gradient-drift{0%{transform:translate3d(-3%,-2%,0) scale(1.04) rotate(-3deg)}100%{transform:translate3d(3%,2%,0) scale(1.12) rotate(3deg)}}
+      .hero-year-row{transform-style:preserve-3d;transform-origin:center;transition:transform .42s cubic-bezier(.2,.75,.2,1);will-change:transform;touch-action:pan-y}
+      .hero-year-row::after{content:"";position:absolute;inset:-9% -8%;z-index:0;pointer-events:none;opacity:0;border-radius:18px;background:radial-gradient(circle at var(--tilt-x,50%) var(--tilt-y,50%),rgba(255,255,255,.18),transparent 62%);mix-blend-mode:screen;transition:opacity .25s ease}
+      .hero-year-row.is-tilting::after{opacity:1}
+      .hero-year-row>.year,.hero-year-row>.hyperloop-year{position:relative;z-index:1;backface-visibility:hidden}
+      .hero-year-row>.hero-user-name{transform:translateZ(26px);backface-visibility:hidden}
+      @media(max-width:680px){.wrapped-gradient-wash{opacity:.15;filter:blur(30px)}.hero-year-row.is-tilting{transition-duration:.18s}}
+      @media(prefers-reduced-motion:reduce){.wrapped-gradient-wash{display:none!important}.hero-year-row{transition:none!important;will-change:auto}}
+      """;
 
     private static string NormalizePreset(string? preset)
     {

@@ -31,6 +31,7 @@
     <EmbeddedResource Include="Configuration/configPage.html" />
     <EmbeddedResource Include="Assets/logo-horizontal.svg" />
     <EmbeddedResource Include="Assets/Themes/*.css" />
+    <EmbeddedResource Include="Assets/Animations/*.js" />
     <EmbeddedResource Include="Assets/Fonts/CaveatBrush-Regular.ttf">
       <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.CaveatBrush-Regular.ttf</LogicalName>
     </EmbeddedResource>
