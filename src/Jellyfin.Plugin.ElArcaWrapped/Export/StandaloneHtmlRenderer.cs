@@ -141,7 +141,7 @@ public sealed class StandaloneHtmlRenderer
       body.theme-constellation{--wash-a:rgba(49,113,158,.35);--wash-b:rgba(157,130,255,.26)}
       body.theme-hyperloop{--wash-a:rgba(255,43,214,.33);--wash-b:rgba(182,255,0,.24)}
       @keyframes wrapped-gradient-drift{0%{transform:translate3d(-3%,-2%,0) scale(1.04) rotate(-3deg)}100%{transform:translate3d(3%,2%,0) scale(1.12) rotate(3deg)}}
-      .hero-year-row{transform-style:preserve-3d;transform-origin:center;transition:transform .42s cubic-bezier(.2,.75,.2,1);will-change:transform;touch-action:pan-y}
+      .hero-year-row{position:relative;transform-style:preserve-3d;transform-origin:center;transition:transform .42s cubic-bezier(.2,.75,.2,1);will-change:transform;touch-action:pan-y}
       .hero-year-row::after{content:"";position:absolute;inset:-9% -8%;z-index:0;pointer-events:none;opacity:0;border-radius:18px;background:radial-gradient(circle at var(--tilt-x,50%) var(--tilt-y,50%),rgba(255,255,255,.18),transparent 62%);mix-blend-mode:screen;transition:opacity .25s ease}
       .hero-year-row.is-tilting::after{opacity:1}
       .hero-year-row>.year,.hero-year-row>.hyperloop-year{position:relative;z-index:1;backface-visibility:hidden}
