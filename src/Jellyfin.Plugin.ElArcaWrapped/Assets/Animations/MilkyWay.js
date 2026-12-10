@@ -65,6 +65,7 @@
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
   canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
     isDragging = true;
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
@@ -90,7 +91,7 @@
     if (!isDragging) return;
     isDragging = false;
     canvas.style.cursor = 'grab';
-    if (e && wrap.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+    if (e && typeof canvas.hasPointerCapture === 'function' && canvas.hasPointerCapture(e.pointerId)) {
       try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
     }
   }
