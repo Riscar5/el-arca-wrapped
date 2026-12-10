@@ -56,3 +56,5 @@ body.theme-aura .aura-ambient svg{width:104%;height:104%;margin:-2%;transform-or
  
 /* Soft connected script, reserved for the Aura personal signature. */
 body.theme-aura .hero-user-name{font-family:'ArcaDancingScript','Brush Script MT',cursive;font-size:clamp(2.2rem,4.8vw,3.8rem);font-style:normal;font-weight:700;line-height:1.08;letter-spacing:0;}
+/* Keep the one-column Aura hero on narrow screens after the desktop balance adjustment. */
+@media(max-width:680px){body.theme-aura .hero-aura{grid-template-columns:1fr}}

@@ -181,6 +181,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"constellation-milky-way\"", constellation, StringComparison.Ordinal);
         Assert.Contains("constellation-milky-way-spin", constellation, StringComparison.Ordinal);
         Assert.Contains("aura-art-spin", aura, StringComparison.Ordinal);
+        Assert.Contains("grid-template-columns:1fr", aura, StringComparison.Ordinal);
         Assert.Contains("class=\"cassette-reel cassette-reel-left\"", hyperloop, StringComparison.Ordinal);
         Assert.Contains("cassette-reel-spin", hyperloop, StringComparison.Ordinal);
         Assert.Contains("neon-ship-rotation", neon, StringComparison.Ordinal);
