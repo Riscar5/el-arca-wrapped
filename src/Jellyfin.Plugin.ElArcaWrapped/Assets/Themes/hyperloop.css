@@ -45,7 +45,7 @@ body.theme-hyperloop footer{border-top-color:rgba(182,255,0,.24)}
 @media(max-width:680px){body.theme-hyperloop .hero-hyperloop{min-height:650px;padding:48px 0 32px}body.theme-hyperloop .hyperloop-hero-bottom{grid-template-columns:1fr;gap:26px;margin-top:34px}body.theme-hyperloop .hyperloop-spectrum{gap:3px;margin-top:34px}}
 
 /* New hero hierarchy: year, person, then a kinetic editorial statement. */
-body.theme-hyperloop .hyperloop-year{display:block;line-height:.94;padding-bottom:.1em;overflow:visible;margin:0 0 6px}
+body.theme-hyperloop .hyperloop-year{display:block;font-size:clamp(6.4rem,21vw,15rem);line-height:.94;padding-right:.2em;padding-bottom:.1em;max-width:none;overflow:visible;margin:0 0 6px}
 body.theme-hyperloop .hero-user-name{max-width:760px;margin:0 0 18px;color:#f2ffff;font-size:clamp(1.9rem,4.8vw,3.35rem);font-weight:950;line-height:1.02;letter-spacing:-.055em;overflow-wrap:anywhere;border-left:4px solid #b6ff00;padding-left:16px;text-shadow:0 0 28px rgba(182,255,0,.16)}
 body.theme-hyperloop .hyperloop-hero-bottom{display:block;margin-top:22px;padding:24px 0 18px;border-top:1px solid rgba(182,255,0,.28);border-bottom:1px solid rgba(182,255,0,.18)}
 body.theme-hyperloop .hyperloop-hero-bottom h1{font-size:clamp(2.8rem,7.2vw,5.8rem);font-weight:950;line-height:.9;letter-spacing:-.085em;margin:0;max-width:780px}
@@ -69,7 +69,9 @@ body.theme-hyperloop .hyperloop-hero-copy{min-width:0}
 body.theme-hyperloop .hyperloop-hero-bottom h1{font-size:clamp(2.7rem,6.6vw,5.7rem);font-weight:950;line-height:.92;letter-spacing:-.085em;margin:0;max-width:780px;color:#fffaff;text-shadow:0 0 28px rgba(255,43,214,.16)}
 body.theme-hyperloop .hyperloop-hero-bottom h1 em{color:#b6ff00;text-shadow:0 0 26px rgba(182,255,0,.2)}
 body.theme-hyperloop .hyperloop-hero-bottom .intro{max-width:620px;margin-top:14px;color:#eadcf0}
-body.theme-hyperloop .hyperloop-cassette{position:relative;display:grid;justify-items:center;align-content:center;transform:rotate(3deg);filter:drop-shadow(0 18px 24px rgba(255,43,214,.18));animation:hyperloop-cassette-float 6.5s ease-in-out infinite alternate}
+body.theme-hyperloop .hyperloop-cassette{position:relative;display:grid;justify-items:center;align-content:center;transform-style:preserve-3d;transform-origin:center;filter:drop-shadow(0 18px 24px rgba(255,43,214,.18));animation:hyperloop-cassette-float 7s ease-in-out infinite alternate}
+body.theme-hyperloop .cassette-reel{transform-box:fill-box;transform-origin:center;animation:cassette-reel-spin 3.2s linear infinite}
+body.theme-hyperloop .cassette-reel-right{animation-direction:reverse}
 body.theme-hyperloop .hyperloop-cassette svg{display:block;width:100%;max-width:320px;height:auto;overflow:visible}
 body.theme-hyperloop .hyperloop-cassette-caption{margin-top:-2px;color:#b6ff00;font-size:.57rem;font-weight:900;letter-spacing:.16em;text-align:center;text-shadow:0 0 14px rgba(182,255,0,.32)}
 body.theme-hyperloop .hyperloop-spectrum i{background:linear-gradient(180deg,#b6ff00,#fffaff 48%,#ff2bd6);box-shadow:0 0 12px rgba(255,43,214,.2)}
@@ -77,8 +79,10 @@ body.theme-hyperloop .stats{border-top-color:rgba(255,43,214,.5);border-bottom-c
 body.theme-hyperloop .stats .stat+.stat{border-left-color:rgba(255,43,214,.3)}
 body.theme-hyperloop .stats .stat strong{color:#b6ff00;text-shadow:0 0 18px rgba(182,255,0,.18)}
 body.theme-hyperloop .stats .stat span{color:#e3d4e8}
-@keyframes hyperloop-cassette-float{from{transform:translateY(-5px) rotate(1deg)}to{transform:translateY(7px) rotate(5deg)}}
+@keyframes hyperloop-cassette-float{from{transform:translateY(-8px) rotateX(5deg) rotateY(-9deg) rotateZ(-2deg)}to{transform:translateY(9px) rotateX(-5deg) rotateY(9deg) rotateZ(4deg)}}
+@keyframes cassette-reel-spin{to{transform:rotate(360deg)}}
 @media(max-width:680px){
+  body.theme-hyperloop .hyperloop-year{font-size:clamp(5rem,22vw,9.5rem)}
   body.theme-hyperloop .hyperloop-hero-bottom{grid-template-columns:1fr;gap:12px}
   body.theme-hyperloop .hyperloop-cassette{width:min(76%,300px);justify-self:end;margin-top:4px}
   body.theme-hyperloop .hyperloop-cassette-caption{font-size:.52rem}

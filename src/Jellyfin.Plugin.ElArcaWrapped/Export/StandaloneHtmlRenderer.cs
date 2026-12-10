@@ -156,7 +156,7 @@ public sealed class StandaloneHtmlRenderer
     {
         const string shared = """
             .hero-year-row{position:relative;display:inline-block;vertical-align:top;width:max-content;max-width:100%;min-width:0;margin:18px 0 clamp(4rem,6.8vw,5.9rem)}
-            .hero-year-row>.year,.hero-year-row>.hyperloop-year{display:block;width:max-content;min-width:0;max-width:100%;margin:0;white-space:nowrap}
+            .hero-year-row>.year,.hero-year-row>.hyperloop-year{display:block;width:max-content;min-width:0;max-width:none;margin:0;padding-right:.16em;overflow:visible;white-space:nowrap}
             body.theme-neon .hero-year-row>.hero-user-name,
             body.theme-aura .hero-year-row>.hero-user-name,
             body.theme-constellation .hero-year-row>.hero-user-name,

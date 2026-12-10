@@ -54,3 +54,7 @@ body.theme-constellation .hero-user-name{max-width:620px;margin:0 0 18px;color:#
 
  
 /* Editorial serif italic keeps the star-atlas identity refined and readable. */
+
+/* A distant Milky Way spiral slowly turning behind the constellation atlas. */
+body.theme-constellation .constellation-milky-way{transform-box:fill-box;transform-origin:center;animation:constellation-milky-way-spin 118s linear infinite;filter:drop-shadow(0 0 14px rgba(116,181,232,.16))}
+@keyframes constellation-milky-way-spin{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1)}}
