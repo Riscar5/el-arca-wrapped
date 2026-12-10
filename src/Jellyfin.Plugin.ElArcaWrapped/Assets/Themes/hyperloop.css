@@ -97,3 +97,5 @@ body.theme-hyperloop .hyperloop-hero-bottom{perspective:900px}
 /* 0.4.0 motion pass: cassette and reels use a single WAAPI animation controller. */
 body.theme-hyperloop .hyperloop-cassette{animation:none;transform-style:preserve-3d;will-change:transform}
 body.theme-hyperloop .cassette-reel{animation:none;transform-box:fill-box;transform-origin:center;will-change:transform}
+
+/* CI build marker: validate the new embedded motion resources in v0.4.0. */
