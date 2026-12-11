@@ -189,8 +189,9 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"monthly-waveform\"", hyperloop, StringComparison.Ordinal);
         Assert.Contains("class=\"constellation-galaxy-stage constellation-milky-way\"", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"constellation-galaxy-canvas\"", constellation, StringComparison.Ordinal);
-        Assert.Contains("armCount = 4", constellation, StringComparison.Ordinal);
-        Assert.Contains("animation:constellation-milky-way-spin 82s linear infinite", constellation, StringComparison.Ordinal);
+        Assert.Contains("const armCount = 4", constellation, StringComparison.Ordinal);
+        Assert.Contains("animation:none;mix-blend-mode:normal", constellation, StringComparison.Ordinal);
+        Assert.Contains("ctx.drawImage(starLayers[band]", constellation, StringComparison.Ordinal);
         Assert.Contains("if (!isDragging)", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("if (!isDragging && !reducedMotion)", constellation, StringComparison.Ordinal);
         Assert.Contains("aura-art-float", aura, StringComparison.Ordinal);

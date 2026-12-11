@@ -24,12 +24,13 @@
     return seed / 4294967296;
   }
 
+  const armCount = 4;
   const totalStars = window.matchMedia('(max-width: 680px)').matches ? 1500 : 2300;
   for (let i = 0; i < totalStars; i++) {
     const u = Math.pow(rand(), 0.55);
     const radiusDist = u * 270;
-    const armIndex = Math.floor(rand() * 4);
-    const armAngle = (armIndex / 4) * Math.PI * 2;
+    const armIndex = Math.floor(rand() * armCount);
+    const armAngle = (armIndex / armCount) * Math.PI * 2;
     const baseAngle = armAngle + u * 5.15 + (rand() - 0.5) * 0.82;
     const isBright = rand() < 0.05;
     const size = isBright ? 1.35 + rand() * 0.9 : 0.45 + rand() * 0.85;
