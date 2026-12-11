@@ -12,14 +12,21 @@
   let yaw = 0.62;
   let pitch = 0.24;
   let dragging = false;
+  let activePointerId = null;
   let lastX = 0;
   let lastY = 0;
   let lastFrame = performance.now();
   let visible = true;
   let yawVelocity = 0.42;
   let pitchVelocity = 0;
+  let rafId = 0;
+  let haloGradient = null;
+  let cosYaw = Math.cos(yaw);
+  let sinYaw = Math.sin(yaw);
+  let cosPitch = Math.cos(pitch);
+  let sinPitch = Math.sin(pitch);
 
-  const AUTO_ROTATION_SPEED = 0.42; // radians/second, around the ship's Y axis
+  const AUTO_ROTATION_SPEED = 0.42;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const vertices = [];
   const mainEdges = [];
@@ -53,7 +60,6 @@
     ]) addEdge(base + a, base + b, detail);
   }
 
-  // Central fuselage, nose and cockpit.
   const fuselageRings = [];
   for (const [z, rx, ry] of [[-1.6,.30,.23],[-.9,.27,.20],[-.15,.18,.14],[.8,.12,.095],[1.75,.055,.05],[2.25,.012,.012]]) {
     const ring = [];
@@ -76,17 +82,16 @@
   addLine([0,.37,.45],[0,.19,.95],true);
   addBox(0,.23,-.72,.24,.22,.38,Math.PI/2,true);
 
-  // Four swept wings and their edge details: X silhouette.
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       const angle = Math.atan2(sy * .74, sx * 1.42);
-      const cx = sx * 1.18;
-      const cy = sy * .61;
+      const wingX = sx * 1.18;
+      const wingY = sy * .61;
       const cz = -.42;
-      addBox(cx, cy, cz, 2.38, .42, .075, angle);
+      addBox(wingX, wingY, cz, 2.38, .42, .075, angle);
       const c = Math.cos(angle);
       const s = Math.sin(angle);
-      const point = (u, v, z) => [cx + u * c - v * s, cy + u * s + v * c, z];
+      const point = (u, v, z) => [wingX + u * c - v * s, wingY + u * s + v * c, z];
       addLine(point(-1.06,0,cz+.045), point(1.05,0,cz+.045), true);
       for (const u of [-.7,-.15,.4,.92]) {
         addLine(point(u,-.19,cz+.05), point(u,.19,cz+.05), true);
@@ -103,11 +108,23 @@
     const rect = stage.getBoundingClientRect();
     width = Math.max(1, Math.floor(rect.width || stage.clientWidth || 420));
     height = Math.max(1, Math.floor(rect.height || stage.clientHeight || 320));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    const pixelWidth = Math.max(1, Math.floor(width * dpr));
+    const pixelHeight = Math.max(1, Math.floor(height * dpr));
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const radius = Math.min(width, height) * 0.48;
+    haloGradient = ctx.createRadialGradient(width * 0.5, height * 0.52, 2, width * 0.5, height * 0.52, radius);
+    haloGradient.addColorStop(0, 'rgba(87,220,255,.13)');
+    haloGradient.addColorStop(.55, 'rgba(165,83,255,.08)');
+    haloGradient.addColorStop(1, 'rgba(255,70,190,0)');
   }
+
   resize();
   window.addEventListener('resize', resize, { passive: true });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(stage);
@@ -115,6 +132,7 @@
   canvas.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     dragging = true;
+    activePointerId = event.pointerId;
     lastX = event.clientX;
     lastY = event.clientY;
     yawVelocity = 0;
@@ -122,70 +140,82 @@
     canvas.style.cursor = 'grabbing';
     try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
   });
+
   canvas.addEventListener('pointermove', (event) => {
-    if (!dragging) return;
+    if (!dragging || event.pointerId !== activePointerId) return;
     const dx = event.clientX - lastX;
     const dy = event.clientY - lastY;
     lastX = event.clientX;
     lastY = event.clientY;
-    yaw += dx * .009;      // Horizontal drag rotates around Y.
+    yaw += dx * .009;
     pitch = clamp(pitch + dy * .009, -1.05, 1.05);
-    yawVelocity = dx * .06;
-    pitchVelocity = dy * .035;
+    yawVelocity = clamp(dx * .06, -2, 2);
+    pitchVelocity = clamp(dy * .035, -1.5, 1.5);
   });
+
   const release = (event) => {
-    if (!dragging) return;
+    if (!dragging || (event && event.pointerId !== activePointerId)) return;
     dragging = false;
+    const pointerId = activePointerId;
+    activePointerId = null;
     canvas.style.cursor = 'grab';
-    if (event && canvas.hasPointerCapture?.(event.pointerId)) {
-      try { canvas.releasePointerCapture(event.pointerId); } catch (_) {}
+    if (event && canvas.hasPointerCapture?.(pointerId)) {
+      try { canvas.releasePointerCapture(pointerId); } catch (_) {}
     }
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('lostpointercapture', () => {
     dragging = false;
+    activePointerId = null;
     canvas.style.cursor = 'grab';
   });
 
-  if (typeof IntersectionObserver !== 'undefined') {
-    new IntersectionObserver((entries) => {
-      visible = entries[0]?.isIntersecting ?? true;
-      lastFrame = performance.now();
-    }, { threshold: .02 }).observe(stage);
+  function updateProjectionBasis() {
+    cosYaw = Math.cos(yaw);
+    sinYaw = Math.sin(yaw);
+    cosPitch = Math.cos(pitch);
+    sinPitch = Math.sin(pitch);
   }
 
-  let projected = [];
   function project(x, y, z) {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const cx = Math.cos(pitch), sx = Math.sin(pitch);
-    const rx = x * cy + z * sy;
-    const rz = -x * sy + z * cy;
-    const ry = y * cx - rz * sx;
-    const depth = 6.3 + y * sx + rz * cx;
+    const rx = x * cosYaw + z * sinYaw;
+    const rz = -x * sinYaw + z * cosYaw;
+    const ry = y * cosPitch - rz * sinPitch;
+    const depth = 6.3 + y * sinPitch + rz * cosPitch;
     if (depth <= .45) return null;
     const scale = Math.min(width, height) * .58 / depth;
     return { x: width / 2 + rx * scale, y: height / 2 - ry * scale };
   }
+
+  const projected = new Array(vertices.length);
   function draw(edges, stroke, lineWidth) {
     ctx.strokeStyle = stroke;
     ctx.lineWidth = lineWidth;
     ctx.beginPath();
-    for (const [a, b] of edges) {
-      const p = projected[a];
-      const q = projected[b];
-      if (p && q) { ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); }
+    for (let i = 0; i < edges.length; i++) {
+      const edge = edges[i];
+      const p = projected[edge[0]];
+      const q = projected[edge[1]];
+      if (p && q) {
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+      }
     }
     ctx.stroke();
   }
 
+  function stopLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
   function frame(now) {
+    rafId = 0;
+    if (document.hidden || !visible) return;
+
     const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
-    if (document.hidden || !visible) {
-      requestAnimationFrame(frame);
-      return;
-    }
 
     if (!dragging) {
       yawVelocity += (AUTO_ROTATION_SPEED - yawVelocity) * Math.min(1, dt * 1.8);
@@ -194,37 +224,51 @@
       pitch = clamp(pitch + pitchVelocity * dt, -1.05, 1.05);
     }
 
-    ctx.clearRect(0, 0, width, height);
-    const halo = ctx.createRadialGradient(width*.5,height*.52,2,width*.5,height*.52,Math.min(width,height)*.48);
-    halo.addColorStop(0,'rgba(87,220,255,.13)');
-    halo.addColorStop(.55,'rgba(165,83,255,.08)');
-    halo.addColorStop(1,'rgba(255,70,190,0)');
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.fillStyle = halo;
-    ctx.fillRect(0,0,width,height);
-    ctx.restore();
+    updateProjectionBasis();
+    for (let i = 0; i < vertices.length; i++) {
+      const v = vertices[i];
+      projected[i] = project(v[0], v[1], v[2]);
+    }
 
-    projected = vertices.map(([x,y,z]) => project(x,y,z));
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = haloGradient;
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillRect(0, 0, width, height);
+
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    ctx.shadowColor = 'rgba(99,244,255,.72)';
-    ctx.shadowBlur = 14;
-    draw(mainEdges,'rgba(99,244,255,.16)',10);
-    ctx.shadowBlur = 7;
-    draw(mainEdges,'rgba(255,77,184,.25)',4.4);
-    ctx.shadowColor = 'rgba(99,244,255,.82)';
-    ctx.shadowBlur = 4;
-    draw(mainEdges,'rgba(220,250,255,.96)',1.35);
-    ctx.shadowBlur = 2;
-    draw(detailEdges,'rgba(230,246,255,.8)',.8);
-    ctx.restore();
 
-    requestAnimationFrame(frame);
+    // Three inexpensive strokes replace four shadowBlur passes.
+    draw(mainEdges, 'rgba(70,220,255,.14)', 7);
+    draw(mainEdges, 'rgba(220,250,255,.96)', 1.35);
+    draw(detailEdges, 'rgba(230,246,255,.8)', .8);
+
+    ctx.globalCompositeOperation = 'source-over';
+    rafId = requestAnimationFrame(frame);
   }
 
+  function startLoop() {
+    if (!rafId && !document.hidden && visible) {
+      lastFrame = performance.now();
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+      if (visible) startLoop();
+      else stopLoop();
+    }, { threshold: .02 }).observe(stage);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+
   canvas.style.cursor = 'grab';
-  requestAnimationFrame(frame);
+  canvas.style.touchAction = 'none';
+  startLoop();
 })();

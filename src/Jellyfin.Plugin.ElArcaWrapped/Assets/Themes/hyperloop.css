@@ -102,3 +102,9 @@ body.theme-hyperloop .cassette-reel-right{animation-direction:reverse}
 
 /* Preserve the cassette's 3D depth while its shell and reels animate. */
 body.theme-hyperloop .hyperloop-cassette{backface-visibility:visible;transform-origin:50% 50%}
+
+
+/* 0.4.0 performance tuning: keep the cassette transform lightweight. */
+body.theme-hyperloop{background-attachment:scroll}
+body.theme-hyperloop .hyperloop-cassette{filter:none}
+body.theme-hyperloop .theme-ambient svg{opacity:.78}

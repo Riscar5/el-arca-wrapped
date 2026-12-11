@@ -66,3 +66,10 @@ body.theme-aura .aura-orbit-one{animation:aura-spin 24s linear infinite;transfor
 body.theme-aura .aura-orbit-two{animation:aura-spin 13s linear infinite reverse;transform-box:fill-box;transform-origin:center}
 @keyframes aura-art-float{0%{transform:translate3d(0,-9px,0) rotate(-1.6deg)}100%{transform:translate3d(0,10px,0) rotate(1.6deg)}}
 body.theme-aura .hero-aura{background:radial-gradient(ellipse at 80% 34%,rgba(230,78,155,.075),transparent 36%)}
+
+
+/* 0.4.0 performance tuning: avoid expensive backdrop filters over the animated atmosphere. */
+body.theme-aura{background-attachment:scroll}
+body.theme-aura .stat,body.theme-aura .tile,body.theme-aura .chart,body.theme-aura .insight-bars,body.theme-aura .format-split,body.theme-aura .calendar-layout,body.theme-aura .decade-item,body.theme-aura .rankrow{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 26px rgba(0,0,0,.2)}
+body.theme-aura .aura-hero-art svg{filter:none}
+body.theme-aura .aura-ambient svg{opacity:.76}
