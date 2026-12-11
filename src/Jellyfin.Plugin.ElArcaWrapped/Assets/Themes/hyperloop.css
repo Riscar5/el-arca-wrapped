@@ -108,3 +108,9 @@ body.theme-hyperloop .hyperloop-cassette{backface-visibility:visible;transform-o
 body.theme-hyperloop{background-attachment:scroll}
 body.theme-hyperloop .hyperloop-cassette{filter:none}
 body.theme-hyperloop .theme-ambient svg{opacity:.78}
+
+
+/* Performance pass: keep background tracks and decorative equalizer static. */
+body.theme-hyperloop .hyperloop-flow,body.theme-hyperloop .hyperloop-spectrum i{animation:none!important}
+body.theme-hyperloop .hyperloop-spectrum i{box-shadow:none!important}
+body.theme-hyperloop .hyperloop-cassette,body.theme-hyperloop .cassette-reel{will-change:auto}

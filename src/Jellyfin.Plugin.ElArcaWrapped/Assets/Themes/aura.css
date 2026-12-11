@@ -73,3 +73,7 @@ body.theme-aura{background-attachment:scroll}
 body.theme-aura .stat,body.theme-aura .tile,body.theme-aura .chart,body.theme-aura .insight-bars,body.theme-aura .format-split,body.theme-aura .calendar-layout,body.theme-aura .decade-item,body.theme-aura .rankrow{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 26px rgba(0,0,0,.2)}
 body.theme-aura .aura-hero-art svg{filter:none}
 body.theme-aura .aura-ambient svg{opacity:.76}
+
+
+/* Performance pass: keep the ambient ribbons still; preserve only the hero artwork motion. */
+body.theme-aura .aura-ribbon,body.theme-aura .aura-ambient svg{animation:none!important}

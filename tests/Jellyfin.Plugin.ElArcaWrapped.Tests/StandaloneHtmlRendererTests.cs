@@ -176,11 +176,12 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"neon-hero-ship\"", neon, StringComparison.Ordinal);
         Assert.Contains("class=\"neon-ship-canvas\"", neon, StringComparison.Ordinal);
         Assert.Contains("new IntersectionObserver", neon, StringComparison.Ordinal);
-        Assert.Contains("wrapped-gradient-drift", neon, StringComparison.Ordinal);
-        Assert.Contains("hero.addEventListener('pointermove', update)", aura, StringComparison.Ordinal);
-        Assert.Contains("hero.querySelector('h1')", aura, StringComparison.Ordinal);
-        Assert.Contains("rotateX", aura, StringComparison.Ordinal);
-        Assert.Contains("hero-year-row,.hero h1{transition-duration:.18s!important}", aura, StringComparison.Ordinal);
+        Assert.DoesNotContain("wrapped-gradient-drift", neon, StringComparison.Ordinal);
+        Assert.DoesNotContain("wrapped-gradient-wash", neon, StringComparison.Ordinal);
+        Assert.Contains("getAnimations({ subtree: true })", neon, StringComparison.Ordinal);
+        Assert.Contains(".hero-year-row,.hero h1{transform:none!important;transform-style:flat!important;transition:none!important;will-change:auto!important}", aura, StringComparison.Ordinal);
+        Assert.DoesNotContain("hero.addEventListener('pointermove', update)", aura, StringComparison.Ordinal);
+        Assert.DoesNotContain("wrapped-gradient-wash", aura, StringComparison.Ordinal);
         Assert.DoesNotContain("animation-duration:.01ms!important;animation-iteration-count:1!important", aura, StringComparison.Ordinal);
         Assert.Contains("rotateY", hyperloop, StringComparison.Ordinal);
         Assert.Contains("TODO LO QUE", hyperloop, StringComparison.Ordinal);
@@ -191,7 +192,9 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"constellation-galaxy-canvas\"", constellation, StringComparison.Ordinal);
         Assert.Contains("const armCount = 4", constellation, StringComparison.Ordinal);
         Assert.Contains("animation:none;mix-blend-mode:normal", constellation, StringComparison.Ordinal);
-        Assert.Contains("ctx.drawImage(starLayers[band]", constellation, StringComparison.Ordinal);
+        Assert.Contains("canvas.animate(", constellation, StringComparison.Ordinal);
+        Assert.Contains("canvas.style.rotate", constellation, StringComparison.Ordinal);
+        Assert.DoesNotContain("requestAnimationFrame(frame)", constellation, StringComparison.Ordinal);
         Assert.Contains("if (!isDragging)", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("if (!isDragging && !reducedMotion)", constellation, StringComparison.Ordinal);
         Assert.Contains("aura-art-float", aura, StringComparison.Ordinal);
@@ -202,6 +205,8 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("animation:hyperloop-cassette-float 5.2s ease-in-out infinite alternate", hyperloop, StringComparison.Ordinal);
         Assert.Contains("animation:cassette-reel-spin 2.6s linear infinite", hyperloop, StringComparison.Ordinal);
         Assert.Contains("const AUTO_ROTATION_SPEED = 0.42", neon, StringComparison.Ordinal);
+        Assert.Contains("const TARGET_FPS = 30", neon, StringComparison.Ordinal);
+        Assert.Contains("1, 1.25", neon, StringComparison.Ordinal);
         Assert.Contains("yaw += yawVelocity * dt", neon, StringComparison.Ordinal);
         Assert.Contains("canvas.setPointerCapture(event.pointerId)", neon, StringComparison.Ordinal);
         Assert.Contains("touch-action:none", neon, StringComparison.Ordinal);

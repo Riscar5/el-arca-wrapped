@@ -16,6 +16,7 @@
   let lastX = 0;
   let lastY = 0;
   let lastFrame = performance.now();
+  let lastRenderedFrame = 0;
   let visible = true;
   let yawVelocity = 0.42;
   let pitchVelocity = 0;
@@ -27,6 +28,8 @@
   let sinPitch = Math.sin(pitch);
 
   const AUTO_ROTATION_SPEED = 0.42;
+  const TARGET_FPS = 30;
+  const MIN_FRAME_INTERVAL = 1000 / TARGET_FPS;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const vertices = [];
   const mainEdges = [];
@@ -108,7 +111,7 @@
     const rect = stage.getBoundingClientRect();
     width = Math.max(1, Math.floor(rect.width || stage.clientWidth || 420));
     height = Math.max(1, Math.floor(rect.height || stage.clientHeight || 320));
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
     const pixelWidth = Math.max(1, Math.floor(width * dpr));
     const pixelHeight = Math.max(1, Math.floor(height * dpr));
@@ -214,8 +217,14 @@
     rafId = 0;
     if (document.hidden || !visible) return;
 
+    if (lastRenderedFrame && now - lastRenderedFrame < MIN_FRAME_INTERVAL) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+
     const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
+    lastRenderedFrame = now;
 
     if (!dragging) {
       yawVelocity += (AUTO_ROTATION_SPEED - yawVelocity) * Math.min(1, dt * 1.8);
@@ -251,6 +260,7 @@
   function startLoop() {
     if (!rafId && !document.hidden && visible) {
       lastFrame = performance.now();
+      lastRenderedFrame = 0;
       rafId = requestAnimationFrame(frame);
     }
   }

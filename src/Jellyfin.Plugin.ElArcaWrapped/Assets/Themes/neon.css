@@ -97,3 +97,7 @@ body.theme-neon .hero-user-name{position:relative;z-index:2}
 /* 0.4.0 performance tuning: the canvas draws its own glow, so skip the live SVG filter. */
 body.theme-neon{background-attachment:scroll}
 body.theme-neon .neon-hero-ship{filter:none}
+
+
+/* Performance pass: static atmosphere; the interactive ship remains the only continuous motion. */
+body.theme-neon .neon-ambient svg,body.theme-neon .neon-backdrop-glow,body.theme-neon .neon-backdrop-line,body.theme-neon .ship-engine-glow{animation:none!important}
