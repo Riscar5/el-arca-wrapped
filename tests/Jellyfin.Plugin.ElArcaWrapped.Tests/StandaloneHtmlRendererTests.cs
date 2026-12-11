@@ -195,7 +195,8 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("canvas.animate(", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.style.rotate", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("requestAnimationFrame(frame)", constellation, StringComparison.Ordinal);
-        Assert.Contains("if (!isDragging)", constellation, StringComparison.Ordinal);
+        Assert.Contains("canvas.addEventListener('pointermove'", constellation, StringComparison.Ordinal);
+        Assert.Contains("getAnimations({ subtree: true })", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("if (!isDragging && !reducedMotion)", constellation, StringComparison.Ordinal);
         Assert.Contains("aura-art-float", aura, StringComparison.Ordinal);
         Assert.Contains("animation:aura-spin 24s linear infinite", aura, StringComparison.Ordinal);
