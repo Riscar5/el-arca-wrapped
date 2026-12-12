@@ -1,14 +1,13 @@
 # Source code
 
-The C# plugin project will be added here after verifying the target Jellyfin server version, plugin template and supported .NET target.
+The C# plugin source targets Jellyfin 12.4 / .NET 10.
 
-Planned areas:
+Current integration on feature/jellystat-history-source:
 
-- Plugin entry point and service registration
-- Playback event capture
-- SQLite persistence and schema migrations
-- Per-user/year statistics
-- Admin API and configuration
-- HTML recap rendering and export
+- Jellystat HTTP API client for read-only playback history
+- Jellyfin library lookup for canonical media metadata and artwork
+- Per-user/year statistics and report calculations
+- Admin-only configuration, connection test, preview and HTML export
+- Responsive standalone HTML renderer
 
-This directory is documentation-only at the current scaffold stage.
+El Arca Wrapped does not own a database, connect directly to PostgreSQL, or capture Jellyfin playback events.

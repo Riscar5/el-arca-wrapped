@@ -1,0 +1,20 @@
+name: "El Arca Wrapped"
+guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
+version: "0.4.0.0"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
+overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
+description: >
+  Generates individual annual viewing recaps from the existing Jellystat playback
+  history and Jellyfin library metadata. No plugin-owned database is created.
+category: "General"
+owner: "Riscar5"
+image: "image.png"
+artifacts:
+- "Jellyfin.Plugin.ElArcaWrapped.dll"
+changelog: >
+  Stable 0.4.0.0: introduces four distinct visual presets (Neon, Aura, Constellation
+  and Hyperloop), a global default with an independent per-report override, animated
+  and interactive hero compositions, and optimized canvas rendering. Existing
+  Jellystat history, Jellyfin metadata, report statistics and self-contained offline
+  HTML export are preserved. No plugin-owned database is created.

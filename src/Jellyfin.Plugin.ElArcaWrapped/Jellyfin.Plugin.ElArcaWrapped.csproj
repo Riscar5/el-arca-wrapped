@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AssemblyName>Jellyfin.Plugin.ElArcaWrapped</AssemblyName>
+    <RootNamespace>Jellyfin.Plugin.ElArcaWrapped</RootNamespace>
+    <Version>0.4.0.0</Version>
+    <AssemblyVersion>0.4.0.0</AssemblyVersion>
+    <FileVersion>0.4.0.0</FileVersion>
+    <Description>Personalized annual viewing recaps powered by Jellystat history.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jellyfin.Controller" Version="12.4.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="Jellyfin.Common" Version="12.4.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="Jellyfin.Model" Version="12.4.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Configuration/configPage.html" />
+    <EmbeddedResource Include="Configuration/configPage.html" />
+    <EmbeddedResource Include="Assets/logo-horizontal.svg" />
+    <EmbeddedResource Include="Assets/Themes/*.css" />
+    <EmbeddedResource Include="Assets/Animations/*.js" />
+    <EmbeddedResource Include="Assets/Fonts/CaveatBrush-Regular.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.CaveatBrush-Regular.ttf</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/DancingScript-Variable.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.DancingScript-Variable.ttf</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/Knewave-Regular.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.Knewave-Regular.ttf</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/OFL-Knewave.txt" />
+    <EmbeddedResource Include="Assets/Fonts/SpaceGrotesk-Variable.ttf">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.Fonts.SpaceGrotesk-Variable.ttf</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/Fonts/OFL-CaveatBrush.txt" />
+    <EmbeddedResource Include="Assets/Fonts/OFL-DancingScript.txt" />
+    <EmbeddedResource Include="Assets/Fonts/OFL-SpaceGrotesk.txt" />
+  </ItemGroup>
+</Project>
