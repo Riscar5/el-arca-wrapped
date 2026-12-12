@@ -25,7 +25,7 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("id=\"ServerLogoPreview\"", html);
         Assert.Contains("id=\"ReportUser\"", html);
         Assert.Contains("id=\"ReloadUsers\"", html);
-        Assert.Contains("Versión de validación 0.4.0.0", html);
+        Assert.Contains("Versión de validación 0.5.0.0", html);
         Assert.Contains("id=\"ReportYear\"", html);
         Assert.Contains("id=\"ReportPreset\"", html);
         Assert.Contains("value=\"aura\"", html);

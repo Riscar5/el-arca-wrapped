@@ -69,7 +69,7 @@ internal static class StoryHtmlRenderer
     {
         BeginChapter(sb, 2, "TU MEZCLA AUDIOVISUAL", "Películas y series, a tu manera.", "El reparto se calcula con los minutos registrados para cada formato.");
         FormatMetric(sb, "Películas", stats.MoviePlays, stats.MovieMinutesWatched, stats.MovieViewingSharePercent, "movie");
-        FormatMetric(sb, "Episodios", stats.EpisodePlays, stats.EpisodeMinutesWatched, stats.EpisodeViewingSharePercent, "episode");
+        FormatMetric(sb, "Series", stats.EpisodePlays, stats.EpisodeMinutesWatched, stats.EpisodeViewingSharePercent, "episode");
         sb.Append("<p class=\"story-chapter-note\">Contenidos distintos: <strong>");
         sb.Append(stats.UniqueMovies.ToString("N0", CultureInfo.InvariantCulture));
         sb.Append(" películas</strong> y <strong>");
