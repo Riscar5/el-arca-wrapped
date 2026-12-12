@@ -58,7 +58,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("data-story-prev", html, StringComparison.Ordinal);
         Assert.Contains("data-story-next", html, StringComparison.Ordinal);
         Assert.Contains("data-story-dots", html, StringComparison.Ordinal);
-        Assert.Contains("StoryNavigation.js", html, StringComparison.Ordinal);
+        Assert.Contains("document.querySelector('[data-story-experience]')", html, StringComparison.Ordinal);
         Assert.Contains("id=\"full-report\"", html, StringComparison.Ordinal);
     }
 
