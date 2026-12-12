@@ -1,0 +1,103 @@
+/* Neon: saturated futuristic night palette with restrained glow. */
+body.theme-neon {
+  color-scheme: dark;
+  --bg: #0b0820;
+  --panel: #17112d;
+  --ink: #f7f0ff;
+  --muted: #b9acd8;
+  --lime: #63f4ff;
+  --pink: #ff4db8;
+  --line: #49316b;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(255,77,184,.18), transparent 34%),
+    radial-gradient(ellipse at 88% 40%, rgba(99,244,255,.13), transparent 35%),
+    #0b0820;
+  background-attachment: fixed;
+}
+body.theme-neon .brand-main,
+body.theme-neon .year,
+body.theme-neon .stat strong,
+body.theme-neon .num { color: #63f4ff; text-shadow: 0 0 18px rgba(99,244,255,.22); }
+body.theme-neon .hero h1,
+body.theme-neon .story h2 {
+  font-weight: 850;
+  letter-spacing: -.075em;
+  text-shadow: 0 4px 28px rgba(255,77,184,.12);
+}
+body.theme-neon .hero em { color: #ff4db8; }
+body.theme-neon .stat,
+body.theme-neon .tile,
+body.theme-neon .chart,
+body.theme-neon .insight-bars,
+body.theme-neon .format-split,
+body.theme-neon .calendar-layout,
+body.theme-neon .decade-item,
+body.theme-neon .rankrow {
+  border: 1px solid rgba(127,99,194,.48);
+  box-shadow: 0 0 0 1px rgba(99,244,255,.035), 0 12px 36px rgba(0,0,0,.26);
+}
+body.theme-neon .stat:hover,
+body.theme-neon .tile:hover { box-shadow: 0 0 24px rgba(99,244,255,.13), 0 12px 34px rgba(0,0,0,.3); }
+body.theme-neon .profile { background: linear-gradient(135deg, #26113b, #101c36); border: 1px solid #6c3e97; }
+body.theme-neon .profile h2 { color: #63f4ff; }
+body.theme-neon .bar { background: linear-gradient(180deg, #63f4ff, #3974c5); box-shadow: 0 0 12px rgba(99,244,255,.22); }
+body.theme-neon .barwrap:nth-child(3n) .bar { background: linear-gradient(180deg, #ff4db8, #9d3dc3); }
+body.theme-neon .insight-fill,
+body.theme-neon .decade-bar span { background: linear-gradient(90deg, #ff4db8, #8b67ff, #63f4ff); }
+body.theme-neon .format-movies { background: linear-gradient(90deg, #ff4db8, #a56cff); }
+body.theme-neon .format-episodes { background: linear-gradient(90deg, #3974c5, #63f4ff); }
+body.theme-neon .level1 { background: #3a245f; }
+body.theme-neon .level2 { background: #61409a; }
+body.theme-neon .level3 { background: #9561d3; }
+body.theme-neon .level4 { background: #63f4ff; }
+body.theme-neon .story { border-top-color: rgba(126,91,184,.48); }
+body.theme-neon .kicker,
+body.theme-neon .eyebrow { color: #ff68c3; }
+body.theme-neon .insight-track,
+body.theme-neon .format-track,
+body.theme-neon .decade-bar { background: #31244d; }
+
+/* Personal signal detail and slow-moving neon atmosphere. */
+body.theme-neon .wrap{position:relative;z-index:1}
+body.theme-neon .neon-ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+body.theme-neon .neon-ambient svg{width:104%;height:104%;margin:-2%;opacity:.9;transform-origin:center;animation:neon-backdrop-float 42s ease-in-out infinite alternate}
+body.theme-neon .neon-backdrop-glow-one{transform-box:fill-box;transform-origin:center;animation:neon-glow-pulse 8s ease-in-out infinite alternate}
+body.theme-neon .neon-backdrop-glow-two{transform-box:fill-box;transform-origin:center;animation:neon-glow-pulse 10s ease-in-out infinite alternate-reverse}
+body.theme-neon .neon-backdrop-line{stroke-dasharray:18 28;animation:neon-line-flow 34s linear infinite}
+body.theme-neon .neon-backdrop-line-two{animation-duration:46s;animation-direction:reverse}
+body.theme-neon .hero{position:relative;isolation:isolate}
+body.theme-neon .hero>*:not(.neon-hero-ship){position:relative;z-index:1}
+body.theme-neon .neon-hero-ship{position:absolute;right:2%;top:19%;z-index:0;width:clamp(150px,27vw,260px);opacity:.82;pointer-events:none;perspective:900px;filter:drop-shadow(0 0 18px rgba(99,244,255,.2))}
+body.theme-neon .neon-ship-3d{transform-style:preserve-3d;transform-origin:50% 50%;animation:neon-ship-rotation 24s linear infinite}
+body.theme-neon .neon-hero-ship svg{display:block;width:100%;height:auto;overflow:visible}
+body.theme-neon .ship-wireframe{filter:drop-shadow(0 0 5px rgba(99,244,255,.3))}
+body.theme-neon .ship-engine-glow{animation:neon-glow-pulse 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes neon-ship-rotation{from{transform:rotateY(0deg) rotateX(18deg) rotateZ(-5deg)}to{transform:rotateY(360deg) rotateX(18deg) rotateZ(-5deg)}}
+body.theme-neon .hero-user-name{max-width:640px;margin:0 0 20px;color:#fff4ff;font-size:clamp(1.8rem,4.2vw,3rem);font-weight:900;line-height:1.04;letter-spacing:-.05em;overflow-wrap:anywhere;text-shadow:0 0 24px rgba(255,77,184,.22)}
+body.theme-neon .year{line-height:.94;padding-bottom:.06em}
+@keyframes neon-backdrop-float{from{transform:translate3d(-.8%,-.4%,0) scale(1.01)}to{transform:translate3d(.8%,.5%,0) scale(1.045)}}
+@keyframes neon-glow-pulse{from{opacity:.52;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@keyframes neon-line-flow{to{stroke-dashoffset:-720}}
+@keyframes neon-ring-spin{to{transform:rotate(360deg)}}
+@media(max-width:680px){body.theme-neon .neon-hero-ship{right:-4%;top:20%;width:clamp(118px,38vw,180px);opacity:.54}body.theme-neon .hero-user-name{max-width:80%}}
+
+ 
+/* More legible brush lettering for the Neon identity. */
+body.theme-neon .hero-user-name{font-family:'ArcaCaveatBrush','Segoe Print',cursive;font-size:clamp(2.25rem,4.9vw,3.65rem);font-style:normal;font-weight:400;line-height:1.05;letter-spacing:0;}
+/* 0.4.0 motion pass: interactive 3D fighter canvas, blended into the Neon hero. */
+body.theme-neon .neon-hero-ship{position:absolute;right:-1%;top:12%;z-index:0;width:min(46%,420px);height:clamp(280px,38vw,410px);opacity:.94;pointer-events:none;perspective:1000px;filter:drop-shadow(0 0 24px rgba(99,244,255,.2))}
+body.theme-neon .neon-ship-stage{width:100%;height:100%;position:relative;pointer-events:auto;touch-action:none}
+body.theme-neon .neon-ship-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
+body.theme-neon .neon-ship-3d{animation:none}
+body.theme-neon .hero{isolation:isolate}
+body.theme-neon .hero-user-name{position:relative;z-index:2}
+@media(max-width:680px){body.theme-neon .neon-hero-ship{right:-8%;top:23%;width:58%;height:clamp(220px,58vw,310px);opacity:.72}}
+
+
+/* 0.4.0 performance tuning: the canvas draws its own glow, so skip the live SVG filter. */
+body.theme-neon{background-attachment:scroll}
+body.theme-neon .neon-hero-ship{filter:none}
+
+
+/* Performance pass: static atmosphere; the interactive ship remains the only continuous motion. */
+body.theme-neon .neon-ambient svg,body.theme-neon .neon-backdrop-glow,body.theme-neon .neon-backdrop-line,body.theme-neon .ship-engine-glow{animation:none!important}

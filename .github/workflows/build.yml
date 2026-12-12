@@ -1,0 +1,105 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, develop, 'feature/**', 'hotfix/**', 'release/**' ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'manifest.json'
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+concurrency:
+  group: el-arca-wrapped-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Validate manifest publisher syntax
+        run: python3 -m py_compile tools/update_manifest.py
+
+      - name: Validate Jellyfin configuration page
+        run: python3 tools/check_config_page.py
+
+      - name: Test plugin image metadata patcher
+        run: python3 tools/test_patch_plugin_image.py
+
+      - name: Test manifest publisher with a temporary package
+        shell: bash
+        run: |
+          python3 -m pip install --user 'PyYAML>=5.4,<7'
+          TEMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+          printf 'test-package-content' > "$TEMP_DIR/test-plugin.zip"
+          VERSION="$(python3 -c 'import yaml; print(yaml.safe_load(open("src/Jellyfin.Plugin.ElArcaWrapped/build.yaml", encoding="utf-8"))["version"])')"
+          python3 tools/update_manifest.py \
+            --manifest "$TEMP_DIR/manifest.json" \
+            --build-yaml src/Jellyfin.Plugin.ElArcaWrapped/build.yaml \
+            --project-dir src/Jellyfin.Plugin.ElArcaWrapped \
+            --package "$TEMP_DIR/test-plugin.zip" \
+            --repository Riscar5/el-arca-wrapped \
+            --release-tag "v$VERSION"
+          python3 - "$TEMP_DIR/manifest.json" "$VERSION" "$TEMP_DIR/test-plugin.zip" <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import sys
+
+          manifest_path, version, package_path = sys.argv[1:]
+          entries = json.loads(pathlib.Path(manifest_path).read_text(encoding="utf-8"))
+          assert len(entries) == 1, "Expected exactly one plugin entry"
+          plugin = entries[0]
+          assert plugin["guid"] == "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
+          assert plugin["name"] == "El Arca Wrapped"
+          assert len(plugin["versions"]) == 1
+          release = plugin["versions"][0]
+          assert release["version"] == version
+          expected_md5 = hashlib.md5(pathlib.Path(package_path).read_bytes()).hexdigest()
+          assert release["checksum"] == expected_md5
+          assert release["targetAbi"] == "12.4.0.0"
+          assert release["sourceUrl"].endswith(f"/v{version}/test-plugin.zip")
+          assert plugin["imageUrl"].endswith("/src/Jellyfin.Plugin.ElArcaWrapped/image.png")
+          print("Manifest publisher integration test passed.")
+          PY
+
+      - name: Restore
+        run: dotnet restore tests/Jellyfin.Plugin.ElArcaWrapped.Tests/Jellyfin.Plugin.ElArcaWrapped.Tests.csproj
+
+      - name: Build plugin
+        run: dotnet build src/Jellyfin.Plugin.ElArcaWrapped/Jellyfin.Plugin.ElArcaWrapped.csproj --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test tests/Jellyfin.Plugin.ElArcaWrapped.Tests/Jellyfin.Plugin.ElArcaWrapped.Tests.csproj --configuration Release --no-restore
+
+      - name: Package validation build
+        uses: oddstr13/jellyfin-plugin-repository-manager@9497a0a499416cc572ed2e07a391d9f943a37b4d
+        id: jprm
+        with:
+          path: ./src/Jellyfin.Plugin.ElArcaWrapped
+          dotnet-target: net10.0
+
+      # Use the original PNG directly for the catalogue icon; avoid external-image SVG references.
+      # Validation: exercise this exact candidate and all regression tests.
+      - name: Patch installed-plugin icon metadata
+        run: python3 tools/patch_plugin_image.py artifacts src/Jellyfin.Plugin.ElArcaWrapped
+
+      - name: Upload validation package
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: el-arca-wrapped-validation-package
+          path: artifacts/*.zip
+          retention-days: 14
+          if-no-files-found: error
