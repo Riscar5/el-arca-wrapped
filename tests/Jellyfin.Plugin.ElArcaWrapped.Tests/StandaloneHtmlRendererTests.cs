@@ -52,6 +52,14 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("Film &lt;script&gt;alert(1)&lt;/script&gt;", html);
         Assert.Contains("poster", html);
         Assert.Contains("data:image/jpeg;base64,AA==", html);
+        Assert.Contains("data-story-experience", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-track", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-chapter", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-prev", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-next", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-dots", html, StringComparison.Ordinal);
+        Assert.Contains("StoryNavigation.js", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"full-report\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

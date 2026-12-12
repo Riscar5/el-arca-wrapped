@@ -23,6 +23,7 @@ public sealed class StandaloneHtmlRenderer
         sb.Append(GetPresetCss(selectedPreset));
         sb.Append(GetIdentityFontCss(selectedPreset));
         sb.Append(GetIdentityLayoutCss(selectedPreset));
+        sb.Append(GetStoryCss());
         sb.Append(EnhancementCss);
         sb.Append("</style></head><body class=\"theme-");
         sb.Append(selectedPreset);
@@ -36,6 +37,8 @@ public sealed class StandaloneHtmlRenderer
         Stat(sb, stats.ActiveDays.ToString("N0", CultureInfo.InvariantCulture), "días activos");
         Stat(sb, stats.UniqueMovies.ToString("N0", CultureInfo.InvariantCulture), "películas distintas");
         sb.Append("</section>");
+        StoryHtmlRenderer.Append(sb, report, selectedPreset);
+        sb.Append("<section class=\"full-report\" id=\"full-report\" aria-labelledby=\"full-report-title\"><div class=\"full-report-heading\"><p class=\"kicker\">INFORME COMPLETO</p><h2 id=\"full-report-title\">Todos los detalles de tu año.</h2><p class=\"muted\">Consulta las estadísticas, el calendario y las clasificaciones completas.</p></div>");
         RenderProfile(sb, stats.ViewingProfile);
         RenderFormatSplit(sb, stats);
         sb.Append("<section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart theme-monthly-chart\">");
@@ -81,6 +84,7 @@ public sealed class StandaloneHtmlRenderer
         RenderDecades(sb, stats.MovieDecades);
         RenderInsightBars(sb, "07 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
         RenderInsightBars(sb, "08 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
+        sb.Append("</section>");
         sb.Append("<footer>");
         var productLogo = GetProductLogoDataUri();
         if (productLogo is not null)
@@ -105,6 +109,7 @@ public sealed class StandaloneHtmlRenderer
     private static string GetMotionScript(string preset)
     {
         var sb = new StringBuilder();
+        AppendMotionResource(sb, "StoryNavigation.js");
         AppendMotionResource(sb, "MotionVisibility.js");
         if (preset == "constellation")
         {
@@ -136,6 +141,19 @@ public sealed class StandaloneHtmlRenderer
       .hero-year-row,.hero h1{transform:none!important;transform-style:flat!important;transition:none!important;will-change:auto!important}
       .hero-year-row::after{content:none!important}
       """;
+
+    private static string GetStoryCss()
+    {
+        const string resourceName = "Jellyfin.Plugin.ElArcaWrapped.Assets.Themes.story.css";
+        using var stream = typeof(StandaloneHtmlRenderer).Assembly.GetManifestResourceStream(resourceName);
+        if (stream is null || stream.Length <= 0 || stream.Length > 64 * 1024)
+        {
+            return string.Empty;
+        }
+
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
 
     private static string NormalizePreset(string? preset)
     {

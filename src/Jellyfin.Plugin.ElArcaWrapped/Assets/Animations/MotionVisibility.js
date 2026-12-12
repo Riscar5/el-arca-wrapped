@@ -3,7 +3,7 @@
   // This also works for future horizontally-scrolling story tracks.
   if (typeof IntersectionObserver === 'undefined') return;
 
-  const targets = document.querySelectorAll('.hero, .story');
+  const targets = document.querySelectorAll('.hero, .story, .story-chapter');
   if (!targets.length) return;
 
   const observer = new IntersectionObserver((entries) => {
