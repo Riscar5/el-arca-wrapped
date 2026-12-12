@@ -13,9 +13,8 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.4.0.0 development build: keeps Neon and introduces three distinct visual compositions:
-  Aura, Constellation and Hyperloop. Each theme has its own hero layout and data-driven
-  SVG infographics, with inline vector artwork and motion that respects reduced-motion
-  preferences. A global default preset can be overridden per report, independently
-  of report year. HTML exports remain self-contained and use Jellystat history without
-  creating a plugin-owned database.
+  Stable 0.4.0.0: introduces four distinct visual presets (Neon, Aura, Constellation
+  and Hyperloop), a global default with an independent per-report override, animated
+  and interactive hero compositions, and optimized canvas rendering. Existing
+  Jellystat history, Jellyfin metadata, report statistics and self-contained offline
+  HTML export are preserved. No plugin-owned database is created.
