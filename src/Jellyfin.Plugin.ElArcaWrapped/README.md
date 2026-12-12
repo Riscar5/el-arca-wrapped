@@ -1,7 +1,7 @@
-# Plugin source
+# El Arca Wrapped — plugin source
 
-Initial Jellyfin 12.4 / .NET 10 plugin project.
+Stable baseline: **0.4.0.0**.
 
-This first implementation milestone deliberately contains only the plugin entry point and safe default configuration. Playback event capture, persistence, statistics, admin UI and HTML export will be added in later milestones after API compatibility is verified.
+The plugin reads playback history from Jellystat's HTTP API, resolves current users and library metadata through Jellyfin, and renders an individual standalone HTML recap. It does not own a playback database and does not capture playback events.
 
-Tracking is disabled by default. This project is not yet ready to install on a live server.
+The four report presets, embedded assets and animation scripts are part of the standalone HTML renderer. See the repository-level README and docs/PROJECT_PLAN.md for configuration, release and development details.
