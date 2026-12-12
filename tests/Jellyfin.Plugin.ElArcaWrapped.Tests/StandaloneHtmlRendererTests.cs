@@ -60,6 +60,9 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("data-story-dots", html, StringComparison.Ordinal);
         Assert.Contains("document.querySelector('[data-story-experience]')", html, StringComparison.Ordinal);
         Assert.Contains("id=\"full-report\"", html, StringComparison.Ordinal);
+        Assert.Contains("@keyframes story-chapter-arrive", html, StringComparison.Ordinal);
+        Assert.Contains("ArrowRight", html, StringComparison.Ordinal);
+        Assert.Contains("ArrowLeft", html, StringComparison.Ordinal);
     }
 
     [Fact]
