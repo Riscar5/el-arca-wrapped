@@ -34,7 +34,9 @@ Implemented:
 
 The visual presets change presentation only. They must not alter source history, statistics calculations, user isolation or report data.
 
-## Version 0.5.0 — interactive stories and navigation
+## Version 0.5.0 — interactive stories and navigation (in development)
+
+Initial implementation is underway on `feature/v0.5.0-interactive-stories`. The first slice adds five chapters from existing report data, horizontal snap navigation, progress indicators and keyboard/touch controls before the complete vertical report.
 
 ### Product outcome
 
