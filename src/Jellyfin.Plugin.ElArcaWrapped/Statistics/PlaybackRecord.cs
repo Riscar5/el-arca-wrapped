@@ -41,7 +41,7 @@ public sealed record DailyActivity(DateTime DateUtc, int Plays, double MinutesWa
 public sealed record GenreActivity(string Genre, int Plays, double MinutesWatched);
 public sealed record HourlyActivity(int HourUtc, int Plays, double MinutesWatched);
 public sealed record WeekdayActivity(DayOfWeek Day, int Plays, double MinutesWatched);
-public sealed record DecadeMovie(string Title, int ProductionYear, int Plays, double MinutesWatched);
+public sealed record DecadeMovie(string Title, int ProductionYear, int Plays, double MinutesWatched, Guid? ArtworkItemId = null, string? ArtworkDataUri = null);
 public sealed record DecadeActivity(
     int Decade,
     int Plays,
