@@ -30,7 +30,7 @@ internal static class StoryHtmlRenderer
         ThemeCompositionRenderer.AppendHeaderAndHero(sb, report, serverLogoDataUri, preset);
         sb.Append("</div></section>");
 
-        AppendNumbersChapter(sb, report, stats);
+        AppendNumbersChapter(sb, stats);
         AppendFormatsChapter(sb, stats);
         AppendTopTitlesChapter(sb, stats);
         AppendMonthlyChapter(sb, stats, preset);
@@ -48,16 +48,14 @@ internal static class StoryHtmlRenderer
         sb.Append("</nav></section>");
     }
 
-    private static void AppendNumbersChapter(StringBuilder sb, WrappedReportData report, WrappedStatistics stats)
+    private static void AppendNumbersChapter(StringBuilder sb, WrappedStatistics stats)
     {
         BeginChapter(sb, 1, "EL AÑO EN CIFRAS", "Un año lleno de historias.", "Este es el resumen de toda la actividad registrada.");
-        sb.Append("<p class=\"story-chapter-user\">");
-        sb.Append(E(report.DisplayName));
-        sb.Append("</p><div class=\"story-stat-grid\">");
+        sb.Append("<div class=\"story-stat-grid\">");
         Metric(sb, FormatHours(stats.TotalMinutesWatched), "horas de visionado");
         Metric(sb, stats.TotalPlays.ToString("N0", CultureInfo.InvariantCulture), "registros de reproducción");
         Metric(sb, stats.ActiveDays.ToString("N0", CultureInfo.InvariantCulture), "días con actividad");
-        Metric(sb, (stats.UniqueMovies + stats.UniqueSeries).ToString("N0", CultureInfo.InvariantCulture), "películas y series distintas");
+        Metric(sb, stats.UniqueEpisodes.ToString("N0", CultureInfo.InvariantCulture), "capítulos distintos");
         sb.Append("</div>");
         if (stats.MonthsWithActivity > 0)
         {
