@@ -71,6 +71,11 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("ArrowLeft", html, StringComparison.Ordinal);
         Assert.Contains("story-report-mode", html, StringComparison.Ordinal);
         Assert.Contains("story-ready", html, StringComparison.Ordinal);
+        Assert.Contains("scroll-snap-type:x mandatory", html, StringComparison.Ordinal);
+        Assert.Contains("overflow-y:auto", html, StringComparison.Ordinal);
+        Assert.Contains("touch-action:auto", html, StringComparison.Ordinal);
+        Assert.Contains("event.shiftKey", html, StringComparison.Ordinal);
+        Assert.Contains("reportDetails.open = true", html, StringComparison.Ordinal);
     }
 
     [Fact]
