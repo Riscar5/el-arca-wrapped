@@ -425,7 +425,7 @@ public sealed class StandaloneHtmlRendererTests
         var hyperloopHtml = new StandaloneHtmlRenderer().Render(report, preset: "hyperloop");
         Assert.Contains("wave-month-label", hyperloopHtml, StringComparison.Ordinal);
         Assert.Contains("<details open class=\"full-report-access\"", hyperloopHtml, StringComparison.Ordinal);
-        Assert.Contains(".cassette-reel-left,body.theme-hyperloop .cassette-reel-right{animation-direction:normal!important}", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("body.theme-hyperloop .cassette-reel-left,body.theme-hyperloop .cassette-reel-right{animation-direction:normal!important}", hyperloopHtml, StringComparison.Ordinal);
     }
 
 
