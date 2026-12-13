@@ -10,35 +10,42 @@ internal static class StoryHtmlRenderer
 {
     private static readonly CultureInfo Spanish = CultureInfo.GetCultureInfo("es-ES");
 
-    public static void Append(StringBuilder sb, WrappedReportData report, string preset)
+    public static void Append(StringBuilder sb, WrappedReportData report, string preset, string? serverLogoDataUri)
     {
         ArgumentNullException.ThrowIfNull(sb);
         ArgumentNullException.ThrowIfNull(report);
 
         var stats = report.Statistics;
-        const int chapterCount = 5;
+        const int chapterCount = 6;
 
-        sb.Append("<section class=\"story-experience\" data-story-experience aria-labelledby=\"story-heading\">");
-        sb.Append("<div class=\"story-experience-head\"><div><p class=\"kicker\">TU AÑO EN CINCO MOMENTOS</p><h2 id=\"story-heading\">Tu historia de ");
-        sb.Append(report.Year.ToString(CultureInfo.InvariantCulture));
-        sb.Append(".</h2><p class=\"muted\">Una selección de datos reales de tu historial de visionado.</p></div><a class=\"story-full-report-link\" href=\"#full-report\">Ver informe completo ↓</a></div>");
+        sb.Append("<section class=\"story-experience\" data-story-experience aria-label=\"El Arca Wrapped interactivo\">");
+        sb.Append("<div class=\"story-topbar\">");
+        sb.Append("<div class=\"story-brand\"><span>EL ARCA</span><strong>WRAPPED</strong></div>");
+        sb.Append("<div class=\"story-current\"><span>ESTÁS VIENDO</span><strong data-story-current>Tu año en imágenes</strong></div>");
+        sb.Append("<button class=\"story-report-button\" type=\"button\" data-story-open-report>Ver datos completos <span aria-hidden=\"true\">↗</span></button>");
+        sb.Append("</div>");
 
-        sb.Append("<div class=\"story-controls\" data-story-controls hidden aria-label=\"Controles de la historia\">");
-        sb.Append("<button class=\"story-nav-button\" type=\"button\" data-story-prev disabled aria-label=\"Capítulo anterior\">← Anterior</button>");
-        sb.Append("<span class=\"story-status\" data-story-status aria-live=\"polite\">Capítulo 1 de ");
-        sb.Append(chapterCount.ToString(CultureInfo.InvariantCulture));
-        sb.Append("</span><div class=\"story-progress\" data-story-progress role=\"progressbar\" aria-label=\"Progreso de la historia\" aria-valuemin=\"1\" aria-valuemax=\"");
-        sb.Append(chapterCount.ToString(CultureInfo.InvariantCulture));
-        sb.Append("\" aria-valuenow=\"1\"><span data-story-progress-fill></span></div><div class=\"story-dots\" data-story-dots aria-label=\"Ir a un capítulo\"></div>");
-        sb.Append("<button class=\"story-nav-button\" type=\"button\" data-story-next aria-label=\"Siguiente capítulo\">Siguiente →</button></div>");
+        sb.Append("<div class=\"story-stage\"><div class=\"story-track\" data-story-track role=\"region\" aria-roledescription=\"historia interactiva\" aria-label=\"Desliza horizontalmente para cambiar de sección\" tabindex=\"0\">");
+        sb.Append("<section class=\"story-chapter story-cover\" data-story-chapter data-story-title=\"Tu año en imágenes\" role=\"group\" aria-roledescription=\"portada\" aria-label=\"Portada del Wrapped\"><div class=\"story-chapter-scroll story-cover-scroll\" data-story-scroll tabindex=\"0\" aria-label=\"Desplázate verticalmente por la portada\">");
+        ThemeCompositionRenderer.AppendHeaderAndHero(sb, report, serverLogoDataUri, preset);
+        sb.Append("</div></section>");
 
-        sb.Append("<div class=\"story-track\" data-story-track role=\"region\" aria-roledescription=\"historia\" aria-label=\"Capítulos interactivos\" tabindex=\"0\">");
         AppendNumbersChapter(sb, report, stats);
         AppendFormatsChapter(sb, stats);
         AppendTopTitlesChapter(sb, stats);
         AppendMonthlyChapter(sb, stats, preset);
         AppendSignatureChapter(sb, stats);
-        sb.Append("</div></section>");
+        sb.Append("</div></div>");
+
+        sb.Append("<nav class=\"story-controls\" data-story-controls hidden aria-label=\"Navegación entre secciones\">");
+        sb.Append("<button class=\"story-nav-button story-nav-previous\" type=\"button\" data-story-prev disabled aria-label=\"Sección anterior\"><span aria-hidden=\"true\">←</span><span class=\"story-nav-word\">Anterior</span></button>");
+        sb.Append("<div class=\"story-nav-center\"><div class=\"story-nav-meta\"><span data-story-status>01 / ");
+        sb.Append(chapterCount.ToString(CultureInfo.InvariantCulture));
+        sb.Append("</span><span class=\"story-nav-hint\" data-story-hint>DESLIZA PARA CONTINUAR</span></div><div class=\"story-progress\" data-story-progress role=\"progressbar\" aria-label=\"Progreso del Wrapped\" aria-valuemin=\"1\" aria-valuemax=\"");
+        sb.Append(chapterCount.ToString(CultureInfo.InvariantCulture));
+        sb.Append("\" aria-valuenow=\"1\"><span data-story-progress-fill></span></div><div class=\"story-dots\" data-story-dots aria-label=\"Ir directamente a una sección\"></div></div>");
+        sb.Append("<button class=\"story-nav-button story-nav-next\" type=\"button\" data-story-next aria-label=\"Siguiente sección\"><span class=\"story-nav-word\">Siguiente</span><span aria-hidden=\"true\">→</span></button>");
+        sb.Append("</nav></section>");
     }
 
     private static void AppendNumbersChapter(StringBuilder sb, WrappedReportData report, WrappedStatistics stats)
@@ -205,11 +212,13 @@ internal static class StoryHtmlRenderer
 
     private static void BeginChapter(StringBuilder sb, int number, string kicker, string heading, string summary)
     {
-        sb.Append("<section class=\"story-chapter\" data-story-chapter role=\"group\" aria-roledescription=\"capítulo\" aria-label=\"Capítulo ");
-        sb.Append(number.ToString(CultureInfo.InvariantCulture));
-        sb.Append(": ");
+        sb.Append("<section class=\"story-chapter\" data-story-chapter data-story-title=\"");
         sb.Append(E(heading));
-        sb.Append("\"><p class=\"story-chapter-kicker\">");
+        sb.Append("\" role=\"group\" aria-roledescription=\"sección\" aria-label=\"");
+        sb.Append(E(heading));
+        sb.Append("\"><div class=\"story-chapter-scroll\" data-story-scroll tabindex=\"0\" aria-label=\"Contenido de ");
+        sb.Append(E(heading));
+        sb.Append("\"><div class=\"story-chapter-content\"><p class=\"story-chapter-kicker\">");
         sb.Append(number.ToString("00", CultureInfo.InvariantCulture));
         sb.Append(" / ");
         sb.Append(E(kicker));
@@ -220,7 +229,7 @@ internal static class StoryHtmlRenderer
         sb.Append("</p>");
     }
 
-    private static void EndChapter(StringBuilder sb) => sb.Append("</section>");
+    private static void EndChapter(StringBuilder sb) => sb.Append("</div></div></section>");
 
     private static void Metric(StringBuilder sb, string value, string label)
     {
