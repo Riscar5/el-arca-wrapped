@@ -74,7 +74,8 @@ public static class WrappedStatisticsCalculator
                             first.ItemName,
                             first.ProductionYear ?? 0,
                             movieGroup.Count(),
-                            movieGroup.Sum(item => item.Minutes));
+                            movieGroup.Sum(item => item.Minutes),
+                            ParseArtworkId(first.ItemId));
                     })
                     .OrderByDescending(item => item.MinutesWatched)
                     .ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
