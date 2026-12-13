@@ -107,7 +107,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains(serverLogo, html, StringComparison.Ordinal);
         Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
         Assert.Contains("data:image/png;base64,", html, StringComparison.Ordinal);
-        Assert.Contains("alt=\\"El Arca Wrapped\\"", html, StringComparison.Ordinal);
+        Assert.Contains("alt=\"El Arca Wrapped\"", html, StringComparison.Ordinal);
         Assert.Contains("El Arca Wrapped", html, StringComparison.Ordinal);
         Assert.DoesNotContain("logo-horizontal.svg", html, StringComparison.Ordinal);
     }
