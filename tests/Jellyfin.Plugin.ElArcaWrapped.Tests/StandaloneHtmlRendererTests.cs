@@ -77,6 +77,8 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("touch-action:auto", html, StringComparison.Ordinal);
         Assert.Contains("event.shiftKey", html, StringComparison.Ordinal);
         Assert.Contains("event.pointerType !== 'mouse'", html, StringComparison.Ordinal);
+        Assert.Contains("ARRASTRA O USA LAS FLECHAS", html, StringComparison.Ordinal);
+        Assert.Contains("DESLIZA PARA CONTINUAR", html, StringComparison.Ordinal);
         Assert.Contains("pointerdown", html, StringComparison.Ordinal);
         Assert.Contains("horizontalTrackpadGesture", html, StringComparison.Ordinal);
         Assert.Contains("overscroll-behavior-x:auto", html, StringComparison.Ordinal);
