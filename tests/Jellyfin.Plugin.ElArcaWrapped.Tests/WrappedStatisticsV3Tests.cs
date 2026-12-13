@@ -163,16 +163,16 @@ public sealed class WrappedStatisticsV3Tests
 
         var result = WrappedStatisticsCalculator.Calculate(records, "u1", 2026);
 
-        Assert.Equal(2, result.GenreDiversityCount);
-        Assert.Equal("Drama y romance", result.TopGenres[0].Genre);
-        Assert.Equal(150, result.TopGenres[0].MinutesWatched, 1);
-        Assert.Equal(2, result.TopGenres.Single(item => item.Genre == "Drama y romance").Plays);
-        Assert.Equal(150, result.TopGenres.Single(item => item.Genre == "Drama y romance").MinutesWatched, 1);
+        Assert.Equal(1, result.GenreDiversityCount);
+        Assert.Equal("Comedia", result.TopGenres[0].Genre);
+        Assert.Equal(90, result.TopGenres[0].MinutesWatched, 1);
+        Assert.Equal(1, result.TopGenres.Single(item => item.Genre == "Comedia").Plays);
+        Assert.DoesNotContain(result.TopGenres, item => item.Genre is "Drama" or "Romance" or "Drama y romance");
         Assert.Equal(90, result.TopGenres.Single(item => item.Genre == "Comedia").MinutesWatched, 1);
     }
 
     [Fact]
-    public void GroupsDramaWithRomanceAndRecognizesCrimeWarAndDocumentaries()
+    public void OmitsDramaAndRomanceWhileRecognizingOtherGenres()
     {
         var record = Record(
             "genre-film",
@@ -183,8 +183,8 @@ public sealed class WrappedStatisticsV3Tests
 
         var result = WrappedStatisticsCalculator.Calculate([record], "u1", 2026);
 
-        Assert.Equal(4, result.GenreDiversityCount);
-        Assert.Contains(result.TopGenres, item => item.Genre == "Drama y romance" && item.Plays == 1);
+        Assert.Equal(3, result.GenreDiversityCount);
+        Assert.DoesNotContain(result.TopGenres, item => item.Genre is "Drama" or "Romance" or "Drama y romance");
         Assert.Contains(result.TopGenres, item => item.Genre == "Crimen" && item.Plays == 1);
         Assert.Contains(result.TopGenres, item => item.Genre == "Bélico" && item.Plays == 1);
         Assert.Contains(result.TopGenres, item => item.Genre == "Documentales" && item.Plays == 1);
