@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.1"
+version: "0.5.0.2"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.1 UX iteration: makes the annual recap a full-screen horizontal story journey with the visual cover as its opening screen. Each story has its own vertical reading area, progress navigation, swipe/trackpad and keyboard controls. Removes the repeated top-level statistics strip and keeps the exhaustive report behind an explicit action. Four visual presets and offline HTML export remain supported.
+  0.5.0.2 UX refinement: adds mouse drag and horizontal trackpad navigation while preserving vertical reading inside each story, with native touch swipe on mobile. Replaces the old footer SVG with the current embedded PNG brand logo and updates the footer text to “Generated with El Arca Wrapped. All rights reserved 2027.”
