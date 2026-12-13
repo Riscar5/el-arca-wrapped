@@ -10,6 +10,7 @@
   const previous = experience.querySelector('[data-story-prev]');
   const next = experience.querySelector('[data-story-next]');
   const status = experience.querySelector('[data-story-status]');
+  const hint = experience.querySelector('[data-story-hint]');
   const currentTitle = experience.querySelector('[data-story-current]');
   const progress = experience.querySelector('[data-story-progress]');
   const progressFill = experience.querySelector('[data-story-progress-fill]');
@@ -17,6 +18,7 @@
   const openReport = experience.querySelector('[data-story-open-report]');
   const reportDetails = document.querySelector('[data-full-report]');
   const returnToStory = document.querySelector('[data-story-back]');
+  const restartButtons = experience.querySelectorAll('[data-story-restart]');
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   let activeIndex = 0;
@@ -58,6 +60,7 @@
 
     activeIndex = nearest;
     if (status) status.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(chapters.length).padStart(2, '0');
+    if (hint) hint.textContent = activeIndex === 0 ? 'DESLIZA PARA CONTINUAR' : activeIndex === chapters.length - 1 ? 'FIN DEL RECORRIDO' : 'SIGUE DESCUBRIENDO TU AÑO';
     if (currentTitle) currentTitle.textContent = chapterTitle(chapters[activeIndex], activeIndex);
     if (previous) previous.disabled = activeIndex === 0;
     if (next) next.disabled = activeIndex === chapters.length - 1;
@@ -132,6 +135,7 @@
     goTo(0);
   }
 
+  restartButtons.forEach((button) => button.addEventListener('click', () => goTo(0)));
   openReport?.addEventListener('click', showFullReport);
   returnToStory?.addEventListener('click', showStory);
   reportDetails?.addEventListener('toggle', () => {
