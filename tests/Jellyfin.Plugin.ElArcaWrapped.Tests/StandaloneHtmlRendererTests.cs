@@ -1,3 +1,4 @@
+using System.Text;
 using Jellyfin.Plugin.ElArcaWrapped.Export;
 using Jellyfin.Plugin.ElArcaWrapped.Statistics;
 using Xunit;
@@ -107,6 +108,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains(serverLogo, html, StringComparison.Ordinal);
         Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
         Assert.Contains("data:image/png;base64,", html, StringComparison.Ordinal);
+        Assert.Contains("src=\"data:image/webp;base64,", html, StringComparison.Ordinal);
         Assert.Contains("alt=\"El Arca Wrapped\"", html, StringComparison.Ordinal);
         Assert.Contains("El Arca Wrapped", html, StringComparison.Ordinal);
         Assert.DoesNotContain("logo-horizontal.svg", html, StringComparison.Ordinal);
@@ -357,6 +359,36 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("@keyframes month-heartbeat", html, StringComparison.Ordinal);
         Assert.Contains("prefers-reduced-motion:reduce", html, StringComparison.Ordinal);
         Assert.Contains("@media(hover:hover) and (pointer:fine)", html, StringComparison.Ordinal);
+    }
+
+
+    [Fact]
+    public void EmbedsTransparentFooterLogoAsSelfContainedWebp()
+    {
+        var assembly = typeof(StandaloneHtmlRenderer).Assembly;
+        var chunks = new List<string>();
+        for (var index = 1; index <= 6; index++)
+        {
+            var resourceName = $"Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-{index:00}.b64";
+            using var stream = assembly.GetManifestResourceStream(resourceName);
+            Assert.NotNull(stream);
+            using var reader = new StreamReader(stream!, Encoding.ASCII);
+            chunks.Add(reader.ReadToEnd());
+        }
+
+        var bytes = Convert.FromBase64String(string.Concat(chunks));
+        Assert.Equal("RIFF", Encoding.ASCII.GetString(bytes, 0, 4));
+        Assert.Equal("WEBP", Encoding.ASCII.GetString(bytes, 8, 4));
+
+        var report = WrappedReportDataFactory.Create(
+            WrappedStatisticsCalculator.Calculate([], "u1", 2026),
+            "User",
+            DateTimeOffset.UtcNow);
+        var html = new StandaloneHtmlRenderer().Render(report);
+
+        Assert.Contains("<img class=\"product-logo\"", html, StringComparison.Ordinal);
+        Assert.Contains("src=\"data:image/webp;base64,", html, StringComparison.Ordinal);
+        Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
     }
 
 
