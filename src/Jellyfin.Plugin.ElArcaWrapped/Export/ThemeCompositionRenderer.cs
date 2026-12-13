@@ -460,14 +460,39 @@ internal static class ThemeCompositionRenderer
     private static void AppendConstellationGenres(StringBuilder sb, IReadOnlyList<GenreActivity> genres)
     {
         var maximum = Math.Max(1, genres.Max(item => item.MinutesWatched));
-        sb.Append("<section class=\"story constellation-genre-story\"><p class=\"kicker\">05 / Mapa de afinidades</p><h2>Los mundos que más visitaste.</h2><p class=\"muted\">Cada punto representa un género de tu biblioteca. Su tamaño indica los minutos de visionado acumulados.</p><div class=\"constellation-genre-map\"><svg class=\"genre-constellation-lines\" viewBox=\"0 0 900 420\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M60 330 L210 110 L360 280 L510 80 L690 230 L840 100 M210 110 L510 80 L840 100 M60 330 L360 280 L690 230\" fill=\"none\" stroke=\"#84c8ed\" stroke-opacity=\".24\" stroke-width=\"1.5\"/><circle cx=\"510\" cy=\"80\" r=\"32\" fill=\"#8bdcff\" fill-opacity=\".06\"/></svg><div class=\"constellation-genre-nodes\">");
+        sb.Append("<section class=\"story constellation-genre-story\"><p class=\"kicker\">05 / Mapa de afinidades</p><h2>Los mundos que más visitaste.</h2><p class=\"muted\">Cada punto representa un género de tu biblioteca. Pulsa un género para descubrir todos los títulos asociados.</p><div class=\"constellation-genre-map\"><svg class=\"genre-constellation-lines\" viewBox=\"0 0 900 420\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M60 330 L210 110 L360 280 L510 80 L690 230 L840 100 M210 110 L510 80 L840 100 M60 330 L360 280 L690 230\" fill=\"none\" stroke=\"#84c8ed\" stroke-opacity=\".24\" stroke-width=\"1.5\"/><circle cx=\"510\" cy=\"80\" r=\"32\" fill=\"#8bdcff\" fill-opacity=\".06\"/></svg><div class=\"constellation-genre-nodes\">");
         foreach (var item in genres)
         {
             var share = Math.Clamp(item.MinutesWatched / maximum, 0, 1);
             var starSize = 10 + (share * 25);
-            sb.Append("<article class=\"constellation-genre-node\" style=\"--star-size:"); sb.Append(N(starSize)); sb.Append("px\"><span class=\"genre-star\" aria-hidden=\"true\"></span><div><strong>");
+            var titles = item.Titles ?? Array.Empty<string>();
+            sb.Append("<article class=\"constellation-genre-node\" style=\"--star-size:");
+            sb.Append(N(starSize));
+            sb.Append("px\"><details class=\"constellation-genre-details\"><summary><span class=\"genre-star\" aria-hidden=\"true\"></span><span class=\"genre-node-copy\"><strong>");
             sb.Append(E(item.Genre));
-            sb.Append("</strong><small>"); sb.Append(FormatMinutes(item.MinutesWatched)); sb.Append(" · "); sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture)); sb.Append(item.Plays == 1 ? " registro" : " registros"); sb.Append("</small></div></article>");
+            sb.Append("</strong><small>");
+            sb.Append(FormatMinutes(item.MinutesWatched));
+            sb.Append(" · ");
+            sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture));
+            sb.Append(item.Plays == 1 ? " registro" : " registros");
+            sb.Append(" · ");
+            sb.Append(titles.Count.ToString("N0", CultureInfo.InvariantCulture));
+            sb.Append(titles.Count == 1 ? " título" : " títulos");
+            sb.Append("</small></span></summary><ul class=\"genre-title-list\">");
+            if (titles.Count == 0)
+            {
+                sb.Append("<li class=\"genre-title-empty\">No hay títulos asociados.</li>");
+            }
+            else
+            {
+                foreach (var title in titles)
+                {
+                    sb.Append("<li>");
+                    sb.Append(E(title));
+                    sb.Append("</li>");
+                }
+            }
+            sb.Append("</ul></details></article>");
         }
         sb.Append("</div></div><p class=\"muted\">Si echas en falta una etiqueta como «Bélico», revisa los géneros asignados a las fichas correspondientes en Jellyfin.</p></section>");
     }
