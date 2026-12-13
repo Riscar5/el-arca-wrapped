@@ -333,4 +333,31 @@ public sealed class StandaloneHtmlRendererTests
     }
 
 
+    [Theory]
+    [InlineData("neon", "barwrap")]
+    [InlineData("aura", "radial-month-item")]
+    [InlineData("constellation", "constellation-month-item")]
+    [InlineData("hyperloop", "wave-month-item")]
+    public void MonthlyChartHighlightsHoveredMonthWithLightweightHeartbeat(string preset, string expectedTarget)
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            MonthlyActivity =
+            [
+                new MonthlyActivity(1, 2, 60),
+                new MonthlyActivity(2, 1, 30)
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
+
+        Assert.Contains(expectedTarget, html, StringComparison.Ordinal);
+        Assert.Contains("enero: 60 minutos de visionado", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("@keyframes month-heartbeat", html, StringComparison.Ordinal);
+        Assert.Contains("prefers-reduced-motion:reduce", html, StringComparison.Ordinal);
+        Assert.Contains("@media(hover:hover) and (pointer:fine)", html, StringComparison.Ordinal);
+    }
+
+
 }
