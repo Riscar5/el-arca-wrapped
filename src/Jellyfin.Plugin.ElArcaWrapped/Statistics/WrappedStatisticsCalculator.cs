@@ -53,6 +53,7 @@ public static class WrappedStatisticsCalculator
             foreach (var genre in item.Record.Genres
                          .Where(value => !string.IsNullOrWhiteSpace(value))
                          .Select(NormalizeGenre)
+                         .Where(genre => !string.IsNullOrWhiteSpace(genre))
                          .Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 var current = genreCounts.GetValueOrDefault(genre);
@@ -269,12 +270,12 @@ public static class WrappedStatisticsCalculator
             : "name:" + (record.SeriesName ?? string.Empty).Trim();
     }
 
-    private static string NormalizeGenre(string value)
+    private static string? NormalizeGenre(string value)
     {
         var trimmed = value.Trim();
         return trimmed.ToLowerInvariant() switch
         {
-            "drama" or "romance" => "Drama y romance",
+            "drama" or "romance" => null,
             "crime" or "crimen" => "Crimen",
             "war" or "bélico" or "belico" or "bélica" or "belica" or "guerra" => "Bélico",
             "documentary" or "documentaries" or "documental" or "documentales" => "Documentales",
