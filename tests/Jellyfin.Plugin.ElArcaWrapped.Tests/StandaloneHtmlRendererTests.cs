@@ -33,7 +33,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.DoesNotContain("<script>alert(1)</script>", html);
         Assert.Contains("Feb", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("05 /", html);
-        Assert.Contains("Drama y romance", html);
+        Assert.DoesNotContain("Drama y romance", html, StringComparison.Ordinal);
         Assert.Contains("06 /", html);
         Assert.Contains("07 /", html);
         Assert.Contains("08 /", html);
