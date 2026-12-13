@@ -45,8 +45,8 @@ Make the annual recap feel like an immersive, polished Spotify-Wrapped-style exp
 ### Planned experience
 
 1. **Story chapters:** Present selected highlights as individual chapters with a clear title, one main statistic or insight, supporting context and relevant artwork/visualization.
-2. **Two-axis navigation:** The main story deck moves horizontally between full-screen sections. Each section owns an independent vertical scroll area; ordinary vertical wheel/touch scrolling must not accidentally change the story. Horizontal touch/trackpad movement, Shift+wheel, keyboard arrows and visible next/previous controls all provide clear ways to move between sections.
-3. **Progress and controls:** Show the reader's position in the story and provide intuitive next/previous controls, keyboard navigation and touch/swipe support.
+2. **Two-axis navigation:** The main story deck moves horizontally between full-screen sections. Each section owns an independent vertical scroll area; ordinary vertical wheel/touch scrolling must not accidentally change the story. Native horizontal touch swipes on mobile, mouse drag, horizontal trackpad movement, Shift+wheel, keyboard arrows and visible next/previous controls all provide clear ways to move between sections. Vertical scrolling remains inside the active chapter.
+3. **Progress and controls:** Show the reader's position in the story and provide intuitive next/previous controls, keyboard navigation, mouse drag, trackpad and native touch/swipe support.
 4. **Data-driven motion:** Animate counters, poster reveals, chart growth and chapter transitions using values already present in the report model. No fabricated numbers or narratives.
 5. **Graceful fallbacks:** Missing artwork, empty datasets, reduced motion preferences, narrow screens and browsers with limited animation support must not block reading the report.
 6. **Theme continuity:** Preserve the identity of Neon, Aura, Constellation and Hyperloop. Each theme may style the story controls and transitions, but story content and navigation behavior remain consistent.
