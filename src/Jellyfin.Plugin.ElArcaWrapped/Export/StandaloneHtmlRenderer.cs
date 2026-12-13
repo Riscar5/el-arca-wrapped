@@ -571,7 +571,21 @@ public sealed class StandaloneHtmlRenderer
       @keyframes wrapped-hero-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
       .hero{animation:wrapped-hero-in .75s cubic-bezier(.2,.7,.2,1) both}.stat,.tile,.rankrow,.decade-item{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
       @media(hover:hover){.stat:hover,.tile:hover{transform:translateY(-3px)}}
-      @media(prefers-reduced-motion:reduce){.stat,.tile,.rankrow,.decade-item{transition-duration:.01ms!important}.hero{animation:none!important}.hero-year-row,.hero h1{transform:none!important;transition:none!important;will-change:auto!important}}
+      @media(hover:hover) and (pointer:fine){
+        .bars .barwrap:hover .bar,.bars .barwrap:focus-visible .bar{animation:month-heartbeat .82s ease-out;filter:brightness(1.16) drop-shadow(0 0 7px currentColor);transform-origin:center bottom}
+        .monthly-radial .radial-month-item:hover .radial-month-line,.monthly-radial .radial-month-item:focus-visible .radial-month-line{animation:month-heartbeat-stroke .82s ease-out}
+        .monthly-radial .radial-month-item:hover .radial-month-point,.monthly-radial .radial-month-item:focus-visible .radial-month-point{animation:month-heartbeat-dot .82s ease-out}
+        .monthly-constellation .constellation-month-item:hover .constellation-month-star,.monthly-constellation .constellation-month-item:focus-visible .constellation-month-star{animation:month-heartbeat-dot .82s ease-out}
+        .monthly-constellation .constellation-month-item:hover .constellation-month-focus,.monthly-constellation .constellation-month-item:focus-visible .constellation-month-focus{animation:month-heartbeat-ring .82s ease-out}
+        .monthly-waveform .wave-month-item:hover .wave-bar,.monthly-waveform .wave-month-item:focus-visible .wave-bar{animation:month-heartbeat .82s ease-out;filter:brightness(1.17) drop-shadow(0 0 8px currentColor);transform-origin:center bottom}
+        .radial-month-item,.constellation-month-item,.wave-month-item{cursor:pointer;outline:none}
+      }
+      @keyframes month-heartbeat{0%,100%{transform:scaleY(1)}15%{transform:scaleY(1.12)}29%{transform:scaleY(1)}46%{transform:scaleY(1.075)}63%{transform:scaleY(1)}}
+      @keyframes month-heartbeat-stroke{0%,100%{stroke-width:10}15%{stroke-width:13}29%{stroke-width:10}46%{stroke-width:12}63%{stroke-width:10}}
+      @keyframes month-heartbeat-dot{0%,100%{transform:scale(1)}15%{transform:scale(1.28)}29%{transform:scale(1)}46%{transform:scale(1.16)}63%{transform:scale(1)}}
+      @keyframes month-heartbeat-ring{0%,100%{stroke-opacity:0;transform:scale(.88)}15%{stroke-opacity:.72;transform:scale(1.16)}29%{stroke-opacity:.18;transform:scale(1.04)}46%{stroke-opacity:.48;transform:scale(1.12)}63%{stroke-opacity:0;transform:scale(1)}}
+      .radial-month-item .radial-month-line,.radial-month-item .radial-month-point,.constellation-month-item .constellation-month-star,.constellation-month-item .constellation-month-focus{transform-box:fill-box;transform-origin:center}
+      @media(prefers-reduced-motion:reduce){.stat,.tile,.rankrow,.decade-item{transition-duration:.01ms!important}.hero{animation:none!important}.hero-year-row,.hero h1{transform:none!important;transition:none!important;will-change:auto!important}.barwrap:hover .bar,.barwrap:focus-visible .bar,.radial-month-item:hover .radial-month-line,.radial-month-item:focus-visible .radial-month-line,.radial-month-item:hover .radial-month-point,.radial-month-item:focus-visible .radial-month-point,.constellation-month-item:hover .constellation-month-star,.constellation-month-item:focus-visible .constellation-month-star,.constellation-month-item:hover .constellation-month-focus,.constellation-month-item:focus-visible .constellation-month-focus,.wave-month-item:hover .wave-bar,.wave-month-item:focus-visible .wave-bar{animation:none!important;transform:none!important;filter:none!important}}
       """;
 
     private const string Css = """
