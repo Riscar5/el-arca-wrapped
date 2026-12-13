@@ -10,32 +10,34 @@
   const previous = experience.querySelector('[data-story-prev]');
   const next = experience.querySelector('[data-story-next]');
   const status = experience.querySelector('[data-story-status]');
+  const currentTitle = experience.querySelector('[data-story-current]');
   const progress = experience.querySelector('[data-story-progress]');
   const progressFill = experience.querySelector('[data-story-progress-fill]');
   const dotsHost = experience.querySelector('[data-story-dots]');
+  const openReport = experience.querySelector('[data-story-open-report]');
+  const reportDetails = document.querySelector('[data-full-report]');
+  const returnToStory = document.querySelector('[data-story-back]');
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   let activeIndex = 0;
   let framePending = false;
   const dots = [];
 
-  const chapterTitle = (chapter, index) => {
-    const heading = chapter.querySelector('h3');
-    return heading?.textContent?.trim() || 'Capítulo ' + (index + 1);
-  };
+  const chapterTitle = (chapter, index) =>
+    chapter.getAttribute('data-story-title')?.trim()
+    || chapter.querySelector('h3')?.textContent?.trim()
+    || 'Sección ' + (index + 1);
 
   chapters.forEach((chapter, index) => {
-    const title = chapterTitle(chapter, index);
-    if (dotsHost) {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'story-dot';
-      dot.setAttribute('aria-label', 'Ir al capítulo ' + (index + 1) + ': ' + title);
-      dot.setAttribute('aria-current', index === 0 ? 'true' : 'false');
-      dot.addEventListener('click', () => goTo(index));
-      dotsHost.appendChild(dot);
-      dots.push(dot);
-    }
+    if (!dotsHost) return;
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'story-dot';
+    dot.setAttribute('aria-label', 'Ir a la sección ' + (index + 1) + ': ' + chapterTitle(chapter, index));
+    dot.setAttribute('aria-current', index === 0 ? 'true' : 'false');
+    dot.addEventListener('click', () => goTo(index));
+    dotsHost.appendChild(dot);
+    dots.push(dot);
   });
 
   function update() {
@@ -55,7 +57,8 @@
     });
 
     activeIndex = nearest;
-    if (status) status.textContent = 'Capítulo ' + (activeIndex + 1) + ' de ' + chapters.length;
+    if (status) status.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(chapters.length).padStart(2, '0');
+    if (currentTitle) currentTitle.textContent = chapterTitle(chapters[activeIndex], activeIndex);
     if (previous) previous.disabled = activeIndex === 0;
     if (next) next.disabled = activeIndex === chapters.length - 1;
     if (progress) progress.setAttribute('aria-valuenow', String(activeIndex + 1));
@@ -64,6 +67,7 @@
     dots.forEach((dot, index) => dot.setAttribute('aria-current', index === activeIndex ? 'true' : 'false'));
     chapters.forEach((chapter, index) => {
       chapter.toggleAttribute('data-story-active', index === activeIndex);
+      chapter.setAttribute('aria-hidden', index === activeIndex ? 'false' : 'true');
     });
   }
 
@@ -78,6 +82,7 @@
     const chapter = chapters[safeIndex];
     const trackRect = track.getBoundingClientRect();
     const chapterRect = chapter.getBoundingClientRect();
+
     track.scrollTo({
       left: track.scrollLeft + chapterRect.left - trackRect.left,
       behavior: reducedMotion ? 'auto' : 'smooth'
@@ -91,23 +96,52 @@
   track.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', scheduleUpdate, { passive: true });
 
+  // Shift + wheel is the familiar mouse-wheel fallback for horizontal navigation.
+  // Ordinary vertical wheel input remains inside the active chapter's own scroll area.
+  track.addEventListener('wheel', (event) => {
+    if (event.shiftKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      track.scrollLeft += event.deltaY;
+      event.preventDefault();
+    }
+  }, { passive: false });
+
   track.addEventListener('keydown', (event) => {
     if (event.target.closest('a,button,input,select,textarea,summary')) return;
-    if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+    if (event.key === 'ArrowRight') {
       event.preventDefault();
       goTo(activeIndex + 1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+    } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
       goTo(activeIndex - 1);
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      goTo(0);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      goTo(chapters.length - 1);
+    }
+  });
+
+  function showFullReport() {
+    if (!reportDetails) return;
+    reportDetails.open = true;
+    document.body.classList.remove('story-ready');
+    document.body.classList.add('story-report-mode');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function showStory() {
+    if (reportDetails) reportDetails.open = false;
+    document.body.classList.remove('story-report-mode');
+    document.body.classList.add('story-ready');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    goTo(0);
+  }
+
+  openReport?.addEventListener('click', showFullReport);
+  returnToStory?.addEventListener('click', showStory);
+  reportDetails?.addEventListener('toggle', () => {
+    if (reportDetails.open) {
+      document.body.classList.remove('story-ready');
+      document.body.classList.add('story-report-mode');
     }
   });
 
   if (controls) controls.hidden = false;
+  document.body.classList.add('story-ready');
   update();
 })();
