@@ -20,6 +20,7 @@
   const returnToStory = document.querySelector('[data-story-back]');
   const restartButtons = experience.querySelectorAll('[data-story-restart]');
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const desktopPointer = window.matchMedia?.('(hover:hover) and (pointer:fine)').matches ?? false;
 
   let activeIndex = 0;
   let framePending = false;
@@ -62,7 +63,7 @@
 
     activeIndex = nearest;
     if (status) status.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(chapters.length).padStart(2, '0');
-    if (hint) hint.textContent = activeIndex === 0 ? 'DESLIZA PARA CONTINUAR' : activeIndex === chapters.length - 1 ? 'FIN DEL RECORRIDO' : 'SIGUE DESCUBRIENDO TU AÑO';
+    if (hint) hint.textContent = activeIndex === chapters.length - 1 ? 'FIN DEL RECORRIDO' : desktopPointer ? 'ARRASTRA O USA LAS FLECHAS' : activeIndex === 0 ? 'DESLIZA PARA CONTINUAR' : 'SIGUE DESLIZANDO';
     if (currentTitle) currentTitle.textContent = chapterTitle(chapters[activeIndex], activeIndex);
     if (previous) previous.disabled = activeIndex === 0;
     if (next) next.disabled = activeIndex === chapters.length - 1;
