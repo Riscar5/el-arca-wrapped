@@ -63,6 +63,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("data-story-open-report", html, StringComparison.Ordinal);
         Assert.Contains("data-full-report", html, StringComparison.Ordinal);
         Assert.Contains("data-story-back", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-restart", html, StringComparison.Ordinal);
         Assert.DoesNotContain("<section class=\"stats\">", html, StringComparison.Ordinal);
         Assert.Contains("document.querySelector('[data-story-experience]')", html, StringComparison.Ordinal);
         Assert.Contains("id=\"full-report\"", html, StringComparison.Ordinal);
@@ -76,6 +77,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("touch-action:auto", html, StringComparison.Ordinal);
         Assert.Contains("event.shiftKey", html, StringComparison.Ordinal);
         Assert.Contains("reportDetails.open = true", html, StringComparison.Ordinal);
+        Assert.Contains("restartButtons.forEach", html, StringComparison.Ordinal);
     }
 
     [Fact]
