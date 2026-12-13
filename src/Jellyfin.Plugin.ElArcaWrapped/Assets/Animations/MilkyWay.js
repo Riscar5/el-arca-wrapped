@@ -85,14 +85,15 @@
 
   // A single compositor animation keeps the established automatic spin.
   const rotationDuration = 15000;
-  const spin = typeof canvas.animate === 'function'
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const spin = !reducedMotion && typeof canvas.animate === 'function'
     ? canvas.animate(
         [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
         { duration: rotationDuration, iterations: Infinity, easing: 'linear' }
       )
     : null;
 
-  if (!spin) {
+  if (!spin && !reducedMotion) {
     canvas.style.animation = 'constellation-milky-way-spin 15s linear infinite';
   }
 
