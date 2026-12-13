@@ -205,6 +205,7 @@ internal static class StoryHtmlRenderer
             }
             sb.Append("</div>");
         }
+        sb.Append("<div class=\\"story-ending\\"><span>FIN DE ESTE RECORRIDO</span><strong>Tu próxima historia empieza cuando le das al play.</strong><button class=\\"story-restart-button\\" type=\\"button\\" data-story-restart>Volver a la portada <span aria-hidden=\\"true\\">↺</span></button></div>");
         EndChapter(sb);
     }
 
