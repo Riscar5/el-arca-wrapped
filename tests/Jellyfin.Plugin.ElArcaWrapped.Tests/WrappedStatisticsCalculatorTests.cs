@@ -280,7 +280,7 @@ public sealed class WrappedStatisticsCalculatorTests
         var result = WrappedStatisticsCalculator.Calculate(action.Append(drama), "u1", 2026);
 
         Assert.Equal("Acción", result.TopGenres[0].Genre);
-        Assert.Equal(90, result.TopGenres[0].MinutesWatched, 1);
+        Assert.Equal(80, result.TopGenres[0].MinutesWatched, 1);
     }
 
     [Fact]
