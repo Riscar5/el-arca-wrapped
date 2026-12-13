@@ -23,6 +23,8 @@
 
   let activeIndex = 0;
   let framePending = false;
+  let mouseDrag = null;
+  let suppressClick = false;
   const dots = [];
 
   const chapterTitle = (chapter, index) =>
@@ -102,11 +104,77 @@
   // Shift + wheel is the familiar mouse-wheel fallback for horizontal navigation.
   // Ordinary vertical wheel input remains inside the active chapter's own scroll area.
   track.addEventListener('wheel', (event) => {
-    if (event.shiftKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+    const horizontalTrackpadGesture = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    const shiftWheelGesture = event.shiftKey && Math.abs(event.deltaY) > Math.abs(event.deltaX);
+
+    if (horizontalTrackpadGesture) {
+      track.scrollLeft += event.deltaX;
+      event.preventDefault();
+    } else if (shiftWheelGesture) {
       track.scrollLeft += event.deltaY;
       event.preventDefault();
     }
   }, { passive: false });
+
+  // Mouse users can grab and drag the story rail. Touch users keep native
+  // browser panning so the browser can distinguish horizontal swipes from
+  // vertical reading inside each chapter.
+  track.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
+    if (event.target.closest('a,button,input,select,textarea,summary')) return;
+
+    mouseDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startScrollLeft: track.scrollLeft,
+      dragging: false
+    };
+  });
+
+  track.addEventListener('pointermove', (event) => {
+    if (!mouseDrag || event.pointerId !== mouseDrag.pointerId) return;
+
+    const deltaX = event.clientX - mouseDrag.startX;
+    const deltaY = event.clientY - mouseDrag.startY;
+
+    if (!mouseDrag.dragging) {
+      if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 8) return;
+      if (Math.abs(deltaY) >= Math.abs(deltaX)) {
+        mouseDrag = null;
+        return;
+      }
+
+      mouseDrag.dragging = true;
+      track.classList.add('story-is-dragging');
+      track.setPointerCapture?.(event.pointerId);
+    }
+
+    track.scrollLeft = mouseDrag.startScrollLeft - deltaX;
+    event.preventDefault();
+  });
+
+  function finishMouseDrag(event) {
+    if (!mouseDrag || event.pointerId !== mouseDrag.pointerId) return;
+    if (mouseDrag.dragging) {
+      suppressClick = true;
+      window.setTimeout(() => { suppressClick = false; }, 250);
+      track.classList.remove('story-is-dragging');
+      if (track.hasPointerCapture?.(event.pointerId)) {
+        track.releasePointerCapture(event.pointerId);
+      }
+    }
+    mouseDrag = null;
+  }
+
+  track.addEventListener('pointerup', finishMouseDrag);
+  track.addEventListener('pointercancel', finishMouseDrag);
+  track.addEventListener('click', (event) => {
+    if (!suppressClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClick = false;
+  }, true);
 
   track.addEventListener('keydown', (event) => {
     if (event.target.closest('a,button,input,select,textarea,summary')) return;
