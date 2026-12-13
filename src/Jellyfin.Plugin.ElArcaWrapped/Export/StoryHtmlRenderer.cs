@@ -174,7 +174,7 @@ internal static class StoryHtmlRenderer
 
     private static void AppendSignatureChapter(StringBuilder sb, WrappedStatistics stats)
     {
-        BeginChapter(sb, 5, "TU FIRMA DE VISIONADO", "Las pequeñas cosas que definen el año.", "Indicadores descriptivos calculados a partir de los registros disponibles.");
+        BeginChapter(sb, 5, "TU FIRMA DE VISIONADO", "Las pequeñas cosas que definen el año.", "Tu perfil, todos tus géneros y las épocas del cine que han formado parte de tu año.");
         sb.Append("<div class=\"story-profile\"><span class=\"story-profile-label\">TU PERFIL INDICATIVO</span><strong>");
         sb.Append(E(stats.ViewingProfile.Name));
         sb.Append("</strong><p>");
@@ -189,10 +189,10 @@ internal static class StoryHtmlRenderer
 
         if (stats.TopGenres.Count > 0)
         {
-            var topGenres = stats.TopGenres.Take(3).ToArray();
-            sb.Append("<div class=\"story-genre-list\"><h4>Tus géneros más presentes</h4>");
-            var maximum = Math.Max(1, topGenres.Max(item => item.MinutesWatched));
-            foreach (var genre in topGenres)
+            var genres = stats.TopGenres;
+            var maximum = Math.Max(1, genres.Max(item => item.MinutesWatched));
+            sb.Append("<div class=\"story-genre-list\"><h4>Todos tus géneros</h4>");
+            foreach (var genre in genres)
             {
                 var width = Math.Clamp(genre.MinutesWatched / maximum * 100, 0, 100).ToString("0.#", CultureInfo.InvariantCulture);
                 sb.Append("<div class=\"story-genre-row\"><div><strong>");
@@ -205,8 +205,77 @@ internal static class StoryHtmlRenderer
             }
             sb.Append("</div>");
         }
+        else
+        {
+            sb.Append("<p class=\"story-chapter-note\">No hay etiquetas de género disponibles para este periodo.</p>");
+        }
+
+        AppendSignatureDecades(sb, stats.MovieDecades);
         sb.Append("<div class=\"story-ending\"><span>FIN DE ESTE RECORRIDO</span><strong>Tu próxima historia empieza cuando le das al play.</strong><button class=\"story-restart-button\" type=\"button\" data-story-restart>Volver a la portada <span aria-hidden=\"true\">↺</span></button></div>");
         EndChapter(sb);
+    }
+
+    private static void AppendSignatureDecades(StringBuilder sb, IReadOnlyList<DecadeActivity> decades)
+    {
+        sb.Append("<div class=\"story-signature-decades\"><h4>Las décadas de tus películas</h4><p class=\"story-chapter-note\">Abre cada década para descubrir las películas, sus carátulas y el año de estreno.</p>");
+        if (decades.Count == 0)
+        {
+            sb.Append("<p class=\"story-chapter-note\">No hay películas con año de producción disponible para agrupar por décadas.</p></div>");
+            return;
+        }
+
+        var maximum = Math.Max(1, decades.Max(item => item.MinutesWatched));
+        sb.Append("<div class=\"story-decade-list\">");
+        foreach (var decade in decades.OrderBy(item => item.Decade))
+        {
+            var movies = decade.Movies ?? Array.Empty<DecadeMovie>();
+            var width = Math.Clamp(decade.MinutesWatched / maximum * 100, 0, 100).ToString("0.#", CultureInfo.InvariantCulture);
+            sb.Append("<details class=\"story-decade-item\"><summary><span class=\"story-decade-title\">");
+            sb.Append(decade.Decade.ToString(CultureInfo.InvariantCulture));
+            sb.Append("s</span><span class=\"story-decade-meta\">");
+            sb.Append(movies.Count.ToString("N0", CultureInfo.InvariantCulture));
+            sb.Append(movies.Count == 1 ? " película" : " películas");
+            sb.Append(" · ");
+            sb.Append(decade.Plays.ToString("N0", CultureInfo.InvariantCulture));
+            sb.Append(decade.Plays == 1 ? " registro" : " registros");
+            sb.Append("</span><strong class=\"story-decade-time\">");
+            sb.Append(FormatMinutes(decade.MinutesWatched));
+            sb.Append("</strong><span class=\"story-decade-bar\"><span style=\"width:");
+            sb.Append(width);
+            sb.Append("%\"></span></span></summary><div class=\"story-decade-grid\">");
+
+            foreach (var movie in movies.OrderByDescending(item => item.MinutesWatched)
+                         .ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase))
+            {
+                sb.Append("<article class=\"story-decade-movie\">");
+                if (IsEmbeddedImage(movie.ArtworkDataUri))
+                {
+                    sb.Append("<img class=\"story-decade-poster\" src=\"");
+                    sb.Append(E(movie.ArtworkDataUri!));
+                    sb.Append("\" alt=\"Carátula de ");
+                    sb.Append(E(movie.Title));
+                    sb.Append("\" loading=\"lazy\" decoding=\"async\">");
+                }
+                else
+                {
+                    sb.Append("<span class=\"story-decade-poster story-decade-poster-placeholder\" aria-hidden=\"true\"></span>");
+                }
+
+                sb.Append("<span class=\"story-decade-copy\"><strong>");
+                sb.Append(E(movie.Title));
+                sb.Append("</strong><small>");
+                sb.Append(movie.ProductionYear.ToString(CultureInfo.InvariantCulture));
+                sb.Append(" · ");
+                sb.Append(movie.Plays.ToString("N0", CultureInfo.InvariantCulture));
+                sb.Append(movie.Plays == 1 ? " registro" : " registros");
+                sb.Append("</small><b>");
+                sb.Append(FormatMinutes(movie.MinutesWatched));
+                sb.Append("</b></span></article>");
+            }
+
+            sb.Append("</div></details>");
+        }
+        sb.Append("</div></div>");
     }
 
     private static void BeginChapter(StringBuilder sb, int number, string kicker, string heading, string summary)
