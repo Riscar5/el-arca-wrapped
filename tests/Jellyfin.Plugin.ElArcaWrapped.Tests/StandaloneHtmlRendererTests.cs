@@ -277,4 +277,60 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("genre-star", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void RendersEveryGenreAndExpandableMovieDecadePostersInTheFinalStory()
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            GenreDiversityCount = 4,
+            TopGenres =
+            [
+                new GenreActivity("Drama y romance", 4, 240),
+                new GenreActivity("Ciencia ficción", 3, 180),
+                new GenreActivity("Western", 2, 95),
+                new GenreActivity("Documentales", 1, 45)
+            ],
+            MovieDecades =
+            [
+                new DecadeActivity(
+                    2020,
+                    2,
+                    110,
+                    [
+                        new DecadeMovie(
+                            "La película de prueba",
+                            2021,
+                            2,
+                            110,
+                            Guid.Parse("00000000-0000-0000-0000-000000000021"),
+                            "data:image/jpeg;base64,AA==")
+                    ])
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report);
+        var signatureStart = html.IndexOf("TU FIRMA DE VISIONADO", StringComparison.Ordinal);
+        Assert.True(signatureStart >= 0);
+        var signatureEnd = html.IndexOf("FIN DE ESTE RECORRIDO", signatureStart, StringComparison.Ordinal);
+        Assert.True(signatureEnd > signatureStart);
+        var signature = html[signatureStart..signatureEnd];
+
+        Assert.Contains("Drama y romance", signature, StringComparison.Ordinal);
+        Assert.Contains("Ciencia ficción", signature, StringComparison.Ordinal);
+        Assert.Contains("Western", signature, StringComparison.Ordinal);
+        Assert.Contains("Documentales", signature, StringComparison.Ordinal);
+        Assert.Contains("story-decade-item", signature, StringComparison.Ordinal);
+        Assert.Contains("2020s", signature, StringComparison.Ordinal);
+        Assert.Contains("La película de prueba", signature, StringComparison.Ordinal);
+        Assert.Contains("2021", signature, StringComparison.Ordinal);
+        Assert.Contains("story-decade-poster", signature, StringComparison.Ordinal);
+        Assert.Contains("data:image/jpeg;base64,AA==", signature, StringComparison.Ordinal);
+
+        // The detailed report uses the same embedded decade poster data.
+        Assert.Contains("class=\"decade-poster\"", html, StringComparison.Ordinal);
+        Assert.Contains("Las épocas de tus películas.", html, StringComparison.Ordinal);
+    }
+
+
 }
