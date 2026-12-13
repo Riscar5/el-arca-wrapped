@@ -82,7 +82,7 @@ public sealed class StandaloneHtmlRenderer
         var productLogo = GetProductLogoDataUri();
         if (productLogo is not null)
         {
-            sb.Append("<img class=\"product-logo\" alt=\"Jellyfin Wrapped\" src=\"");
+            sb.Append("<img class=\"product-logo\" alt=\"El Arca Wrapped\" src=\"");
             sb.Append(productLogo);
             sb.Append("\" />");
         }
