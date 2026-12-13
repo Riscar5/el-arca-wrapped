@@ -29,8 +29,23 @@
     <None Remove="Configuration/configPage.html" />
     <EmbeddedResource Include="Configuration/configPage.html" />
     <EmbeddedResource Include="Assets/logo-horizontal.svg" />
-    <EmbeddedResource Include="image.png">
-      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.image.png</LogicalName>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-01.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-01.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-02.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-02.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-03.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-03.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-04.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-04.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-05.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-05.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-06.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-06.b64</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets/Themes/*.css" />
     <EmbeddedResource Include="Assets/Animations/*.js" />
