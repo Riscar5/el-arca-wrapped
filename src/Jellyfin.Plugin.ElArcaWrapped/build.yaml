@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.0"
+version: "0.5.0.1"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,6 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.0 development: adds five data-driven story chapters before the complete annual report,
-  with horizontal snap navigation, progress indicators, previous/next controls, keyboard support,
-  and touch-friendly scrolling. The detailed vertical report and self-contained offline HTML remain.
+  0.5.0.1 UX iteration: makes the annual recap a full-screen horizontal story journey with the visual cover as its opening screen. Each story has its own vertical reading area, progress navigation, swipe/trackpad and keyboard controls. Removes the repeated top-level statistics strip and keeps the exhaustive report behind an explicit action. Four visual presets and offline HTML export remain supported.
