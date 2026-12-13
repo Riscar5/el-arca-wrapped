@@ -53,7 +53,7 @@ public static class WrappedStatisticsCalculator
             foreach (var genre in item.Record.Genres
                          .Where(value => !string.IsNullOrWhiteSpace(value))
                          .Select(NormalizeGenre)
-                         .Where(genre => !string.IsNullOrWhiteSpace(genre))
+                         .OfType<string>()
                          .Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 var current = genreCounts.GetValueOrDefault(genre);
