@@ -36,16 +36,16 @@ The visual presets change presentation only. They must not alter source history,
 
 ## Version 0.5.0 — interactive stories and navigation (in development)
 
-Initial implementation is underway on `feature/v0.5.0-interactive-stories`. The first slice adds five chapters from existing report data, horizontal snap navigation, progress indicators and keyboard/touch controls before the complete vertical report.
+Initial implementation is underway on `feature/v0.5.0-interactive-stories`. The initial slice added five chapters before the detailed report. User feedback identified duplicate summaries and an unclear nested navigation model; the current UX iteration turns the visual cover into the opening screen and moves the full report behind an explicit secondary action.
 
 ### Product outcome
 
-Turn the existing annual report into a guided, story-like experience without removing the detailed report or offline HTML export. The reader should be able to move through key moments of the year in a clear, cinematic sequence.
+Make the annual recap feel like an immersive, polished Spotify-Wrapped-style experience. The primary journey is a full-screen horizontal sequence: swipe or navigate laterally between stories, then scroll vertically inside the active story when it contains more detail. Avoid presenting repeated summaries in consecutive blocks. Keep the exhaustive report available as a separate, explicit secondary view and preserve offline HTML export.
 
 ### Planned experience
 
 1. **Story chapters:** Present selected highlights as individual chapters with a clear title, one main statistic or insight, supporting context and relevant artwork/visualization.
-2. **Horizontal navigation:** Use horizontal progression for the story chapters where it improves the presentation. Keep vertical scrolling for content-heavy detail areas and the complete report.
+2. **Two-axis navigation:** The main story deck moves horizontally between full-screen sections. Each section owns an independent vertical scroll area; ordinary vertical wheel/touch scrolling must not accidentally change the story. Horizontal touch/trackpad movement, Shift+wheel, keyboard arrows and visible next/previous controls all provide clear ways to move between sections.
 3. **Progress and controls:** Show the reader's position in the story and provide intuitive next/previous controls, keyboard navigation and touch/swipe support.
 4. **Data-driven motion:** Animate counters, poster reveals, chart growth and chapter transitions using values already present in the report model. No fabricated numbers or narratives.
 5. **Graceful fallbacks:** Missing artwork, empty datasets, reduced motion preferences, narrow screens and browsers with limited animation support must not block reading the report.
@@ -63,7 +63,7 @@ The exact chapter list will be driven by available data and may omit chapters wi
 - Monthly rhythm and activity timeline.
 - Personal records or closing summary.
 
-The detailed report remains available after or alongside the story, so a reader can inspect full rankings, tables, calendar and supporting metrics.
+The detailed report is not shown immediately after the story deck. It is opened deliberately from the persistent top bar and offers a clear return action. This prevents the primary viewing experience from repeating the same headline metrics in a second long report.
 
 ### Implementation sequence
 
