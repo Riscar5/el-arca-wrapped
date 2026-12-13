@@ -314,7 +314,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.True(signatureStart >= 0);
         var signatureEnd = html.IndexOf("FIN DE ESTE RECORRIDO", signatureStart, StringComparison.Ordinal);
         Assert.True(signatureEnd > signatureStart);
-        var signature = html[signatureStart..signatureEnd];
+        var signature = System.Net.WebUtility.HtmlDecode(html[signatureStart..signatureEnd]);
 
         Assert.Contains("Drama y romance", signature, StringComparison.Ordinal);
         Assert.Contains("Ciencia ficción", signature, StringComparison.Ordinal);
