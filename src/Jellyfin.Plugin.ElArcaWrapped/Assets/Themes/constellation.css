@@ -88,3 +88,15 @@ body.theme-constellation .constellation-galaxy-canvas{animation:none;mix-blend-m
 /* Performance pass: one compositor spin on the pre-rendered canvas; no second spin/filter on its wrapper. */
 body.theme-constellation .constellation-milky-way{animation:none!important;filter:none!important}
 body.theme-constellation .constellation-galaxy-canvas{animation:none;mix-blend-mode:normal;will-change:transform}
+
+/* Expandable genre affinity nodes: text-only title lists, no poster artwork. */
+body.theme-constellation .constellation-genre-details{flex:1;min-width:0}
+body.theme-constellation .constellation-genre-details>summary{display:flex;align-items:center;gap:13px;min-width:0;cursor:pointer;list-style:none;outline-offset:5px}
+body.theme-constellation .constellation-genre-details>summary::-webkit-details-marker{display:none}
+body.theme-constellation .constellation-genre-details>summary::after{content:"+";flex:0 0 auto;margin-left:auto;color:#a8e4ff;font-size:1.15rem;font-weight:800;opacity:.8}
+body.theme-constellation .constellation-genre-details[open]>summary::after{content:"−"}
+body.theme-constellation .genre-node-copy{display:block;flex:1;min-width:0}
+body.theme-constellation .genre-title-list{display:grid;gap:7px;max-height:min(38vh,320px);overflow-y:auto;margin:12px 0 4px;padding:12px 12px 12px 30px;border-left:1px solid rgba(139,210,255,.28);color:#c6dced;background:rgba(5,14,24,.34);border-radius:0 10px 10px 0;font-size:.86rem;line-height:1.45;overscroll-behavior:contain}
+body.theme-constellation .genre-title-list li{padding:1px 0}
+body.theme-constellation .genre-title-list .genre-title-empty{color:#92abc0;list-style:none;margin-left:-18px}
+@media(max-width:680px){body.theme-constellation .constellation-genre-node{padding:12px 4px}body.theme-constellation .genre-title-list{max-height:34vh;font-size:.84rem}}
