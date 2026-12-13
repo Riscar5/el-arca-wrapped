@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.5"
+version: "0.5.0.6"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.5 makes the story/report navigation work in HTML viewers without JavaScript, adds visible static ship and Milky Way fallbacks for Telegram, enlarges the Neon ship by 70% with wheel/pinch zoom, aligns the Constellation stars with the galaxy oval, restores galaxy motion, adds touch heartbeat feedback to all monthly charts and makes both Hyperloop reels rotate clockwise together.
+  0.5.0.6 removes generic Drama and Romance tags from genre statistics. Playback minutes are attributed only to the remaining descriptive genres attached to each title, preventing ubiquitous secondary metadata from dominating the genre profile.
