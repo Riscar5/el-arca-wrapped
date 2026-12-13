@@ -31,7 +31,7 @@ public sealed class StandaloneHtmlRenderer
         ThemeCompositionRenderer.AppendBackdrop(sb, selectedPreset);
         sb.Append("<main class=\"wrap\">");
         StoryHtmlRenderer.Append(sb, report, selectedPreset, safeServerLogo);
-        sb.Append("<details class=\"full-report-access\" data-full-report><summary>Ver informe detallado</summary><button class=\"story-return-button\" type=\"button\" data-story-back>← Volver a las historias</button><section class=\"full-report\" id=\"full-report\" aria-labelledby=\"full-report-title\"><div class=\"full-report-heading\"><p class=\"kicker\">INFORME COMPLETO</p><h2 id=\"full-report-title\">Todos los detalles de tu año.</h2><p class=\"muted\">Consulta las estadísticas, el calendario y las clasificaciones completas.</p></div>");
+        sb.Append("<details open class=\"full-report-access\" data-full-report><summary>Ver informe detallado</summary><a class=\"story-return-button\" href=\"#story-experience\" data-story-back>← Volver a las historias</a><section class=\"full-report\" id=\"full-report\" aria-labelledby=\"full-report-title\"><div class=\"full-report-heading\"><p class=\"kicker\">INFORME COMPLETO</p><h2 id=\"full-report-title\">Todos los detalles de tu año.</h2><p class=\"muted\">Consulta las estadísticas, el calendario y las clasificaciones completas.</p></div>");
         RenderProfile(sb, stats.ViewingProfile);
         RenderFormatSplit(sb, stats);
         sb.Append("<section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart theme-monthly-chart\">");
@@ -103,6 +103,7 @@ public sealed class StandaloneHtmlRenderer
     {
         var sb = new StringBuilder();
         AppendMotionResource(sb, "StoryNavigation.js");
+        AppendMotionResource(sb, "MonthlyChartInteraction.js");
         AppendMotionResource(sb, "MotionVisibility.js");
         if (preset == "constellation")
         {
@@ -624,7 +625,15 @@ public sealed class StandaloneHtmlRenderer
       @keyframes month-heartbeat-dot{0%,100%{transform:scale(1)}15%{transform:scale(1.28)}29%{transform:scale(1)}46%{transform:scale(1.16)}63%{transform:scale(1)}}
       @keyframes month-heartbeat-ring{0%,100%{stroke-opacity:0;transform:scale(.88)}15%{stroke-opacity:.72;transform:scale(1.16)}29%{stroke-opacity:.18;transform:scale(1.04)}46%{stroke-opacity:.48;transform:scale(1.12)}63%{stroke-opacity:0;transform:scale(1)}}
       .radial-month-item .radial-month-line,.radial-month-item .radial-month-point,.constellation-month-item .constellation-month-star,.constellation-month-item .constellation-month-focus{transform-box:fill-box;transform-origin:center}
-      @media(prefers-reduced-motion:reduce){.stat,.tile,.rankrow,.decade-item{transition-duration:.01ms!important}.hero{animation:none!important}.hero-year-row,.hero h1{transform:none!important;transition:none!important;will-change:auto!important}.barwrap:hover .bar,.barwrap:focus-visible .bar,.radial-month-item:hover .radial-month-line,.radial-month-item:focus-visible .radial-month-line,.radial-month-item:hover .radial-month-point,.radial-month-item:focus-visible .radial-month-point,.constellation-month-item:hover .constellation-month-star,.constellation-month-item:focus-visible .constellation-month-star,.constellation-month-item:hover .constellation-month-focus,.constellation-month-item:focus-visible .constellation-month-focus,.wave-month-item:hover .wave-bar,.wave-month-item:focus-visible .wave-bar{animation:none!important;transform:none!important;filter:none!important}}
+      .bars .barwrap:is(:active,.month-touch-active) .bar,
+      .monthly-waveform .wave-month-item:is(:active,.month-touch-active) .wave-bar{animation:month-heartbeat .82s ease-out;filter:brightness(1.17) drop-shadow(0 0 8px currentColor);transform-origin:center bottom}
+      .monthly-radial .radial-month-item:is(:active,.month-touch-active) .radial-month-line{animation:month-heartbeat-stroke .82s ease-out}
+      .monthly-radial .radial-month-item:is(:active,.month-touch-active) .radial-month-point,
+      .monthly-constellation .constellation-month-item:is(:active,.month-touch-active) .constellation-month-star{animation:month-heartbeat-dot .82s ease-out}
+      .monthly-constellation .constellation-month-item:is(:active,.month-touch-active) .constellation-month-focus{animation:month-heartbeat-ring .82s ease-out}
+      [data-month-item]{-webkit-tap-highlight-color:transparent;outline-offset:4px}
+
+      @media(prefers-reduced-motion:reduce){.stat,.tile,.rankrow,.decade-item{transition-duration:.01ms!important}.hero{animation:none!important}.hero-year-row,.hero h1{transform:none!important;transition:none!important;will-change:auto!important}.barwrap:hover .bar,.barwrap:focus-visible .bar,.barwrap:active .bar,.barwrap.month-touch-active .bar,.radial-month-item:hover .radial-month-line,.radial-month-item:focus-visible .radial-month-line,.radial-month-item:active .radial-month-line,.radial-month-item.month-touch-active .radial-month-line,.radial-month-item:hover .radial-month-point,.radial-month-item:focus-visible .radial-month-point,.radial-month-item:active .radial-month-point,.radial-month-item.month-touch-active .radial-month-point,.constellation-month-item:hover .constellation-month-star,.constellation-month-item:focus-visible .constellation-month-star,.constellation-month-item:active .constellation-month-star,.constellation-month-item.month-touch-active .constellation-month-star,.constellation-month-item:hover .constellation-month-focus,.constellation-month-item:focus-visible .constellation-month-focus,.constellation-month-item:active .constellation-month-focus,.constellation-month-item.month-touch-active .constellation-month-focus,.wave-month-item:hover .wave-bar,.wave-month-item:focus-visible .wave-bar,.wave-month-item:active .wave-bar,.wave-month-item.month-touch-active .wave-bar{animation:none!important;transform:none!important;filter:none!important}}
       """;
 
     private const string Css = """

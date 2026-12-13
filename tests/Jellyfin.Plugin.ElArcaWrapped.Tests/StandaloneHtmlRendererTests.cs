@@ -392,4 +392,41 @@ public sealed class StandaloneHtmlRendererTests
     }
 
 
+    [Fact]
+    public void EmbeddedViewerGetsNativeNavigationAndStaticHeroFallbacks()
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            MonthlyActivity =
+            [
+                new MonthlyActivity(1, 2, 60),
+                new MonthlyActivity(2, 1, 30)
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var neonHtml = new StandaloneHtmlRenderer().Render(report, preset: "neon");
+        Assert.Contains("<details open class=\"full-report-access\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("<a class=\"story-report-button\" href=\"#full-report\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("href=\"#story-experience\" data-story-back", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"story-cover\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("<svg class=\"neon-ship-fallback\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("let zoom = 1.7", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("canvas.addEventListener('wheel'", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("pinchStart.zoom * (distance / pinchStart.distance)", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("data-month-item", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("month-touch-active", neonHtml, StringComparison.Ordinal);
+
+        var constellationHtml = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
+        Assert.Contains("<svg class=\"constellation-galaxy-fallback\"", constellationHtml, StringComparison.Ordinal);
+        Assert.Contains("Math.sin(angle) * radius * squashY", constellationHtml, StringComparison.Ordinal);
+        Assert.Contains("galaxy-caption", constellationHtml, StringComparison.Ordinal);
+
+        var hyperloopHtml = new StandaloneHtmlRenderer().Render(report, preset: "hyperloop");
+        Assert.Contains("wave-month-label", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("<details open class=\"full-report-access\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains(".cassette-reel-left,body.theme-hyperloop .cassette-reel-right{animation-direction:normal!important}", hyperloopHtml, StringComparison.Ordinal);
+    }
+
+
 }

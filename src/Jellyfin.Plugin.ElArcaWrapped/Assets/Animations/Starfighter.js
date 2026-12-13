@@ -11,8 +11,11 @@
   let dpr = 1;
   let yaw = 0.62;
   let pitch = 0.24;
+  let zoom = 1.7; // 70% larger than the original default ship scale.
   let dragging = false;
   let activePointerId = null;
+  const activePointers = new Map();
+  let pinchStart = null;
   let lastX = 0;
   let lastY = 0;
   let lastFrame = performance.now();
@@ -29,6 +32,8 @@
 
   const AUTO_ROTATION_SPEED = 0.42;
   const TARGET_FPS = 30;
+  const MIN_ZOOM = 0.65;
+  const MAX_ZOOM = 3.2;
   const MIN_FRAME_INTERVAL = 1000 / TARGET_FPS;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const vertices = [];
@@ -129,11 +134,35 @@
   }
 
   resize();
+  stage.classList.add('is-enhanced');
   window.addEventListener('resize', resize, { passive: true });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(stage);
 
+  const pointerDistance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    const scale = event.deltaMode === 1 ? .075 : .00125;
+    zoom = clamp(zoom * Math.exp(-event.deltaY * scale), MIN_ZOOM, MAX_ZOOM);
+  }, { passive: false });
+
   canvas.addEventListener('pointerdown', (event) => {
     event.preventDefault();
+    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+
+    if (activePointers.size >= 2) {
+      const points = Array.from(activePointers.values()).slice(0, 2);
+      dragging = false;
+      activePointerId = null;
+      pinchStart = {
+        distance: Math.max(1, pointerDistance(points[0], points[1])),
+        zoom
+      };
+      canvas.style.cursor = 'zoom-in';
+      return;
+    }
+
     dragging = true;
     activePointerId = event.pointerId;
     lastX = event.clientX;
@@ -141,10 +170,19 @@
     yawVelocity = 0;
     pitchVelocity = 0;
     canvas.style.cursor = 'grabbing';
-    try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
   });
 
   canvas.addEventListener('pointermove', (event) => {
+    if (!activePointers.has(event.pointerId)) return;
+    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pinchStart && activePointers.size >= 2) {
+      const points = Array.from(activePointers.values()).slice(0, 2);
+      const distance = Math.max(1, pointerDistance(points[0], points[1]));
+      zoom = clamp(pinchStart.zoom * (distance / pinchStart.distance), MIN_ZOOM, MAX_ZOOM);
+      return;
+    }
+
     if (!dragging || event.pointerId !== activePointerId) return;
     const dx = event.clientX - lastX;
     const dy = event.clientY - lastY;
@@ -157,18 +195,31 @@
   });
 
   const release = (event) => {
+    if (event) {
+      activePointers.delete(event.pointerId);
+      if (canvas.hasPointerCapture?.(event.pointerId)) {
+        try { canvas.releasePointerCapture(event.pointerId); } catch (_) {}
+      }
+    }
+
+    if (pinchStart) {
+      pinchStart = null;
+      dragging = false;
+      activePointerId = null;
+      canvas.style.cursor = 'grab';
+      return;
+    }
+
     if (!dragging || (event && event.pointerId !== activePointerId)) return;
     dragging = false;
-    const pointerId = activePointerId;
     activePointerId = null;
     canvas.style.cursor = 'grab';
-    if (event && canvas.hasPointerCapture?.(pointerId)) {
-      try { canvas.releasePointerCapture(pointerId); } catch (_) {}
-    }
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
-  canvas.addEventListener('lostpointercapture', () => {
+  canvas.addEventListener('lostpointercapture', (event) => {
+    activePointers.delete(event.pointerId);
+    pinchStart = null;
     dragging = false;
     activePointerId = null;
     canvas.style.cursor = 'grab';
@@ -187,7 +238,7 @@
     const ry = y * cosPitch - rz * sinPitch;
     const depth = 6.3 + y * sinPitch + rz * cosPitch;
     if (depth <= .45) return null;
-    const scale = Math.min(width, height) * .58 / depth;
+    const scale = Math.min(width, height) * .58 * zoom / depth;
     return { x: width / 2 + rx * scale, y: height / 2 - ry * scale };
   }
 

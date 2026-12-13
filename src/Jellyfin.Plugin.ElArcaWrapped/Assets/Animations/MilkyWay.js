@@ -77,9 +77,11 @@
 
     ctx.fillStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha.toFixed(2) + ')';
     ctx.beginPath();
-    ctx.arc(Math.cos(angle) * radius, Math.sin(angle) * radius, size, 0, Math.PI * 2);
+    ctx.arc(Math.cos(angle) * radius, Math.sin(angle) * radius * squashY, size, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  stage.classList.add('is-enhanced');
 
   // A single compositor animation keeps the established automatic spin.
   const rotationDuration = 15000;

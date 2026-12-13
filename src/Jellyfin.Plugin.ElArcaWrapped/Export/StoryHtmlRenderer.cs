@@ -18,15 +18,15 @@ internal static class StoryHtmlRenderer
         var stats = report.Statistics;
         const int chapterCount = 6;
 
-        sb.Append("<section class=\"story-experience\" data-story-experience aria-label=\"El Arca Wrapped interactivo\">");
+        sb.Append("<section id=\"story-experience\" class=\"story-experience\" data-story-experience aria-label=\"El Arca Wrapped interactivo\">");
         sb.Append("<div class=\"story-topbar\">");
         sb.Append("<div class=\"story-brand\"><span>EL ARCA</span><strong>WRAPPED</strong></div>");
         sb.Append("<div class=\"story-current\"><span>ESTÁS VIENDO</span><strong data-story-current>Tu año en imágenes</strong></div>");
-        sb.Append("<button class=\"story-report-button\" type=\"button\" data-story-open-report>Ver datos completos <span aria-hidden=\"true\">↗</span></button>");
+        sb.Append("<a class=\"story-report-button\" href=\"#full-report\" data-story-open-report>Ver datos completos <span aria-hidden=\"true\">↗</span></a>");
         sb.Append("</div>");
 
         sb.Append("<div class=\"story-stage\"><div class=\"story-track\" data-story-track role=\"region\" aria-roledescription=\"historia interactiva\" aria-label=\"Desliza horizontalmente para cambiar de sección\" tabindex=\"0\">");
-        sb.Append("<section class=\"story-chapter story-cover\" data-story-chapter data-story-title=\"Tu año en imágenes\" role=\"group\" aria-roledescription=\"portada\" aria-label=\"Portada del Wrapped\"><div class=\"story-chapter-scroll story-cover-scroll\" data-story-scroll tabindex=\"0\" aria-label=\"Desplázate verticalmente por la portada\">");
+        sb.Append("<section id=\"story-cover\" class=\"story-chapter story-cover\" data-story-chapter data-story-title=\"Tu año en imágenes\" role=\"group\" aria-roledescription=\"portada\" aria-label=\"Portada del Wrapped\"><div class=\"story-chapter-scroll story-cover-scroll\" data-story-scroll tabindex=\"0\" aria-label=\"Desplázate verticalmente por la portada\">");
         ThemeCompositionRenderer.AppendHeaderAndHero(sb, report, serverLogoDataUri, preset);
         sb.Append("</div></section>");
 
@@ -211,7 +211,7 @@ internal static class StoryHtmlRenderer
         }
 
         AppendSignatureDecades(sb, stats.MovieDecades);
-        sb.Append("<div class=\"story-ending\"><span>FIN DE ESTE RECORRIDO</span><strong>Tu próxima historia empieza cuando le das al play.</strong><button class=\"story-restart-button\" type=\"button\" data-story-restart>Volver a la portada <span aria-hidden=\"true\">↺</span></button></div>");
+        sb.Append("<div class=\"story-ending\"><span>FIN DE ESTE RECORRIDO</span><strong>Tu próxima historia empieza cuando le das al play.</strong><a class=\"story-restart-button\" href=\"#story-cover\" data-story-restart>Volver a la portada <span aria-hidden=\"true\">↺</span></a></div>");
         EndChapter(sb);
     }
 

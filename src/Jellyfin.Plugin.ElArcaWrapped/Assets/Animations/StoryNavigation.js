@@ -204,16 +204,22 @@
     goTo(0);
   }
 
-  restartButtons.forEach((button) => button.addEventListener('click', () => goTo(0)));
-  openReport?.addEventListener('click', showFullReport);
-  returnToStory?.addEventListener('click', showStory);
-  reportDetails?.addEventListener('toggle', () => {
-    if (reportDetails.open) {
-      document.body.classList.remove('story-ready');
-      document.body.classList.add('story-report-mode');
-    }
+  restartButtons.forEach((button) => button.addEventListener('click', (event) => {
+    event.preventDefault();
+    goTo(0);
+  }));
+  openReport?.addEventListener('click', (event) => {
+    event.preventDefault();
+    showFullReport();
+  });
+  returnToStory?.addEventListener('click', (event) => {
+    event.preventDefault();
+    showStory();
   });
 
+  // In the HTML-only fallback the report starts open. Once this script is
+  // available, take control and return to the immersive story presentation.
+  if (reportDetails) reportDetails.open = false;
   if (controls) controls.hidden = false;
   document.body.classList.add('story-ready');
   update();

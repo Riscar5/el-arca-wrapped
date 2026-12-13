@@ -38,6 +38,8 @@ The visual presets change presentation only. They must not alter source history,
 
 The 0.5.0.4 validation iteration keeps the catalogue PNG unchanged and uses a compact transparent WebP rendition of the supplied logo for the standalone HTML footer. Monthly activity chart marks receive a small double-beat hover/focus response across Neon bars, Aura radial segments, Constellation points and Hyperloop waveform bars; the effect is hover-only and disabled for reduced-motion preferences.
 
+The 0.5.0.5 validation iteration adds progressive-enhancement links and an initially open native details fallback for embedded HTML viewers, plus static SVG ship/Milky Way fallbacks if inline scripts are blocked. The Neon canvas ship starts 70% larger and supports mouse-wheel zoom and two-pointer pinch. Constellation's star distribution now shares the galaxy glow's elliptical squash and the fallback Milky Way rotates in CSS. Touch taps trigger the same short monthly chart heartbeat in every theme, and both Hyperloop cassette reels rotate clockwise together.
+
 The 0.5.0.3 validation iteration restores the complete genre list and expandable movie-decade galleries with compact embedded artwork in the final story. Subtle entrance, bar-fill and hover effects use CSS transforms and opacity only and respect reduced-motion preferences.
 
 Initial implementation is underway on `feature/v0.5.0-interactive-stories`. The initial slice added five chapters before the detailed report. User feedback identified duplicate summaries and an unclear nested navigation model; the current UX iteration turns the visual cover into the opening screen and moves the full report behind an explicit secondary action.

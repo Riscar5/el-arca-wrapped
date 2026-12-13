@@ -143,7 +143,35 @@ internal static class ThemeCompositionRenderer
                 break;
 
             case "constellation":
-                sb.Append("<section class=\"hero hero-constellation\"><div class=\"constellation-galaxy-stage constellation-milky-way\" aria-hidden=\"true\"><canvas class=\"constellation-galaxy-canvas\" width=\"640\" height=\"640\"></canvas><span class=\"galaxy-caption\">UN UNIVERSO EN MOVIMIENTO</span></div><div class=\"constellation-hero-copy\"><p class=\"eyebrow\">ATLAS PERSONAL DE VISIONADO</p><div class=\"hero-year-row\"><div class=\"year\">");
+                sb.Append("<section class=\"hero hero-constellation\"><div class="constellation-galaxy-stage constellation-milky-way" aria-hidden="true">
+                  <svg class="constellation-galaxy-fallback" viewBox="0 0 640 640" focusable="false">
+                    <defs>
+                      <radialGradient id="galaxyFallbackGlow"><stop stop-color="#f8f2dc" stop-opacity=".96"/><stop offset=".22" stop-color="#c5eaff" stop-opacity=".55"/><stop offset=".55" stop-color="#62b7ed" stop-opacity=".2"/><stop offset="1" stop-color="#173a64" stop-opacity="0"/></radialGradient>
+                      <linearGradient id="galaxyFallbackArm"><stop stop-color="#c9efff" stop-opacity="0"/><stop offset=".52" stop-color="#c9efff" stop-opacity=".55"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient>
+                    </defs>
+                    <g transform="translate(320 320) scale(1 .42)">
+                      <circle r="292" fill="url(#galaxyFallbackGlow)"/>
+                      <circle r="132" fill="url(#galaxyFallbackGlow)" opacity=".8"/>
+                      <g fill="none" stroke="url(#galaxyFallbackArm)" stroke-width="15" stroke-linecap="round">
+                        <path d="M0 0 C75 -48 104 -130 210 -130 S318 -48 274 30 S115 90 44 34"/>
+                        <path d="M0 0 C-72 45 -122 128 -226 100 S-307 -10 -248 -72 S-120 -95 -38 -28"/>
+                        <path d="M0 0 C-58 -65 -100 -153 -44 -229 S118 -285 190 -220"/>
+                        <path d="M0 0 C55 68 139 131 231 78 S292 -72 224 -112"/>
+                      </g>
+                      <g fill="#e7f7ff">
+                        <circle cx="-226" cy="100" r="3.4"/><circle cx="-198" cy="-132" r="2.4"/><circle cx="-160" cy="194" r="2.2"/>
+                        <circle cx="-117" cy="-232" r="3.1"/><circle cx="-74" cy="160" r="2.4"/><circle cx="-26" cy="-274" r="2.8"/>
+                        <circle cx="48" cy="244" r="2.6"/><circle cx="82" cy="-192" r="3.2"/><circle cx="138" cy="174" r="2.1"/>
+                        <circle cx="188" cy="-154" r="3.1"/><circle cx="218" cy="76" r="2.6"/><circle cx="255" cy="-34" r="2.2"/>
+                        <circle cx="290" cy="50" r="2.8"/><circle cx="148" cy="-278" r="2.1"/><circle cx="-286" cy="-18" r="2.2"/>
+                        <circle cx="-12" cy="88" r="1.8"/><circle cx="21" cy="-92" r="2.1"/><circle cx="-94" cy="18" r="1.8"/>
+                        <circle cx="105" cy="25" r="1.8"/><circle cx="40" cy="202" r="2.1"/><circle cx="-178" cy="-56" r="2.3"/>
+                      </g>
+                    </g>
+                  </svg>
+                  <canvas class="constellation-galaxy-canvas" width="640" height="640"></canvas>
+                  <span class="galaxy-caption">UN UNIVERSO EN MOVIMIENTO</span>
+                </div><div class=\"constellation-hero-copy\"><p class=\"eyebrow\">ATLAS PERSONAL DE VISIONADO</p><div class=\"hero-year-row\"><div class=\"year\">");
                 sb.Append(year);
                 sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
@@ -220,6 +248,24 @@ internal static class ThemeCompositionRenderer
                     </div></div>
                     <div class="neon-hero-ship" aria-hidden="true">
                       <div class="neon-ship-stage">
+                        <svg class="neon-ship-fallback" viewBox="0 0 640 480" focusable="false" aria-hidden="true">
+                          <defs>
+                            <linearGradient id="fallbackShipLine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4ffff"/><stop offset=".48" stop-color="#63f4ff"/><stop offset="1" stop-color="#ff4db8"/></linearGradient>
+                            <radialGradient id="fallbackShipEngine"><stop stop-color="#fff"/><stop offset=".35" stop-color="#63f4ff" stop-opacity=".9"/><stop offset="1" stop-color="#63f4ff" stop-opacity="0"/></radialGradient>
+                          </defs>
+                          <g fill="none" stroke="url(#fallbackShipLine)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+                            <path d="M320 38 L365 188 L548 306 L480 347 L374 298 L320 438 L266 298 L160 347 L92 306 L275 188 Z"/>
+                            <path d="M320 38 L320 438 M275 188 L365 188 M266 298 L374 298"/>
+                            <path d="M275 188 L220 286 L144 318 M365 188 L420 286 L496 318"/>
+                            <path d="M220 286 L266 298 M420 286 L374 298"/>
+                            <path d="M293 152 L320 92 L347 152 L338 205 L302 205 Z"/>
+                            <path d="M293 152 L247 232 L275 256 M347 152 L393 232 L365 256"/>
+                            <path d="M266 298 L235 370 L276 350 M374 298 L405 370 L364 350"/>
+                            <path d="M160 347 L118 374 L92 306 M480 347 L522 374 L548 306"/>
+                          </g>
+                          <ellipse class="ship-engine-glow" cx="320" cy="396" rx="33" ry="25" fill="url(#fallbackShipEngine)"/>
+                          <g fill="#d9fbff"><circle cx="320" cy="39" r="5"/><circle cx="160" cy="347" r="4"/><circle cx="480" cy="347" r="4"/></g>
+                        </svg>
                         <canvas class="neon-ship-canvas"></canvas>
                       </div>
                     </div>
@@ -307,7 +353,7 @@ internal static class ThemeCompositionRenderer
         foreach (var month in months)
         {
             var height = Math.Clamp(month.MinutesWatched / maximum * 100, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
-            sb.Append("<div class=\"barwrap\" tabindex=\"0\" role=\"img\" aria-label=\"");
+            sb.Append("<div class=\"barwrap\" data-month-item tabindex=\"0\" role=\"img\" aria-label=\"");
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(month.Month), Math.Round(month.MinutesWatched)));
             sb.Append("\"><div class=\"bar\" style=\"height:");
             sb.Append(height);
@@ -336,7 +382,7 @@ internal static class ThemeCompositionRenderer
             var y2 = 166 + Math.Sin(angle) * radius;
             var labelX = center + Math.Cos(angle) * 158;
             var labelY = 166 + Math.Sin(angle) * 158 + 4;
-            sb.Append("<g class=\"radial-month-item\" tabindex=\"0\" aria-label=\"");
+            sb.Append("<g class=\"radial-month-item\" data-month-item tabindex=\"0\" aria-label=\"");
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(months[index].Month), Math.Round(months[index].MinutesWatched)));
             sb.Append("\"><line class=\"radial-month-line\" x1=\""); sb.Append(N(x1)); sb.Append("\" y1=\""); sb.Append(N(y1));
             sb.Append("\" x2=\""); sb.Append(N(x2)); sb.Append("\" y2=\""); sb.Append(N(y2));
@@ -367,7 +413,7 @@ internal static class ThemeCompositionRenderer
         for (var index = 0; index < coordinates.Count; index++)
         {
             var point = coordinates[index];
-            sb.Append("<g class=\"constellation-month-item\" tabindex=\"0\" aria-label=\"");
+            sb.Append("<g class=\"constellation-month-item\" data-month-item tabindex=\"0\" aria-label=\"");
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(months[index].Month), Math.Round(months[index].MinutesWatched)));
             sb.Append("\"><circle class=\"constellation-month-glow\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius * 2.8)); sb.Append("\" fill=\"#8acbf3\" opacity=\".17\" filter=\"url(#constellationGlow)\"/>");
             sb.Append("<circle class=\"constellation-month-star\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius)); sb.Append("\" fill=\"#d9f3ff\" stroke=\"#7fc9f4\" stroke-width=\"2\"/>");
@@ -388,7 +434,7 @@ internal static class ThemeCompositionRenderer
             var x = 30 + (index * step);
             var width = Math.Max(12, step * .56);
             var y = 210 - height;
-            sb.Append("<g class=\"wave-month-item\" tabindex=\"0\" aria-label=\"");
+            sb.Append("<g class=\"wave-month-item\" data-month-item tabindex=\"0\" aria-label=\"");
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(months[index].Month), Math.Round(months[index].MinutesWatched)));
             sb.Append("\"><rect class=\"wave-bar\" x=\""); sb.Append(N(x)); sb.Append("\" y=\""); sb.Append(N(y));
             sb.Append("\" width=\""); sb.Append(N(width)); sb.Append("\" height=\""); sb.Append(N(height));

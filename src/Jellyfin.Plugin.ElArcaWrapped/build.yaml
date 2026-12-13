@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.4"
+version: "0.5.0.5"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.4 replaces the black-background footer art with a compact transparent WebP rendition of the supplied El Arca Wrapped logo and adds a restrained heartbeat hover highlight to the active month in all four monthly chart styles. Retains all 0.5.0.3 genre, decade poster, navigation and reduced-motion improvements.
+  0.5.0.5 makes the story/report navigation work in HTML viewers without JavaScript, adds visible static ship and Milky Way fallbacks for Telegram, enlarges the Neon ship by 70% with wheel/pinch zoom, aligns the Constellation stars with the galaxy oval, restores galaxy motion, adds touch heartbeat feedback to all monthly charts and makes both Hyperloop reels rotate clockwise together.
