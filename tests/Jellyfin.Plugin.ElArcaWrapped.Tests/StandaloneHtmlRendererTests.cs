@@ -257,26 +257,45 @@ public sealed class StandaloneHtmlRendererTests
     }
 
     [Fact]
-    public void RendersConstellationGenreMapFromActualGenreActivity()
+    public void RendersConstellationGenreMapWithExpandableTextOnlyTitleLists()
     {
-        var record = new PlaybackRecord
+        var movie = new PlaybackRecord
         {
-            UserId = "u1", ItemId = "movie1", ItemName = "Film", ItemType = "Movie",
+            UserId = "u1", ItemId = "movie1", ItemName = "Film de prueba", ItemType = "Movie",
             StartedAtUtc = new DateTimeOffset(2026, 2, 1, 20, 0, 0, TimeSpan.Zero),
             EndedAtUtc = new DateTimeOffset(2026, 2, 1, 21, 0, 0, TimeSpan.Zero),
             RuntimeTicks = TimeSpan.FromHours(1).Ticks, WatchedTicks = TimeSpan.FromHours(1).Ticks,
             PlayedToCompletion = true, ProductionYear = 2024, Genres = ["Western"]
         };
+        var episode = new PlaybackRecord
+        {
+            UserId = "u1", ItemId = "episode1", ItemName = "Capítulo piloto", ItemType = "Episode",
+            SeriesId = "series1", SeriesName = "Serie de prueba",
+            StartedAtUtc = new DateTimeOffset(2026, 3, 1, 20, 0, 0, TimeSpan.Zero),
+            EndedAtUtc = new DateTimeOffset(2026, 3, 1, 21, 0, 0, TimeSpan.Zero),
+            RuntimeTicks = TimeSpan.FromHours(1).Ticks, WatchedTicks = TimeSpan.FromHours(1).Ticks,
+            PlayedToCompletion = true, Genres = ["Western"]
+        };
         var report = WrappedReportDataFactory.Create(
-            WrappedStatisticsCalculator.Calculate([record], "u1", 2026),
+            WrappedStatisticsCalculator.Calculate([movie, episode], "u1", 2026),
             "User",
             DateTimeOffset.UtcNow);
 
         var html = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
 
         Assert.Contains("constellation-genre-map", html, StringComparison.Ordinal);
-        Assert.Contains("Western", html, StringComparison.Ordinal);
         Assert.Contains("genre-star", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"constellation-genre-details\"", html, StringComparison.Ordinal);
+        Assert.Contains("<ul class=\"genre-title-list\">", html, StringComparison.Ordinal);
+        Assert.Contains("<li>Film de prueba</li>", html, StringComparison.Ordinal);
+        Assert.Contains("<li>Serie de prueba</li>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<li>Capítulo piloto</li>", html, StringComparison.Ordinal);
+
+        var titleListStart = html.IndexOf("<ul class=\"genre-title-list\">", StringComparison.Ordinal);
+        var titleListEnd = html.IndexOf("</ul>", titleListStart, StringComparison.Ordinal);
+        Assert.True(titleListEnd > titleListStart);
+        var titleList = html[titleListStart..titleListEnd];
+        Assert.DoesNotContain("<img", titleList, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
