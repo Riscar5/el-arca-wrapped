@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.2"
+version: "0.5.0.3"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.2 UX refinement: adds mouse drag and horizontal trackpad navigation while preserving vertical reading inside each story, with native touch swipe on mobile. Replaces the old footer SVG with the current embedded PNG brand logo and updates the footer text to “Generated with El Arca Wrapped. All rights reserved 2027.”
+  0.5.0.3 restores every detected genre in the final story, adds expandable movie-decade galleries with compact embedded posters, and introduces lightweight chapter, genre-bar and poster motion that respects reduced-motion settings. Retains desktop mouse and mobile touch navigation and the current PNG footer branding.
