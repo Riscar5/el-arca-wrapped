@@ -143,39 +143,52 @@ internal static class ThemeCompositionRenderer
                 break;
 
             case "constellation":
-                sb.Append("<section class=\"hero hero-constellation\"><div class="constellation-galaxy-stage constellation-milky-way" aria-hidden="true">
-                  <svg class="constellation-galaxy-fallback" viewBox="0 0 640 640" focusable="false">
-                    <defs>
-                      <radialGradient id="galaxyFallbackGlow"><stop stop-color="#f8f2dc" stop-opacity=".96"/><stop offset=".22" stop-color="#c5eaff" stop-opacity=".55"/><stop offset=".55" stop-color="#62b7ed" stop-opacity=".2"/><stop offset="1" stop-color="#173a64" stop-opacity="0"/></radialGradient>
-                      <linearGradient id="galaxyFallbackArm"><stop stop-color="#c9efff" stop-opacity="0"/><stop offset=".52" stop-color="#c9efff" stop-opacity=".55"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient>
-                    </defs>
-                    <g transform="translate(320 320) scale(1 .42)">
-                      <circle r="292" fill="url(#galaxyFallbackGlow)"/>
-                      <circle r="132" fill="url(#galaxyFallbackGlow)" opacity=".8"/>
-                      <g fill="none" stroke="url(#galaxyFallbackArm)" stroke-width="15" stroke-linecap="round">
-                        <path d="M0 0 C75 -48 104 -130 210 -130 S318 -48 274 30 S115 90 44 34"/>
-                        <path d="M0 0 C-72 45 -122 128 -226 100 S-307 -10 -248 -72 S-120 -95 -38 -28"/>
-                        <path d="M0 0 C-58 -65 -100 -153 -44 -229 S118 -285 190 -220"/>
-                        <path d="M0 0 C55 68 139 131 231 78 S292 -72 224 -112"/>
-                      </g>
-                      <g fill="#e7f7ff">
-                        <circle cx="-226" cy="100" r="3.4"/><circle cx="-198" cy="-132" r="2.4"/><circle cx="-160" cy="194" r="2.2"/>
-                        <circle cx="-117" cy="-232" r="3.1"/><circle cx="-74" cy="160" r="2.4"/><circle cx="-26" cy="-274" r="2.8"/>
-                        <circle cx="48" cy="244" r="2.6"/><circle cx="82" cy="-192" r="3.2"/><circle cx="138" cy="174" r="2.1"/>
-                        <circle cx="188" cy="-154" r="3.1"/><circle cx="218" cy="76" r="2.6"/><circle cx="255" cy="-34" r="2.2"/>
-                        <circle cx="290" cy="50" r="2.8"/><circle cx="148" cy="-278" r="2.1"/><circle cx="-286" cy="-18" r="2.2"/>
-                        <circle cx="-12" cy="88" r="1.8"/><circle cx="21" cy="-92" r="2.1"/><circle cx="-94" cy="18" r="1.8"/>
-                        <circle cx="105" cy="25" r="1.8"/><circle cx="40" cy="202" r="2.1"/><circle cx="-178" cy="-56" r="2.3"/>
-                      </g>
-                    </g>
-                  </svg>
-                  <canvas class="constellation-galaxy-canvas" width="640" height="640"></canvas>
-                  <span class="galaxy-caption">UN UNIVERSO EN MOVIMIENTO</span>
-                </div><div class=\"constellation-hero-copy\"><p class=\"eyebrow\">ATLAS PERSONAL DE VISIONADO</p><div class=\"hero-year-row\"><div class=\"year\">");
+                sb.Append("""
+                    <section class="hero hero-constellation">
+                      <div class="constellation-galaxy-stage constellation-milky-way" aria-hidden="true">
+                        <svg class="constellation-galaxy-fallback" viewBox="0 0 640 640" focusable="false">
+                          <defs>
+                            <radialGradient id="galaxyFallbackGlow"><stop stop-color="#f8f2dc" stop-opacity=".96"/><stop offset=".22" stop-color="#c5eaff" stop-opacity=".55"/><stop offset=".55" stop-color="#62b7ed" stop-opacity=".2"/><stop offset="1" stop-color="#173a64" stop-opacity="0"/></radialGradient>
+                            <linearGradient id="galaxyFallbackArm"><stop stop-color="#c9efff" stop-opacity="0"/><stop offset=".52" stop-color="#c9efff" stop-opacity=".55"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient>
+                          </defs>
+                          <g transform="translate(320 320) scale(1 .42)">
+                            <circle r="292" fill="url(#galaxyFallbackGlow)"/>
+                            <circle r="132" fill="url(#galaxyFallbackGlow)" opacity=".8"/>
+                            <g fill="none" stroke="url(#galaxyFallbackArm)" stroke-width="15" stroke-linecap="round">
+                              <path d="M0 0 C75 -48 104 -130 210 -130 S318 -48 274 30 S115 90 44 34"/>
+                              <path d="M0 0 C-72 45 -122 128 -226 100 S-307 -10 -248 -72 S-120 -95 -38 -28"/>
+                              <path d="M0 0 C-58 -65 -100 -153 -44 -229 S118 -285 190 -220"/>
+                              <path d="M0 0 C55 68 139 131 231 78 S292 -72 224 -112"/>
+                            </g>
+                            <g fill="#e7f7ff">
+                              <circle cx="-226" cy="100" r="3.4"/><circle cx="-198" cy="-132" r="2.4"/><circle cx="-160" cy="194" r="2.2"/>
+                              <circle cx="-117" cy="-232" r="3.1"/><circle cx="-74" cy="160" r="2.4"/><circle cx="-26" cy="-274" r="2.8"/>
+                              <circle cx="48" cy="244" r="2.6"/><circle cx="82" cy="-192" r="3.2"/><circle cx="138" cy="174" r="2.1"/>
+                              <circle cx="188" cy="-154" r="3.1"/><circle cx="218" cy="76" r="2.6"/><circle cx="255" cy="-34" r="2.2"/>
+                              <circle cx="290" cy="50" r="2.8"/><circle cx="148" cy="-278" r="2.1"/><circle cx="-286" cy="-18" r="2.2"/>
+                              <circle cx="-12" cy="88" r="1.8"/><circle cx="21" cy="-92" r="2.1"/><circle cx="-94" cy="18" r="1.8"/>
+                              <circle cx="105" cy="25" r="1.8"/><circle cx="40" cy="202" r="2.1"/><circle cx="-178" cy="-56" r="2.3"/>
+                            </g>
+                          </g>
+                        </svg>
+                        <canvas class="constellation-galaxy-canvas" width="640" height="640"></canvas>
+                        <span class="galaxy-caption">UN UNIVERSO EN MOVIMIENTO</span>
+                      </div>
+                      <div class="constellation-hero-copy">
+                        <p class="eyebrow">ATLAS PERSONAL DE VISIONADO</p>
+                        <div class="hero-year-row"><div class="year">
+                    """);
                 sb.Append(year);
                 sb.Append("</div><div class=\"hero-user-name\">");
                 sb.Append(displayName);
-                sb.Append("</div></div><h1>Tu propio<br><em>universo.</em></h1><p class=\"intro\">Un mapa de las historias que acompañaron tus días.</p><span class=\"hero-caption\">CADA REPRODUCCIÓN DEJA SU HUELLA.</span></div></section>");
+                sb.Append("""
+                        </div></div>
+                        <h1>Tu propio<br><em>universo.</em></h1>
+                        <p class="intro">Un mapa de las historias que acompañaron tus días.</p>
+                        <span class="hero-caption">CADA REPRODUCCIÓN DEJA SU HUELLA.</span>
+                      </div>
+                    </section>
+                    """);
                 break;
 
             case "hyperloop":
