@@ -58,11 +58,19 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("data-story-prev", html, StringComparison.Ordinal);
         Assert.Contains("data-story-next", html, StringComparison.Ordinal);
         Assert.Contains("data-story-dots", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-scroll", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-title", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-open-report", html, StringComparison.Ordinal);
+        Assert.Contains("data-full-report", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-back", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<section class=\\"stats\\">", html, StringComparison.Ordinal);
         Assert.Contains("document.querySelector('[data-story-experience]')", html, StringComparison.Ordinal);
         Assert.Contains("id=\"full-report\"", html, StringComparison.Ordinal);
-        Assert.Contains("@keyframes story-chapter-arrive", html, StringComparison.Ordinal);
+        Assert.Contains("@keyframes story-enter", html, StringComparison.Ordinal);
         Assert.Contains("ArrowRight", html, StringComparison.Ordinal);
         Assert.Contains("ArrowLeft", html, StringComparison.Ordinal);
+        Assert.Contains("story-report-mode", html, StringComparison.Ordinal);
+        Assert.Contains("story-ready", html, StringComparison.Ordinal);
     }
 
     [Fact]
