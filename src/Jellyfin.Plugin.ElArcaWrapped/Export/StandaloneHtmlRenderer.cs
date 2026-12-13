@@ -30,15 +30,8 @@ public sealed class StandaloneHtmlRenderer
         sb.Append("\">");
         ThemeCompositionRenderer.AppendBackdrop(sb, selectedPreset);
         sb.Append("<main class=\"wrap\">");
-        ThemeCompositionRenderer.AppendHeaderAndHero(sb, report, safeServerLogo, selectedPreset);
-        sb.Append("<section class=\"stats\">");
-        Stat(sb, FormatHours(stats.TotalMinutesWatched), "horas de visionado");
-        Stat(sb, stats.TotalPlays.ToString("N0", CultureInfo.InvariantCulture), "registros de visionado");
-        Stat(sb, stats.ActiveDays.ToString("N0", CultureInfo.InvariantCulture), "días activos");
-        Stat(sb, stats.UniqueMovies.ToString("N0", CultureInfo.InvariantCulture), "películas distintas");
-        sb.Append("</section>");
-        StoryHtmlRenderer.Append(sb, report, selectedPreset);
-        sb.Append("<section class=\"full-report\" id=\"full-report\" aria-labelledby=\"full-report-title\"><div class=\"full-report-heading\"><p class=\"kicker\">INFORME COMPLETO</p><h2 id=\"full-report-title\">Todos los detalles de tu año.</h2><p class=\"muted\">Consulta las estadísticas, el calendario y las clasificaciones completas.</p></div>");
+        StoryHtmlRenderer.Append(sb, report, selectedPreset, safeServerLogo);
+        sb.Append("<details class=\\"full-report-access\\" data-full-report><summary>Ver informe detallado</summary><button class=\\"story-return-button\\" type=\\"button\\" data-story-back>← Volver a las historias</button><section class=\\"full-report\\" id=\\"full-report\\" aria-labelledby=\\"full-report-title\\"><div class=\\"full-report-heading\\"><p class=\\"kicker\\">INFORME COMPLETO</p><h2 id=\\"full-report-title\\">Todos los detalles de tu año.</h2><p class=\\"muted\\">Consulta las estadísticas, el calendario y las clasificaciones completas.</p></div>");
         RenderProfile(sb, stats.ViewingProfile);
         RenderFormatSplit(sb, stats);
         sb.Append("<section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart theme-monthly-chart\">");
@@ -84,7 +77,7 @@ public sealed class StandaloneHtmlRenderer
         RenderDecades(sb, stats.MovieDecades);
         RenderInsightBars(sb, "07 / Tu horario UTC", "Horas UTC de inicio estimadas de los registros", stats.HourlyActivityUtc.Select(item => ($"{item.HourUtc:00}:00", item.MinutesWatched, item.Plays)).Where(item => item.Plays > 0).OrderByDescending(item => item.Plays).Take(8));
         RenderInsightBars(sb, "08 / Tus días UTC", "Días UTC con más minutos registrados", stats.WeekdayActivityUtc.Select(item => (DayName(item.Day), item.MinutesWatched, item.Plays)));
-        sb.Append("</section>");
+        sb.Append("</section></details>");
         sb.Append("<footer>");
         var productLogo = GetProductLogoDataUri();
         if (productLogo is not null)
