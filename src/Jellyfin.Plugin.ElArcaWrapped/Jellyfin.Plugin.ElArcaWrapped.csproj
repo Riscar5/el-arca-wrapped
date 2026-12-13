@@ -29,6 +29,9 @@
     <None Remove="Configuration/configPage.html" />
     <EmbeddedResource Include="Configuration/configPage.html" />
     <EmbeddedResource Include="Assets/logo-horizontal.svg" />
+    <EmbeddedResource Include="image.png">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.image.png</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Assets/Themes/*.css" />
     <EmbeddedResource Include="Assets/Animations/*.js" />
     <EmbeddedResource Include="Assets/Fonts/CaveatBrush-Regular.ttf">
