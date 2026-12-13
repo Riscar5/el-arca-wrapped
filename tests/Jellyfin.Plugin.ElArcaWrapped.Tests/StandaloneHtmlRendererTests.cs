@@ -63,7 +63,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("data-story-open-report", html, StringComparison.Ordinal);
         Assert.Contains("data-full-report", html, StringComparison.Ordinal);
         Assert.Contains("data-story-back", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("<section class=\\"stats\\">", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<section class=\"stats\">", html, StringComparison.Ordinal);
         Assert.Contains("document.querySelector('[data-story-experience]')", html, StringComparison.Ordinal);
         Assert.Contains("id=\"full-report\"", html, StringComparison.Ordinal);
         Assert.Contains("@keyframes story-enter", html, StringComparison.Ordinal);
