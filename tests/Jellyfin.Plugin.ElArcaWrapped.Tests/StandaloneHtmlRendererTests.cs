@@ -76,12 +76,16 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("overflow-y:auto", html, StringComparison.Ordinal);
         Assert.Contains("touch-action:auto", html, StringComparison.Ordinal);
         Assert.Contains("event.shiftKey", html, StringComparison.Ordinal);
+        Assert.Contains("event.pointerType !== 'mouse'", html, StringComparison.Ordinal);
+        Assert.Contains("pointerdown", html, StringComparison.Ordinal);
+        Assert.Contains("horizontalTrackpadGesture", html, StringComparison.Ordinal);
+        Assert.Contains("overscroll-behavior-x:auto", html, StringComparison.Ordinal);
         Assert.Contains("reportDetails.open = true", html, StringComparison.Ordinal);
         Assert.Contains("restartButtons.forEach", html, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void AddsServerLogoAndJellyfinWrappedBrandingToStandaloneHtml()
+    public void AddsServerLogoAndElArcaWrappedBrandingToStandaloneHtml()
     {
         var record = new PlaybackRecord
         {
@@ -99,9 +103,11 @@ public sealed class StandaloneHtmlRendererTests
 
         Assert.Contains("<img class=\"server-logo\"", html, StringComparison.Ordinal);
         Assert.Contains(serverLogo, html, StringComparison.Ordinal);
-        Assert.Contains("Generated with Jellyfin Wrapped. All rights reserved.", html, StringComparison.Ordinal);
-        Assert.Contains("data:image/svg+xml;base64,", html, StringComparison.Ordinal);
-        Assert.Contains("Jellyfin Wrapped", html, StringComparison.Ordinal);
+        Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
+        Assert.Contains("data:image/png;base64,", html, StringComparison.Ordinal);
+        Assert.Contains("alt=\\"El Arca Wrapped\\"", html, StringComparison.Ordinal);
+        Assert.Contains("El Arca Wrapped", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("logo-horizontal.svg", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -118,7 +124,7 @@ public sealed class StandaloneHtmlRendererTests
 
         Assert.DoesNotContain("<img class=\"server-logo\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("<svg onload=alert(1)>", html, StringComparison.Ordinal);
-        Assert.Contains("Generated with Jellyfin Wrapped. All rights reserved.", html, StringComparison.Ordinal);
+        Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
     }
 
     [Theory]
