@@ -179,14 +179,16 @@ public sealed class WrappedStatisticsV3Tests
             "Movie",
             new DateTime(2026, 3, 1),
             100,
-            genres: ["Drama", "Romance", "Crime", "War", "Documentary"]);
+            genres: ["Drama", "Romance", "Crime", "War", "Documentary", "Science Fiction", "Animation"]);
 
         var result = WrappedStatisticsCalculator.Calculate([record], "u1", 2026);
 
-        Assert.Equal(3, result.GenreDiversityCount);
+        Assert.Equal(5, result.GenreDiversityCount);
         Assert.DoesNotContain(result.TopGenres, item => item.Genre is "Drama" or "Romance" or "Drama y romance");
         Assert.Contains(result.TopGenres, item => item.Genre == "Crimen" && item.Plays == 1);
         Assert.Contains(result.TopGenres, item => item.Genre == "Bélico" && item.Plays == 1);
         Assert.Contains(result.TopGenres, item => item.Genre == "Documentales" && item.Plays == 1);
+        Assert.Contains(result.TopGenres, item => item.Genre == "Ciencia ficción" && item.Plays == 1);
+        Assert.Contains(result.TopGenres, item => item.Genre == "Animación" && item.Plays == 1);
     }
 }
