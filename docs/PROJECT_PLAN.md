@@ -36,6 +36,8 @@ The visual presets change presentation only. They must not alter source history,
 
 ## Version 0.5.0 — interactive stories and navigation (in development)
 
+The 0.5.0.3 validation iteration restores the complete genre list and expandable movie-decade galleries with compact embedded artwork in the final story. Subtle entrance, bar-fill and hover effects use CSS transforms and opacity only and respect reduced-motion preferences.
+
 Initial implementation is underway on `feature/v0.5.0-interactive-stories`. The initial slice added five chapters before the detailed report. User feedback identified duplicate summaries and an unclear nested navigation model; the current UX iteration turns the visual cover into the opening screen and moves the full report behind an explicit secondary action.
 
 ### Product outcome
