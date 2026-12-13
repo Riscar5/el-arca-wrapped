@@ -278,17 +278,56 @@ public sealed class StandaloneHtmlRenderer
 
     private static string? GetProductLogoDataUri()
     {
-        const string resourceName = "Jellyfin.Plugin.ElArcaWrapped.image.png";
-        const int maxLogoBytes = 2 * 1024 * 1024;
-        using var stream = typeof(StandaloneHtmlRenderer).Assembly.GetManifestResourceStream(resourceName);
-        if (stream is null || stream.Length <= 0 || stream.Length > maxLogoBytes)
+        const int chunkCount = 6;
+        const int maxBase64Characters = 32 * 1024;
+        const int maxLogoBytes = 24 * 1024;
+        var assembly = typeof(StandaloneHtmlRenderer).Assembly;
+        var base64 = new StringBuilder(28 * 1024);
+
+        // The transparent footer mark is stored as small text resources so the project
+        // does not need a binary upload step. It remains embedded and works offline.
+        for (var index = 1; index <= chunkCount; index++)
+        {
+            var resourceName = $"Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-{index:00}.b64";
+            using var stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream is null || stream.Length <= 0 || stream.Length > 5 * 1024)
+            {
+                return null;
+            }
+
+            using var reader = new StreamReader(stream, Encoding.ASCII);
+            var chunk = reader.ReadToEnd();
+            if (chunk.Length > 5 * 1024 || chunk.Any(char.IsWhiteSpace))
+            {
+                return null;
+            }
+
+            base64.Append(chunk);
+            if (base64.Length > maxBase64Characters)
+            {
+                return null;
+            }
+        }
+
+        try
+        {
+            var encoded = base64.ToString();
+            var bytes = Convert.FromBase64String(encoded);
+            if (bytes.Length <= 0
+                || bytes.Length > maxLogoBytes
+                || bytes.Length < 12
+                || Encoding.ASCII.GetString(bytes, 0, 4) != "RIFF"
+                || Encoding.ASCII.GetString(bytes, 8, 4) != "WEBP")
+            {
+                return null;
+            }
+
+            return "data:image/webp;base64," + encoded;
+        }
+        catch (FormatException)
         {
             return null;
         }
-
-        using var memory = new MemoryStream();
-        stream.CopyTo(memory);
-        return "data:image/png;base64," + Convert.ToBase64String(memory.ToArray());
     }
 
     private static void RenderProfile(StringBuilder sb, ViewingProfile profile)
