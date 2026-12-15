@@ -59,9 +59,20 @@
   ctx.fill();
   ctx.restore();
 
+  // Keep the star field comfortably inside the luminous oval. The clip is
+  // applied in the same flattened coordinate space as the galaxy glow.
+  const STAR_FIELD_RADIUS = 226;
+  const STAR_FIELD_CLIP_RADIUS = 238;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, squashY);
+  ctx.beginPath();
+  ctx.arc(0, 0, STAR_FIELD_CLIP_RADIUS, 0, Math.PI * 2);
+  ctx.clip();
+
   for (let i = 0; i < totalStars; i++) {
     const u = Math.pow(rand(), 0.55);
-    const radius = u * 270;
+    const radius = u * STAR_FIELD_RADIUS;
     const armIndex = Math.floor(rand() * armCount);
     const armAngle = (armIndex / armCount) * Math.PI * 2;
     const angle = armAngle + u * 5.15 + (rand() - .5) * .82;
@@ -77,14 +88,17 @@
 
     ctx.fillStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha.toFixed(2) + ')';
     ctx.beginPath();
-    ctx.arc(Math.cos(angle) * radius, Math.sin(angle) * radius * squashY, size, 0, Math.PI * 2);
+    ctx.arc(Math.cos(angle) * radius, Math.sin(angle) * radius, size, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  ctx.restore();
 
   stage.classList.add('is-enhanced');
 
   // A single compositor animation keeps the established automatic spin.
-  const rotationDuration = 15000;
+  // A slow but visible orbit, matching the SVG fallback rotation.
+  const rotationDuration = 48000;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const spin = !reducedMotion && typeof canvas.animate === 'function'
     ? canvas.animate(
@@ -94,7 +108,7 @@
     : null;
 
   if (!spin && !reducedMotion) {
-    canvas.style.animation = 'constellation-milky-way-spin 15s linear infinite';
+    canvas.style.animation = 'constellation-milky-way-spin 48s linear infinite';
   }
 
   let activePointerId = null;
