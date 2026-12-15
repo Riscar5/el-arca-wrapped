@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.9"
+version: "0.5.0.10"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.9 restores the Constellation Milky Way's independent 48-second compositor rotation, prevents visibility observers from pausing it, and clips the canvas and SVG fallback stars inside the luminous oval.
+  0.5.0.10 gives Constellation a reliable CSS-compositor galaxy orbit with a stationary caption, scopes monthly SVG gradient/filter IDs to the story or full-report chart instance, forces explicit chart dimensions for the Hyperloop full report, and restores comfortable left padding in the viewing-style card.
