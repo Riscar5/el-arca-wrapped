@@ -232,10 +232,10 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("ctx.clip()", constellation, StringComparison.Ordinal);
         Assert.Contains("galaxyFallbackStarClip", constellation, StringComparison.Ordinal);
         Assert.Contains("animation.effect?.target?.closest?.('.constellation-galaxy-stage')", constellation, StringComparison.Ordinal);
-        Assert.Contains("const rotationDuration = 48000", constellation, StringComparison.Ordinal);
-        Assert.Contains("constellation-milky-way-spin 48s linear infinite", constellation, StringComparison.Ordinal);
+        Assert.Contains("constellation-galaxy-orbit", constellation, StringComparison.Ordinal);
+        Assert.Contains("animation:constellation-galaxy-orbit 36s linear infinite", constellation, StringComparison.Ordinal);
         Assert.Contains("animation:none;mix-blend-mode:normal", constellation, StringComparison.Ordinal);
-        Assert.Contains("canvas.animate(", constellation, StringComparison.Ordinal);
+        Assert.DoesNotContain("canvas.animate(", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.style.rotate", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("requestAnimationFrame(frame)", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.addEventListener('pointermove'", constellation, StringComparison.Ordinal);
@@ -490,6 +490,7 @@ public sealed class StandaloneHtmlRendererTests
 
         var neonHtml = new StandaloneHtmlRenderer().Render(report, preset: "neon");
         Assert.Contains("<details open class=\"full-report-access\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains(".full-report .story.profile{padding:38px 34px}", neonHtml, StringComparison.Ordinal);
         Assert.Contains("<a class=\"story-report-button\" href=\"#full-report\"", neonHtml, StringComparison.Ordinal);
         Assert.Contains("href=\"#story-experience\" data-story-back", neonHtml, StringComparison.Ordinal);
         Assert.Contains("id=\"story-cover\"", neonHtml, StringComparison.Ordinal);
@@ -507,6 +508,10 @@ public sealed class StandaloneHtmlRendererTests
 
         var hyperloopHtml = new StandaloneHtmlRenderer().Render(report, preset: "hyperloop");
         Assert.Contains("wave-month-label", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("width=\"960\" height=\"280\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"hyperloopBars-story\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"hyperloopBars-report\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("url(#hyperloopWave-report)", hyperloopHtml, StringComparison.Ordinal);
         Assert.Contains("<details open class=\"full-report-access\"", hyperloopHtml, StringComparison.Ordinal);
         Assert.Contains("body.theme-hyperloop .cassette-reel-left,body.theme-hyperloop .cassette-reel-right{animation-direction:normal!important}", hyperloopHtml, StringComparison.Ordinal);
     }
