@@ -502,7 +502,7 @@ public sealed class StandaloneHtmlRendererTests
 
         var constellationHtml = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
         Assert.Contains("<svg class=\"constellation-galaxy-fallback\"", constellationHtml, StringComparison.Ordinal);
-        Assert.Contains("Math.sin(angle) * radius * squashY", constellationHtml, StringComparison.Ordinal);
+        Assert.Contains("Math.sin(angle) * radius, size", constellationHtml, StringComparison.Ordinal);
         Assert.Contains("galaxy-caption", constellationHtml, StringComparison.Ordinal);
 
         var hyperloopHtml = new StandaloneHtmlRenderer().Render(report, preset: "hyperloop");
