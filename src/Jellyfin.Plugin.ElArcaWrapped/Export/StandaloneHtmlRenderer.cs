@@ -35,7 +35,7 @@ public sealed class StandaloneHtmlRenderer
         RenderProfile(sb, stats.ViewingProfile);
         RenderFormatSplit(sb, stats);
         sb.Append("<section class=\"story\"><p class=\"kicker\">01 / Tu ritmo</p><h2>Así transcurrió tu año.</h2><div class=\"chart theme-monthly-chart\">");
-        ThemeCompositionRenderer.AppendMonthlyChart(sb, stats.MonthlyActivity, selectedPreset);
+        ThemeCompositionRenderer.AppendMonthlyChart(sb, stats.MonthlyActivity, selectedPreset, "report");
         sb.Append("</div><p class=\"muted\">Meses con actividad registrada: <strong>");
         sb.Append(stats.MonthsWithActivity.ToString(CultureInfo.InvariantCulture));
         sb.Append(" de 12</strong>. El periodo de captura puede ser incompleto.");
