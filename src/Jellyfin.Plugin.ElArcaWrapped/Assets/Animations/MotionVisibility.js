@@ -10,6 +10,10 @@
     for (const entry of entries) {
       const animations = entry.target.getAnimations({ subtree: true });
       for (const animation of animations) {
+        // The Milky Way runs on its own lightweight compositor animation.
+        // Do not let nested hero/story visibility observations freeze it.
+        if (animation.effect?.target?.closest?.('.constellation-galaxy-stage')) continue;
+
         if (entry.isIntersecting) {
           if (animation.playState === 'paused') animation.play();
         } else if (animation.playState === 'running') {
