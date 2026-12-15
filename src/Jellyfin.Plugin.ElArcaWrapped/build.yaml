@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.7"
+version: "0.5.0.8"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.7 adds expandable genre-affinity nodes in the Constellation map. Selecting a genre reveals every distinct movie or series title associated with it in a text-only list without poster artwork.
+  0.5.0.8 adds expandable text-only title lists to every genre list in the immersive story and the full report, in all visual presets. Monthly charts now provide a repeated, subtle heartbeat emphasis on hover, with a static accessible highlight when reduced motion is enabled.
