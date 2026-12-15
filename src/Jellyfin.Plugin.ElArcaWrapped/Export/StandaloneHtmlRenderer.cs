@@ -634,6 +634,22 @@ public sealed class StandaloneHtmlRenderer
       [data-month-item]{-webkit-tap-highlight-color:transparent;outline-offset:4px}
 
       @media(prefers-reduced-motion:reduce){.stat,.tile,.rankrow,.decade-item{transition-duration:.01ms!important}.hero{animation:none!important}.hero-year-row,.hero h1{transform:none!important;transition:none!important;will-change:auto!important}.barwrap:hover .bar,.barwrap:focus-visible .bar,.barwrap:active .bar,.barwrap.month-touch-active .bar,.radial-month-item:hover .radial-month-line,.radial-month-item:focus-visible .radial-month-line,.radial-month-item:active .radial-month-line,.radial-month-item.month-touch-active .radial-month-line,.radial-month-item:hover .radial-month-point,.radial-month-item:focus-visible .radial-month-point,.radial-month-item:active .radial-month-point,.radial-month-item.month-touch-active .radial-month-point,.constellation-month-item:hover .constellation-month-star,.constellation-month-item:focus-visible .constellation-month-star,.constellation-month-item:active .constellation-month-star,.constellation-month-item.month-touch-active .constellation-month-star,.constellation-month-item:hover .constellation-month-focus,.constellation-month-item:focus-visible .constellation-month-focus,.constellation-month-item:active .constellation-month-focus,.constellation-month-item.month-touch-active .constellation-month-focus,.wave-month-item:hover .wave-bar,.wave-month-item:focus-visible .wave-bar,.wave-month-item:active .wave-bar,.wave-month-item.month-touch-active .wave-bar{animation:none!important;transform:none!important;filter:none!important}}
+      /* 0.5.0.8: dependable hover feedback in every monthly chart, including hybrid-pointer desktops. */
+      @media(hover:hover) and (prefers-reduced-motion:no-preference){
+        .bars .barwrap:hover .bar,.bars .barwrap:focus-visible .bar{animation:month-heartbeat 1.15s ease-in-out infinite;filter:brightness(1.18) drop-shadow(0 0 8px currentColor);transform-origin:center bottom}
+        .monthly-radial .radial-month-item:hover .radial-month-line,.monthly-radial .radial-month-item:focus-visible .radial-month-line{animation:month-heartbeat-stroke 1.15s ease-in-out infinite}
+        .monthly-radial .radial-month-item:hover .radial-month-point,.monthly-radial .radial-month-item:focus-visible .radial-month-point{animation:month-heartbeat-dot 1.15s ease-in-out infinite}
+        .monthly-constellation .constellation-month-item:hover .constellation-month-star,.monthly-constellation .constellation-month-item:focus-visible .constellation-month-star{animation:month-heartbeat-dot 1.15s ease-in-out infinite}
+        .monthly-constellation .constellation-month-item:hover .constellation-month-focus,.monthly-constellation .constellation-month-item:focus-visible .constellation-month-focus{animation:month-heartbeat-ring 1.15s ease-in-out infinite}
+        .monthly-waveform .wave-month-item:hover .wave-bar,.monthly-waveform .wave-month-item:focus-visible .wave-bar{animation:month-heartbeat 1.15s ease-in-out infinite;filter:brightness(1.18) drop-shadow(0 0 8px currentColor);transform-origin:center bottom}
+        .radial-month-item,.constellation-month-item,.wave-month-item{cursor:default;outline:none}
+      }
+      @media(prefers-reduced-motion:reduce){
+        .barwrap:is(:hover,:focus-visible,:active,.month-touch-active) .bar,.wave-month-item:is(:hover,:focus-visible,:active,.month-touch-active) .wave-bar{animation:none!important;transform:scaleY(1.12)!important;filter:brightness(1.2) drop-shadow(0 0 7px currentColor)!important}
+        .radial-month-item:is(:hover,:focus-visible,:active,.month-touch-active) .radial-month-line{animation:none!important;stroke-width:13!important}
+        .radial-month-item:is(:hover,:focus-visible,:active,.month-touch-active) .radial-month-point,.constellation-month-item:is(:hover,:focus-visible,:active,.month-touch-active) .constellation-month-star{animation:none!important;transform:scale(1.24)!important;filter:brightness(1.2)!important}
+        .constellation-month-item:is(:hover,:focus-visible,:active,.month-touch-active) .constellation-month-focus{animation:none!important;transform:scale(1.15)!important;stroke-opacity:.72!important}
+      }
       """;
 
     private const string Css = """
