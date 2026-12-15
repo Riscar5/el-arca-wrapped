@@ -146,7 +146,8 @@ internal static class ThemeCompositionRenderer
                 sb.Append("""
                     <section class="hero hero-constellation">
                       <div class="constellation-galaxy-stage constellation-milky-way" aria-hidden="true">
-                        <svg class="constellation-galaxy-fallback" viewBox="0 0 640 640" focusable="false">
+                        <div class="constellation-galaxy-orbit">
+                          <svg class="constellation-galaxy-fallback" viewBox="0 0 640 640" focusable="false">
                           <defs>
                             <radialGradient id="galaxyFallbackGlow"><stop stop-color="#f8f2dc" stop-opacity=".96"/><stop offset=".22" stop-color="#c5eaff" stop-opacity=".55"/><stop offset=".55" stop-color="#62b7ed" stop-opacity=".2"/><stop offset="1" stop-color="#173a64" stop-opacity="0"/></radialGradient>
                             <linearGradient id="galaxyFallbackArm"><stop stop-color="#c9efff" stop-opacity="0"/><stop offset=".52" stop-color="#c9efff" stop-opacity=".55"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient>
@@ -171,8 +172,9 @@ internal static class ThemeCompositionRenderer
                               <circle cx="105" cy="25" r="1.8"/><circle cx="40" cy="202" r="2.1"/><circle cx="-178" cy="-56" r="2.3"/>
                             </g>
                           </g>
-                        </svg>
-                        <canvas class="constellation-galaxy-canvas" width="640" height="640"></canvas>
+                          </svg>
+                          <canvas class="constellation-galaxy-canvas" width="640" height="640"></canvas>
+                        </div>
                         <span class="galaxy-caption">UN UNIVERSO EN MOVIMIENTO</span>
                       </div>
                       <div class="constellation-hero-copy">
