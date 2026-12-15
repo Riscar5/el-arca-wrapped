@@ -263,7 +263,7 @@ body.story-report-mode .story-return-button{display:inline-flex}
 .story-genre-heading strong{overflow-wrap:anywhere}
 .story-genre-heading>span{color:var(--muted);white-space:nowrap;font-size:.76rem}
 .story-genre-summary .story-genre-track{grid-column:1/-1;width:100%;height:8px}
-.story-genre-title-list,.genre-title-list{display:grid;gap:7px;max-height:min(34vh,280px);overflow-y:auto;overscroll-behavior:contain;margin:12px 0 2px;padding:11px 12px 11px 30px;border-left:1px solid color-mix(in srgb,var(--story-accent) 46%,var(--line));border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--panel) 76%,transparent);color:var(--ink);font-size:.84rem;line-height:1.45}
+.story-genre-title-list,.genre-title-list{display:grid;gap:7px;max-height:min(34vh,280px);overflow-y:auto;overscroll-behavior:contain;margin:12px 0 2px;padding:11px 12px 11px 30px;border-left:1px solid color-mix(in srgb,var(--story-accent,var(--lime)) 46%,var(--line));border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--panel) 76%,transparent);color:var(--ink);font-size:.84rem;line-height:1.45}
 .story-genre-title-list li,.genre-title-list li{padding:1px 0}
 .story-genre-title-list .genre-title-empty,.genre-title-list .genre-title-empty{list-style:none;margin-left:-18px;color:var(--muted)}
 .genre-activity-details{border-bottom:1px solid color-mix(in srgb,var(--line) 76%,transparent);padding:2px 0 10px}
