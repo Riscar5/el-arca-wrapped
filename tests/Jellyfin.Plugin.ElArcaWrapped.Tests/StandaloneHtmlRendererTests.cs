@@ -317,13 +317,14 @@ public sealed class StandaloneHtmlRendererTests
 
         var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
 
-        Assert.Contains("<details class=\"story-genre-item\">", html, StringComparison.Ordinal);
-        Assert.Contains("Película A", html, StringComparison.Ordinal);
-        Assert.Contains("Película B", html, StringComparison.Ordinal);
-        var listStart = html.IndexOf("<ul class=\"story-genre-title-list\">", StringComparison.Ordinal);
-        var listEnd = html.IndexOf("</ul>", listStart, StringComparison.Ordinal);
+        var decodedHtml = System.Net.WebUtility.HtmlDecode(html);
+        Assert.Contains("<details class=\"story-genre-item\">", decodedHtml, StringComparison.Ordinal);
+        Assert.Contains("Película A", decodedHtml, StringComparison.Ordinal);
+        Assert.Contains("Película B", decodedHtml, StringComparison.Ordinal);
+        var listStart = decodedHtml.IndexOf("<ul class=\"story-genre-title-list\">", StringComparison.Ordinal);
+        var listEnd = decodedHtml.IndexOf("</ul>", listStart, StringComparison.Ordinal);
         Assert.True(listStart >= 0 && listEnd > listStart);
-        Assert.DoesNotContain("<img", html[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<img", decodedHtml[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]
@@ -343,12 +344,13 @@ public sealed class StandaloneHtmlRendererTests
 
         var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
 
-        Assert.Contains("<details class=\"genre-activity-details\">", html, StringComparison.Ordinal);
-        Assert.Contains("<li>Película A</li>", html, StringComparison.Ordinal);
-        var listStart = html.IndexOf("<ul class=\"genre-title-list\">", StringComparison.Ordinal);
-        var listEnd = html.IndexOf("</ul>", listStart, StringComparison.Ordinal);
+        var decodedHtml = System.Net.WebUtility.HtmlDecode(html);
+        Assert.Contains("<details class=\"genre-activity-details\">", decodedHtml, StringComparison.Ordinal);
+        Assert.Contains("<li>Película A</li>", decodedHtml, StringComparison.Ordinal);
+        var listStart = decodedHtml.IndexOf("<ul class=\"genre-title-list\">", StringComparison.Ordinal);
+        var listEnd = decodedHtml.IndexOf("</ul>", listStart, StringComparison.Ordinal);
         Assert.True(listStart >= 0 && listEnd > listStart);
-        Assert.DoesNotContain("<img", html[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<img", decodedHtml[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
