@@ -227,6 +227,13 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"constellation-galaxy-stage constellation-milky-way\"", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"constellation-galaxy-canvas\"", constellation, StringComparison.Ordinal);
         Assert.Contains("const armCount = 4", constellation, StringComparison.Ordinal);
+        Assert.Contains("const STAR_FIELD_RADIUS = 226", constellation, StringComparison.Ordinal);
+        Assert.Contains("const STAR_FIELD_CLIP_RADIUS = 238", constellation, StringComparison.Ordinal);
+        Assert.Contains("ctx.clip()", constellation, StringComparison.Ordinal);
+        Assert.Contains("galaxyFallbackStarClip", constellation, StringComparison.Ordinal);
+        Assert.Contains("animation.effect?.target?.closest?.('.constellation-galaxy-stage')", constellation, StringComparison.Ordinal);
+        Assert.Contains("const rotationDuration = 48000", constellation, StringComparison.Ordinal);
+        Assert.Contains("constellation-milky-way-spin 48s linear infinite", constellation, StringComparison.Ordinal);
         Assert.Contains("animation:none;mix-blend-mode:normal", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.animate(", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.style.rotate", constellation, StringComparison.Ordinal);
