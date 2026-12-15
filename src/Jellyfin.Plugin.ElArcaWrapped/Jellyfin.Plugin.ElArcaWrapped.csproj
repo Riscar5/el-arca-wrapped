@@ -7,9 +7,9 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <AssemblyName>Jellyfin.Plugin.ElArcaWrapped</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.ElArcaWrapped</RootNamespace>
-    <Version>0.5.0.9</Version>
-    <AssemblyVersion>0.5.0.9</AssemblyVersion>
-    <FileVersion>0.5.0.9</FileVersion>
+    <Version>0.5.0.10</Version>
+    <AssemblyVersion>0.5.0.10</AssemblyVersion>
+    <FileVersion>0.5.0.10</FileVersion>
     <Description>Personalized annual viewing recaps powered by Jellystat history.</Description>
   </PropertyGroup>
 
