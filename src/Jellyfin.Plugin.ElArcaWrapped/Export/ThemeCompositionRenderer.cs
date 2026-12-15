@@ -443,13 +443,13 @@ internal static class ThemeCompositionRenderer
         }
 
         sb.Append($"<svg class=\"monthly-constellation\" width=\"900\" height=\"300\" viewBox=\"0 0 900 300\" role=\"img\" aria-label=\"Mapa estelar de actividad mensual\"><defs><linearGradient id=\"constellationPath-{chartIdSuffix}\"><stop stop-color=\"#6c9bcf\"/><stop offset=\".5\" stop-color=\"#b5e5ff\"/><stop offset=\"1\" stop-color=\"#d6c6ff\"/></linearGradient><filter id=\"constellationGlow-{chartIdSuffix}\"><feGaussianBlur stdDeviation=\"5\"/></filter></defs><path d=\"M35 238 H865\" stroke=\"#9ac9e9\" stroke-opacity=\".16\" stroke-dasharray=\"3 8\"/>");
-        sb.Append("<polyline points=\""); sb.Append(points); sb.Append("\" fill=\"none\" stroke=\"url(#constellationPath-{chartIdSuffix})\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
+        sb.Append("<polyline points=\""); sb.Append(points); sb.Append($"\" fill=\"none\" stroke=\"url(#constellationPath-{chartIdSuffix})\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
         for (var index = 0; index < coordinates.Count; index++)
         {
             var point = coordinates[index];
             sb.Append("<g class=\"constellation-month-item\" data-month-item tabindex=\"0\" aria-label=\"");
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(months[index].Month), Math.Round(months[index].MinutesWatched)));
-            sb.Append("\"><circle class=\"constellation-month-glow\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius * 2.8)); sb.Append("\" fill=\"#8acbf3\" opacity=\".17\" filter=\"url(#constellationGlow-{chartIdSuffix})\"/>");
+            sb.Append("\"><circle class=\"constellation-month-glow\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius * 2.8)); sb.Append($"px\" fill=\"#8acbf3\" opacity=\".17\" filter=\"url(#constellationGlow-{chartIdSuffix})\"/>");
             sb.Append("<circle class=\"constellation-month-star\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius)); sb.Append("\" fill=\"#d9f3ff\" stroke=\"#7fc9f4\" stroke-width=\"2\"/>");
             sb.Append("<circle class=\"constellation-month-focus\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius + 7)); sb.Append("\" fill=\"none\" stroke=\"#d9f3ff\" stroke-opacity=\"0\" stroke-width=\"2\"/>");
             sb.Append("<text x=\""); sb.Append(N(point.X)); sb.Append("\" y=\"266\" class=\"constellation-month-label\">"); sb.Append(MonthShort(months[index].Month)); sb.Append("</text></g>");
@@ -472,7 +472,7 @@ internal static class ThemeCompositionRenderer
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(months[index].Month), Math.Round(months[index].MinutesWatched)));
             sb.Append("\"><rect class=\"wave-bar\" x=\""); sb.Append(N(x)); sb.Append("\" y=\""); sb.Append(N(y));
             sb.Append("\" width=\""); sb.Append(N(width)); sb.Append("\" height=\""); sb.Append(N(height));
-            sb.Append("\" rx=\""); sb.Append(N(width / 2)); sb.Append("\" fill=\"url(#hyperloopBars-{chartIdSuffix})\" opacity=\""); sb.Append(N(.58 + (strength * .42))); sb.Append("\"/>");
+            sb.Append("\" rx=\""); sb.Append(N(width / 2)); sb.Append($"px\" fill=\"url(#hyperloopBars-{chartIdSuffix})\" opacity=\""); sb.Append(N(.58 + (strength * .42))); sb.Append("\"/>");
             sb.Append("<text x=\""); sb.Append(N(x + (width / 2))); sb.Append("\" y=\"246\" class=\"wave-month-label\">"); sb.Append(MonthShort(months[index].Month)); sb.Append("</text></g>");
         }
         sb.Append("<path d=\"M20 218 H940\" stroke=\"#9bd5dd\" stroke-opacity=\".22\" stroke-width=\"1\" stroke-dasharray=\"4 7\"/></svg><p class=\"chart-note\">La onda traduce el ritmo del año: cada pulso corresponde a un mes.</p>");
