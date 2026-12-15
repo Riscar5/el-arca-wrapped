@@ -1,7 +1,8 @@
 (() => {
   const stage = document.querySelector('.constellation-galaxy-stage');
-  const canvas = stage?.querySelector('.constellation-galaxy-canvas');
-  if (!stage || !canvas) return;
+  const orbit = stage?.querySelector('.constellation-galaxy-orbit');
+  const canvas = orbit?.querySelector('.constellation-galaxy-canvas');
+  if (!stage || !orbit || !canvas) return;
 
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
@@ -96,26 +97,14 @@
 
   stage.classList.add('is-enhanced');
 
-  // A single compositor animation keeps the established automatic spin.
-  // A slow but visible orbit, matching the SVG fallback rotation.
-  const rotationDuration = 48000;
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const spin = !reducedMotion && typeof canvas.animate === 'function'
-    ? canvas.animate(
-        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
-        { duration: rotationDuration, iterations: Infinity, easing: 'linear' }
-      )
-    : null;
-
-  if (!spin && !reducedMotion) {
-    canvas.style.animation = 'constellation-milky-way-spin 48s linear infinite';
-  }
+  // CSS rotates a dedicated galaxy layer, independent from the JS canvas renderer.
+  // The caption remains outside the orbit and stays level and readable.
 
   let activePointerId = null;
   let lastX = 0;
   let lastY = 0;
   let tiltAngle = -0.26;
-  let fallbackAngle = 0;
+  let rotationOffset = 0;
   canvas.style.rotate = tiltAngle + 'rad';
   canvas.style.cursor = 'grab';
   canvas.style.touchAction = 'none';
@@ -125,7 +114,7 @@
     activePointerId = event.pointerId;
     lastX = event.clientX;
     lastY = event.clientY;
-    if (spin) spin.pause();
+    orbit.style.animationPlayState = 'paused';
     canvas.style.cursor = 'grabbing';
     try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
   });
@@ -137,13 +126,8 @@
     lastX = event.clientX;
     lastY = event.clientY;
 
-    if (spin) {
-      const currentTime = Number(spin.currentTime) || 0;
-      spin.currentTime = currentTime + (dx * rotationDuration * .012 / (Math.PI * 2));
-    } else {
-      fallbackAngle += dx * .6875;
-      canvas.style.transform = 'rotate(' + fallbackAngle + 'deg)';
-    }
+    rotationOffset += dx * .35;
+    orbit.style.rotate = rotationOffset + 'deg';
 
     tiltAngle = Math.max(-.75, Math.min(.25, tiltAngle + dy * .0025));
     canvas.style.rotate = tiltAngle + 'rad';
@@ -154,7 +138,7 @@
     const pointerId = activePointerId;
     activePointerId = null;
     canvas.style.cursor = 'grab';
-    if (spin) spin.play();
+    orbit.style.animationPlayState = '';
     if (event && canvas.hasPointerCapture?.(pointerId)) {
       try { canvas.releasePointerCapture(pointerId); } catch (_) {}
     }
@@ -165,6 +149,6 @@
   canvas.addEventListener('lostpointercapture', () => {
     activePointerId = null;
     canvas.style.cursor = 'grab';
-    if (spin) spin.play();
+    orbit.style.animationPlayState = '';
   });
 })();
