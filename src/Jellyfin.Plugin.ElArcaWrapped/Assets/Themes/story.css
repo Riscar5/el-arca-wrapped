@@ -274,3 +274,8 @@ body.story-report-mode .story-return-button{display:inline-flex}
 .genre-activity-details .insight-row{gap:7px}
 .genre-activity-details .genre-title-list{margin-left:8px}
 @media(max-width:700px){.story-genre-heading{font-size:.78rem}.story-genre-heading>span{font-size:.69rem}.story-genre-title-list,.genre-title-list{font-size:.8rem;max-height:30vh}}
+
+
+/* Restore comfortable card insets after the detailed report's generic story padding. */
+.full-report .story.profile{padding:38px 34px}
+@media(max-width:700px){.full-report .story.profile{padding:28px 22px}}
