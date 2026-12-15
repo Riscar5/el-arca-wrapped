@@ -335,15 +335,33 @@ internal static class ThemeCompositionRenderer
         foreach (var item in genres)
         {
             var width = Math.Clamp(item.MinutesWatched / maximum * 100, 0, 100).ToString("0.0", CultureInfo.InvariantCulture);
-            sb.Append("<div class=\"insight-row\"><div class=\"insight-label\"><strong>");
+            var titles = item.Titles ?? Array.Empty<string>();
+            sb.Append("<details class=\"genre-activity-details\"><summary><div class=\"insight-row\"><div class=\"insight-label\"><strong>");
             sb.Append(E(item.Genre));
             sb.Append("</strong><small>");
             sb.Append(item.Plays.ToString("N0", CultureInfo.InvariantCulture));
             sb.Append(" registros · ");
             sb.Append(FormatMinutes(item.MinutesWatched));
+            sb.Append(" · ");
+            sb.Append(titles.Count.ToString("N0", CultureInfo.InvariantCulture));
+            sb.Append(titles.Count == 1 ? " título" : " títulos");
             sb.Append("</small></div><div class=\"insight-track\"><div class=\"insight-fill\" style=\"width:");
             sb.Append(width);
-            sb.Append("%\"></div></div></div>");
+            sb.Append("%\"></div></div></div></summary><ul class=\"genre-title-list\">");
+            if (titles.Count == 0)
+            {
+                sb.Append("<li class=\"genre-title-empty\">No hay títulos asociados.</li>");
+            }
+            else
+            {
+                foreach (var title in titles)
+                {
+                    sb.Append("<li>");
+                    sb.Append(E(title));
+                    sb.Append("</li>");
+                }
+            }
+            sb.Append("</ul></details>");
         }
         sb.Append("</div><p class=\"muted\">Si echas en falta una etiqueta como «Bélico», revisa los géneros de las fichas correspondientes en Jellyfin: el informe no inventa etiquetas que no estén asignadas en el catálogo.</p></section>");
     }
