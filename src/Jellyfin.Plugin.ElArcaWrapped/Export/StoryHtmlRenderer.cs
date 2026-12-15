@@ -155,7 +155,7 @@ internal static class StoryHtmlRenderer
     {
         BeginChapter(sb, 4, "EL RITMO DE TU AÑO", "Cada mes tuvo su propio pulso.", "La actividad mensual se muestra con los datos disponibles en Jellystat.");
         sb.Append("<div class=\"story-monthly-chart\">");
-        ThemeCompositionRenderer.AppendMonthlyChart(sb, stats.MonthlyActivity, preset);
+        ThemeCompositionRenderer.AppendMonthlyChart(sb, stats.MonthlyActivity, preset, "story");
         sb.Append("</div>");
         if (stats.PeakMonth is { } peakMonth)
         {
