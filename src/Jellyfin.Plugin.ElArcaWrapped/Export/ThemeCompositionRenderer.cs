@@ -150,17 +150,18 @@ internal static class ThemeCompositionRenderer
                           <defs>
                             <radialGradient id="galaxyFallbackGlow"><stop stop-color="#f8f2dc" stop-opacity=".96"/><stop offset=".22" stop-color="#c5eaff" stop-opacity=".55"/><stop offset=".55" stop-color="#62b7ed" stop-opacity=".2"/><stop offset="1" stop-color="#173a64" stop-opacity="0"/></radialGradient>
                             <linearGradient id="galaxyFallbackArm"><stop stop-color="#c9efff" stop-opacity="0"/><stop offset=".52" stop-color="#c9efff" stop-opacity=".55"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient>
+                            <clipPath id="galaxyFallbackStarClip" clipPathUnits="userSpaceOnUse"><circle cx="0" cy="0" r="238"/></clipPath>
                           </defs>
                           <g transform="translate(320 320) scale(1 .42)">
                             <circle r="292" fill="url(#galaxyFallbackGlow)"/>
                             <circle r="132" fill="url(#galaxyFallbackGlow)" opacity=".8"/>
-                            <g fill="none" stroke="url(#galaxyFallbackArm)" stroke-width="15" stroke-linecap="round">
+                            <g fill="none" stroke="url(#galaxyFallbackArm)" stroke-width="15" stroke-linecap="round" clip-path="url(#galaxyFallbackStarClip)">
                               <path d="M0 0 C75 -48 104 -130 210 -130 S318 -48 274 30 S115 90 44 34"/>
                               <path d="M0 0 C-72 45 -122 128 -226 100 S-307 -10 -248 -72 S-120 -95 -38 -28"/>
                               <path d="M0 0 C-58 -65 -100 -153 -44 -229 S118 -285 190 -220"/>
                               <path d="M0 0 C55 68 139 131 231 78 S292 -72 224 -112"/>
                             </g>
-                            <g fill="#e7f7ff">
+                            <g fill="#e7f7ff" clip-path="url(#galaxyFallbackStarClip)">
                               <circle cx="-226" cy="100" r="3.4"/><circle cx="-198" cy="-132" r="2.4"/><circle cx="-160" cy="194" r="2.2"/>
                               <circle cx="-117" cy="-232" r="3.1"/><circle cx="-74" cy="160" r="2.4"/><circle cx="-26" cy="-274" r="2.8"/>
                               <circle cx="48" cy="244" r="2.6"/><circle cx="82" cy="-192" r="3.2"/><circle cx="138" cy="174" r="2.1"/>
