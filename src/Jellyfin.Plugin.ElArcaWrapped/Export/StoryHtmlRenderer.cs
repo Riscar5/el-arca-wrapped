@@ -195,13 +195,31 @@ internal static class StoryHtmlRenderer
             foreach (var genre in genres)
             {
                 var width = Math.Clamp(genre.MinutesWatched / maximum * 100, 0, 100).ToString("0.#", CultureInfo.InvariantCulture);
-                sb.Append("<div class=\"story-genre-row\"><div><strong>");
+                var titles = genre.Titles ?? Array.Empty<string>();
+                sb.Append("<details class=\"story-genre-item\"><summary class=\"story-genre-summary\"><span class=\"story-genre-heading\"><strong>");
                 sb.Append(E(genre.Genre));
                 sb.Append("</strong><span>");
                 sb.Append(FormatMinutes(genre.MinutesWatched));
-                sb.Append("</span></div><div class=\"story-genre-track\"><span style=\"width:");
+                sb.Append(" · ");
+                sb.Append(titles.Count.ToString("N0", CultureInfo.InvariantCulture));
+                sb.Append(titles.Count == 1 ? " título" : " títulos");
+                sb.Append("</span></span><span class=\"story-genre-track\"><span style=\"width:");
                 sb.Append(width);
-                sb.Append("%\"></span></div></div>");
+                sb.Append("%\"></span></span></summary><ul class=\"story-genre-title-list\">");
+                if (titles.Count == 0)
+                {
+                    sb.Append("<li class=\"genre-title-empty\">No hay títulos asociados.</li>");
+                }
+                else
+                {
+                    foreach (var title in titles)
+                    {
+                        sb.Append("<li>");
+                        sb.Append(E(title));
+                        sb.Append("</li>");
+                    }
+                }
+                sb.Append("</ul></details>");
             }
             sb.Append("</div>");
         }
