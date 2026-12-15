@@ -289,7 +289,7 @@ internal static class ThemeCompositionRenderer
         }
     }
 
-    public static void AppendMonthlyChart(StringBuilder sb, IReadOnlyList<MonthlyActivity> monthlyActivity, string preset)
+    public static void AppendMonthlyChart(StringBuilder sb, IReadOnlyList<MonthlyActivity> monthlyActivity, string preset, string chartIdSuffix = "story")
     {
         var months = monthlyActivity.OrderBy(item => item.Month).ToArray();
         if (months.Length == 0)
@@ -302,13 +302,13 @@ internal static class ThemeCompositionRenderer
         switch (preset)
         {
             case "aura":
-                AppendAuraRadial(sb, months, maximum);
+                AppendAuraRadial(sb, months, maximum, chartIdSuffix);
                 break;
             case "constellation":
-                AppendConstellationTimeline(sb, months, maximum);
+                AppendConstellationTimeline(sb, months, maximum, chartIdSuffix);
                 break;
             case "hyperloop":
-                AppendHyperloopWaveform(sb, months, maximum);
+                AppendHyperloopWaveform(sb, months, maximum, chartIdSuffix);
                 break;
             default:
                 AppendNeonBars(sb, months, maximum);
@@ -398,12 +398,12 @@ internal static class ThemeCompositionRenderer
         sb.Append("</div>");
     }
 
-    private static void AppendAuraRadial(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
+    private static void AppendAuraRadial(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum, string chartIdSuffix)
     {
         const double center = 210;
         const double innerRadius = 62;
         const double maxRadius = 142;
-        sb.Append("<svg class=\"monthly-radial\" viewBox=\"0 0 420 350\" role=\"img\" aria-label=\"Actividad mensual en gráfico radial\"><defs><radialGradient id=\"auraRadialCore\"><stop stop-color=\"#ffb39e\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#ffb39e\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"210\" cy=\"166\" r=\"144\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".08\" stroke-dasharray=\"2 7\"/><circle cx=\"210\" cy=\"166\" r=\"105\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".08\"/><circle cx=\"210\" cy=\"166\" r=\"62\" fill=\"url(#auraRadialCore)\"/>");
+        sb.Append($"<svg class=\"monthly-radial\" width=\"420\" height=\"350\" viewBox=\"0 0 420 350\" role=\"img\" aria-label=\"Actividad mensual en gráfico radial\"><defs><radialGradient id=\"auraRadialCore-{chartIdSuffix}\"><stop stop-color=\"#ffb39e\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"#ffb39e\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"210\" cy=\"166\" r=\"144\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".08\" stroke-dasharray=\"2 7\"/><circle cx=\"210\" cy=\"166\" r=\"105\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".08\"/><circle cx=\"210\" cy=\"166\" r=\"62\" fill=\"url(#auraRadialCore-{chartIdSuffix})\"/>");
         for (var index = 0; index < months.Count; index++)
         {
             var angle = (-Math.PI / 2) + (index * Math.PI * 2 / months.Count);
@@ -425,7 +425,7 @@ internal static class ThemeCompositionRenderer
         sb.Append("<text x=\"210\" y=\"158\" class=\"radial-total\">12</text><text x=\"210\" y=\"181\" class=\"radial-caption\">MESES</text></svg><p class=\"chart-note\">Cada radio representa un mes. La longitud muestra sus minutos acumulados de visionado.</p>");
     }
 
-    private static void AppendConstellationTimeline(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
+    private static void AppendConstellationTimeline(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum, string chartIdSuffix)
     {
         var points = new StringBuilder();
         var coordinates = new List<(double X, double Y, double Radius)>();
@@ -440,14 +440,14 @@ internal static class ThemeCompositionRenderer
             points.Append(N(x)).Append(',').Append(N(y));
         }
 
-        sb.Append("<svg class=\"monthly-constellation\" viewBox=\"0 0 900 300\" role=\"img\" aria-label=\"Mapa estelar de actividad mensual\"><defs><linearGradient id=\"constellationPath\"><stop stop-color=\"#6c9bcf\"/><stop offset=\".5\" stop-color=\"#b5e5ff\"/><stop offset=\"1\" stop-color=\"#d6c6ff\"/></linearGradient><filter id=\"constellationGlow\"><feGaussianBlur stdDeviation=\"5\"/></filter></defs><path d=\"M35 238 H865\" stroke=\"#9ac9e9\" stroke-opacity=\".16\" stroke-dasharray=\"3 8\"/>");
-        sb.Append("<polyline points=\""); sb.Append(points); sb.Append("\" fill=\"none\" stroke=\"url(#constellationPath)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
+        sb.Append($"<svg class=\"monthly-constellation\" width=\"900\" height=\"300\" viewBox=\"0 0 900 300\" role=\"img\" aria-label=\"Mapa estelar de actividad mensual\"><defs><linearGradient id=\"constellationPath-{chartIdSuffix}\"><stop stop-color=\"#6c9bcf\"/><stop offset=\".5\" stop-color=\"#b5e5ff\"/><stop offset=\"1\" stop-color=\"#d6c6ff\"/></linearGradient><filter id=\"constellationGlow-{chartIdSuffix}\"><feGaussianBlur stdDeviation=\"5\"/></filter></defs><path d=\"M35 238 H865\" stroke=\"#9ac9e9\" stroke-opacity=\".16\" stroke-dasharray=\"3 8\"/>");
+        sb.Append("<polyline points=\""); sb.Append(points); sb.Append("\" fill=\"none\" stroke=\"url(#constellationPath-{chartIdSuffix})\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
         for (var index = 0; index < coordinates.Count; index++)
         {
             var point = coordinates[index];
             sb.Append("<g class=\"constellation-month-item\" data-month-item tabindex=\"0\" aria-label=\"");
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(months[index].Month), Math.Round(months[index].MinutesWatched)));
-            sb.Append("\"><circle class=\"constellation-month-glow\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius * 2.8)); sb.Append("\" fill=\"#8acbf3\" opacity=\".17\" filter=\"url(#constellationGlow)\"/>");
+            sb.Append("\"><circle class=\"constellation-month-glow\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius * 2.8)); sb.Append("\" fill=\"#8acbf3\" opacity=\".17\" filter=\"url(#constellationGlow-{chartIdSuffix})\"/>");
             sb.Append("<circle class=\"constellation-month-star\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius)); sb.Append("\" fill=\"#d9f3ff\" stroke=\"#7fc9f4\" stroke-width=\"2\"/>");
             sb.Append("<circle class=\"constellation-month-focus\" cx=\""); sb.Append(N(point.X)); sb.Append("\" cy=\""); sb.Append(N(point.Y)); sb.Append("\" r=\""); sb.Append(N(point.Radius + 7)); sb.Append("\" fill=\"none\" stroke=\"#d9f3ff\" stroke-opacity=\"0\" stroke-width=\"2\"/>");
             sb.Append("<text x=\""); sb.Append(N(point.X)); sb.Append("\" y=\"266\" class=\"constellation-month-label\">"); sb.Append(MonthShort(months[index].Month)); sb.Append("</text></g>");
@@ -455,10 +455,10 @@ internal static class ThemeCompositionRenderer
         sb.Append("</svg><p class=\"chart-note\">Cada estrella es un mes. Su altura y tamaño reflejan el tiempo de visionado registrado.</p>");
     }
 
-    private static void AppendHyperloopWaveform(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum)
+    private static void AppendHyperloopWaveform(StringBuilder sb, IReadOnlyList<MonthlyActivity> months, double maximum, string chartIdSuffix)
     {
         var step = 900d / months.Count;
-        sb.Append("<svg class=\"monthly-waveform\" viewBox=\"0 0 960 280\" role=\"img\" aria-label=\"Ondas de actividad mensual\"><defs><linearGradient id=\"hyperloopBars\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#67ead8\"/><stop offset=\".55\" stop-color=\"#61aee1\"/><stop offset=\"1\" stop-color=\"#ff8767\"/></linearGradient><linearGradient id=\"hyperloopWave\"><stop stop-color=\"#57d9ce\" stop-opacity=\".05\"/><stop offset=\".5\" stop-color=\"#6bb8e2\" stop-opacity=\".18\"/><stop offset=\"1\" stop-color=\"#ff8767\" stop-opacity=\".04\"/></linearGradient></defs><path d=\"M20 212 C150 115 240 255 360 174 S570 115 700 190 S850 240 940 130 L940 250 L20 250Z\" fill=\"url(#hyperloopWave)\"/>");
+        sb.Append($"<svg class=\"monthly-waveform\" width=\"960\" height=\"280\" viewBox=\"0 0 960 280\" role=\"img\" aria-label=\"Ondas de actividad mensual\"><defs><linearGradient id=\"hyperloopBars-{chartIdSuffix}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#67ead8\"/><stop offset=\".55\" stop-color=\"#61aee1\"/><stop offset=\"1\" stop-color=\"#ff8767\"/></linearGradient><linearGradient id=\"hyperloopWave-{chartIdSuffix}\"><stop stop-color=\"#57d9ce\" stop-opacity=\".05\"/><stop offset=\".5\" stop-color=\"#6bb8e2\" stop-opacity=\".18\"/><stop offset=\"1\" stop-color=\"#ff8767\" stop-opacity=\".04\"/></linearGradient></defs><path d=\"M20 212 C150 115 240 255 360 174 S570 115 700 190 S850 240 940 130 L940 250 L20 250Z\" fill=\"url(#hyperloopWave-{chartIdSuffix})\"/>");
         for (var index = 0; index < months.Count; index++)
         {
             var strength = Math.Clamp(months[index].MinutesWatched / maximum, 0, 1);
@@ -470,7 +470,7 @@ internal static class ThemeCompositionRenderer
             sb.Append(E(CultureInfo.GetCultureInfo("es-ES"), "{0}: {1} minutos de visionado", MonthName(months[index].Month), Math.Round(months[index].MinutesWatched)));
             sb.Append("\"><rect class=\"wave-bar\" x=\""); sb.Append(N(x)); sb.Append("\" y=\""); sb.Append(N(y));
             sb.Append("\" width=\""); sb.Append(N(width)); sb.Append("\" height=\""); sb.Append(N(height));
-            sb.Append("\" rx=\""); sb.Append(N(width / 2)); sb.Append("\" fill=\"url(#hyperloopBars)\" opacity=\""); sb.Append(N(.58 + (strength * .42))); sb.Append("\"/>");
+            sb.Append("\" rx=\""); sb.Append(N(width / 2)); sb.Append("\" fill=\"url(#hyperloopBars-{chartIdSuffix})\" opacity=\""); sb.Append(N(.58 + (strength * .42))); sb.Append("\"/>");
             sb.Append("<text x=\""); sb.Append(N(x + (width / 2))); sb.Append("\" y=\"246\" class=\"wave-month-label\">"); sb.Append(MonthShort(months[index].Month)); sb.Append("</text></g>");
         }
         sb.Append("<path d=\"M20 218 H940\" stroke=\"#9bd5dd\" stroke-opacity=\".22\" stroke-width=\"1\" stroke-dasharray=\"4 7\"/></svg><p class=\"chart-note\">La onda traduce el ritmo del año: cada pulso corresponde a un mes.</p>");
