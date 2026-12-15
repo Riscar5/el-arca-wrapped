@@ -298,6 +298,59 @@ public sealed class StandaloneHtmlRendererTests
         Assert.DoesNotContain("<img", titleList, StringComparison.OrdinalIgnoreCase);
     }
 
+
+    [Theory]
+    [InlineData("neon")]
+    [InlineData("aura")]
+    [InlineData("constellation")]
+    [InlineData("hyperloop")]
+    public void RendersExpandableTextOnlyGenreListsInsideImmersiveStoriesForEveryPreset(string preset)
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            TopGenres =
+            [
+                new GenreActivity("Western", 2, 120, ["Película A", "Película B"])
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
+
+        Assert.Contains("<details class=\"story-genre-item\">", html, StringComparison.Ordinal);
+        Assert.Contains("Película A", html, StringComparison.Ordinal);
+        Assert.Contains("Película B", html, StringComparison.Ordinal);
+        var listStart = html.IndexOf("<ul class=\"story-genre-title-list\">", StringComparison.Ordinal);
+        var listEnd = html.IndexOf("</ul>", listStart, StringComparison.Ordinal);
+        Assert.True(listStart >= 0 && listEnd > listStart);
+        Assert.DoesNotContain("<img", html[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("neon")]
+    [InlineData("aura")]
+    [InlineData("hyperloop")]
+    public void RendersExpandableTextOnlyGenreListsInTheFullReportForNonConstellationPresets(string preset)
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            TopGenres =
+            [
+                new GenreActivity("Western", 2, 120, ["Película A", "Película B"])
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
+
+        Assert.Contains("<details class=\"genre-activity-details\">", html, StringComparison.Ordinal);
+        Assert.Contains("<li>Película A</li>", html, StringComparison.Ordinal);
+        var listStart = html.IndexOf("<ul class=\"genre-title-list\">", StringComparison.Ordinal);
+        var listEnd = html.IndexOf("</ul>", listStart, StringComparison.Ordinal);
+        Assert.True(listStart >= 0 && listEnd > listStart);
+        Assert.DoesNotContain("<img", html[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void RendersEveryGenreAndExpandableMovieDecadePostersInTheFinalStory()
     {
@@ -376,6 +429,8 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains(expectedTarget, html, StringComparison.Ordinal);
         Assert.Contains("enero: 60 minutos de visionado", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("@keyframes month-heartbeat", html, StringComparison.Ordinal);
+        Assert.Contains("animation:month-heartbeat 1.15s ease-in-out infinite", html, StringComparison.Ordinal);
+        Assert.Contains("@media(hover:hover) and (prefers-reduced-motion:no-preference)", html, StringComparison.Ordinal);
         Assert.Contains("prefers-reduced-motion:reduce", html, StringComparison.Ordinal);
         Assert.Contains("@media(hover:hover) and (pointer:fine)", html, StringComparison.Ordinal);
     }
