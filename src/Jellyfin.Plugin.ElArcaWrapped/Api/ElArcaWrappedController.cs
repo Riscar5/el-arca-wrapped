@@ -119,7 +119,7 @@ public sealed class ElArcaWrappedController : ControllerBase
                 ? Plugin.Instance?.Configuration.DefaultPreset
                 : preset;
             var html = _renderer.Render(report, serverLogoDataUri, selectedPreset);
-            var filename = $"ElArcaWrapped_{SafeFilename(report.DisplayName)}_{year}.html";
+            var filename = BuildExportFilename(report.DisplayName, year);
             return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", filename);
         }
         catch (JellystatApiException exception)
@@ -170,6 +170,9 @@ public sealed class ElArcaWrappedController : ControllerBase
             DateTimeOffset.UtcNow,
             coverageNote);
     }
+
+    private static string BuildExportFilename(string displayName, int year) =>
+        $"ElArcaWrapped_{SafeFilename(displayName)}_{year}.html";
 
     private static string SafeFilename(string name)
     {
