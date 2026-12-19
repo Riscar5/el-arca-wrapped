@@ -131,6 +131,13 @@
                         || 'No se pudo completar la petición. Revisa los registros de Jellyfin para más detalles.';
                 }
 
+                function safeFilenamePart(value) {
+                    var safe = String(value || '').trim()
+                        .replace(/[^\\p{L}\\p{N}_-]/gu, '-')
+                        .replace(/^-+|-+$/g, '');
+                    return safe || 'usuario';
+                }
+
                 function updateServerLogoPreview(dataUri) {
                     serverLogoDataUri = dataUri || '';
                     var preview = byId('ServerLogoPreview');
@@ -375,7 +382,10 @@
                         var blobUrl = URL.createObjectURL(blob);
                         var anchor = document.createElement('a');
                         anchor.href = blobUrl;
-                        anchor.download = 'El-Arca-Wrapped-' + byId('ReportYear').value + '.html';
+                        var userSelect = byId('ReportUser');
+                        var selectedUser = userSelect && userSelect.options[userSelect.selectedIndex];
+                        var userName = selectedUser ? selectedUser.textContent : '';
+                        anchor.download = 'ElArcaWrapped_' + safeFilenamePart(userName) + '_' + byId('ReportYear').value + '.html';
                         anchor.click();
                         window.setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 30000);
                         setStatus('ReportStatus', 'Descarga iniciada.');
