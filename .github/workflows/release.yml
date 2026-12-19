@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-el-arca-wrapped-\${{ github.ref }}
+  group: publish-el-arca-wrapped-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -40,16 +40,16 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             RELEASE_TAG="$GITHUB_REF_NAME"
           else
-            RELEASE_TAG="v\${VERSION}"
+            RELEASE_TAG="v${VERSION}"
           fi
-          EXPECTED_TAG="v\${VERSION}"
+          EXPECTED_TAG="v${VERSION}"
           if [[ "$RELEASE_TAG" != "$EXPECTED_TAG" ]]; then
             echo "::error::Release tag $RELEASE_TAG does not match build.yaml version $VERSION (expected $EXPECTED_TAG)."
             exit 1
           fi
 
           git fetch origin main --tags
-          if ! TAG_COMMIT="$(git rev-parse --verify "\${RELEASE_TAG}^{commit}" 2>/dev/null)"; then
+          if ! TAG_COMMIT="$(git rev-parse --verify "${RELEASE_TAG}^{commit}" 2>/dev/null)"; then
             echo "::error::Release tag $RELEASE_TAG does not exist."
             exit 1
           fi
@@ -85,7 +85,7 @@ jobs:
       - name: Validate package file
         shell: bash
         env:
-          PACKAGE_PATH: \${{ steps.package.outputs.artifact }}
+          PACKAGE_PATH: ${{ steps.package.outputs.artifact }}
         run: |
           if [[ -z "$PACKAGE_PATH" || ! -s "$PACKAGE_PATH" ]]; then
             echo "::error::JPRM did not produce a plugin ZIP package."
@@ -97,7 +97,7 @@ jobs:
 
       - name: Create or update GitHub Release
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
@@ -114,7 +114,7 @@ jobs:
         with:
           ref: main
           path: manifest-repo
-          token: \${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Update Jellyfin plugin manifest
         shell: bash
