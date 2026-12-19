@@ -233,7 +233,10 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("galaxyFallbackStarClip", constellation, StringComparison.Ordinal);
         Assert.Contains("animation.effect?.target?.closest?.('.constellation-galaxy-stage')", constellation, StringComparison.Ordinal);
         Assert.Contains("constellation-galaxy-orbit", constellation, StringComparison.Ordinal);
-        Assert.Contains("animation:constellation-galaxy-orbit 36s linear infinite", constellation, StringComparison.Ordinal);
+        Assert.Contains("const rotationDuration = prefersReducedMotion ? 180000 : 48000", constellation, StringComparison.Ordinal);
+        Assert.Contains("orbit.animate(", constellation, StringComparison.Ordinal);
+        Assert.Contains("if (autoSpin) autoSpin.pause()", constellation, StringComparison.Ordinal);
+        Assert.Contains("if (autoSpin) autoSpin.play()", constellation, StringComparison.Ordinal);
         Assert.Contains("animation:none;mix-blend-mode:normal", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("canvas.animate(", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.style.rotate", constellation, StringComparison.Ordinal);
