@@ -25,7 +25,7 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("id=\"ServerLogoPreview\"", html);
         Assert.Contains("id=\"ReportUser\"", html);
         Assert.Contains("id=\"ReloadUsers\"", html);
-        Assert.Contains("Versión de validación 0.5.0.10", html);
+        Assert.Contains("Versión de validación 0.5.0.11", html);
         Assert.Contains("id=\"ReportYear\"", html);
         Assert.Contains("id=\"ReportPreset\"", html);
         Assert.Contains("value=\"aura\"", html);
@@ -37,6 +37,9 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("config.DefaultPreset = normalizePresetValue(byId('ReportPreset').value);", html);
         Assert.Contains("id=\"ReportPreview\"", html);
         Assert.Contains("id=\"ReportDownload\"", html);
+        Assert.Contains("function safeFilenamePart(value)", html);
+        Assert.Contains("ElArcaWrapped_", html);
+        Assert.Contains("safeFilenamePart(userName)", html);
         Assert.Contains("loadWrappedUsers", html);
         Assert.Contains("pageshow", html);
     }
