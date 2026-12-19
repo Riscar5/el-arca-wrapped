@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.12"
+version: "0.5.0.13"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.12 carries the exact selected Jellyfin display label into the generated report and exported filename while keeping the selected user ID unchanged for Jellystat history lookup.
+  0.5.0.13 keeps the selected Jellyfin display label in reports and filenames, and places long usernames in normal document flow so wrapped names expand the hero instead of overlapping the heading.

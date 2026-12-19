@@ -185,8 +185,12 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"hero-user-name\">User", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-year-row\"><div class=\"hyperloop-year\">2026</div><div class=\"hero-user-name\">User</div></div>", hyperloop, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", hyperloop, StringComparison.Ordinal);
-        Assert.Contains(".hero-year-row{position:relative;display:inline-block", neon, StringComparison.Ordinal);
-        Assert.Contains("position:absolute;left:0;top:calc(100%", neon, StringComparison.Ordinal);
+        var longNameReport = report with { DisplayName = "MiguelOliveira" };
+        var longNameHtml = renderer.Render(longNameReport, preset: "neon");
+        Assert.Contains("class=\"hero-user-name\">MiguelOliveira</div>", longNameHtml, StringComparison.Ordinal);
+        Assert.Contains(".hero-year-row{position:relative;display:block;vertical-align:top;width:100%", neon, StringComparison.Ordinal);
+        Assert.Contains("position:relative;left:auto;top:auto;display:block;min-width:0;max-width:100%;width:100%", neon, StringComparison.Ordinal);
+        Assert.DoesNotContain("position:absolute;left:0;top:calc(100%", neon, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", neon, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", aura, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", constellation, StringComparison.Ordinal);
