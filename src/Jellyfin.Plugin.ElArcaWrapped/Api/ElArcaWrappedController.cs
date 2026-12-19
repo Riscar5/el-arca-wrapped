@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
+using System.Text;
 using Jellyfin.Plugin.ElArcaWrapped.Export;
 using Jellyfin.Plugin.ElArcaWrapped.Services;
 using Jellyfin.Plugin.ElArcaWrapped.Statistics;
@@ -176,9 +177,24 @@ public sealed class ElArcaWrappedController : ControllerBase
 
     private static string SafeFilename(string name)
     {
-        var safe = string.Concat(name.Select(character =>
-            char.IsLetterOrDigit(character) || character is '-' or '_' ? character : '-'));
-        return string.IsNullOrWhiteSpace(safe) ? "usuario" : safe.Trim('-');
+        var safe = new StringBuilder(name.Length);
+        var separatorPending = false;
+        foreach (var character in name.Trim())
+        {
+            if (char.IsLetterOrDigit(character) || character is '-' or '_')
+            {
+                safe.Append(character);
+                separatorPending = false;
+            }
+            else if (!separatorPending)
+            {
+                safe.Append('-');
+                separatorPending = true;
+            }
+        }
+
+        var result = safe.ToString().Trim('-');
+        return string.IsNullOrWhiteSpace(result) ? "usuario" : result;
     }
 }
 
