@@ -195,7 +195,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("font-family:'Cyber Brush'", aura, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", constellation, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", hyperloop, StringComparison.Ordinal);
-        Assert.Contains("margin:0;text-align:left", neon, StringComparison.Ordinal);
+        Assert.Contains("margin:clamp(2px,.6vw,8px) 0 0;text-align:left", neon, StringComparison.Ordinal);
         Assert.DoesNotContain("align-self:flex-end", hyperloop, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaCaveatBrush'", neon, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaDancingScript'", aura, StringComparison.Ordinal);
