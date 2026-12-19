@@ -119,7 +119,7 @@ public sealed class ElArcaWrappedController : ControllerBase
                 ? Plugin.Instance?.Configuration.DefaultPreset
                 : preset;
             var html = _renderer.Render(report, serverLogoDataUri, selectedPreset);
-            var filename = $"El-Arca-Wrapped-{year}-{SafeFilename(report.DisplayName)}.html";
+            var filename = $"ElArcaWrapped_{SafeFilename(report.DisplayName)}_{year}.html";
             return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", filename);
         }
         catch (JellystatApiException exception)
