@@ -101,3 +101,11 @@ body.theme-neon .neon-hero-ship{filter:none}
 
 /* Performance pass: static atmosphere; the interactive ship remains the only continuous motion. */
 body.theme-neon .neon-ambient svg,body.theme-neon .neon-backdrop-glow,body.theme-neon .neon-backdrop-line,body.theme-neon .ship-engine-glow{animation:none!important}
+
+/* HTML-viewer fallback when embedded JavaScript/canvas rendering is unavailable. */
+body.theme-neon .neon-ship-stage{isolation:isolate}
+body.theme-neon .neon-ship-fallback{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:.86;transform-origin:center;animation:neon-fallback-ship-drift 7s ease-in-out infinite alternate}
+body.theme-neon .neon-ship-stage.is-enhanced .neon-ship-fallback{display:none!important}
+body.theme-neon .neon-ship-canvas{position:relative;z-index:2}
+@keyframes neon-fallback-ship-drift{from{transform:translateY(-3px) rotate(-1deg)}to{transform:translateY(4px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){body.theme-neon .neon-ship-fallback{animation:none!important}}

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
+using System.Text;
 using Jellyfin.Plugin.ElArcaWrapped.Export;
 using Jellyfin.Plugin.ElArcaWrapped.Services;
 using Jellyfin.Plugin.ElArcaWrapped.Statistics;
@@ -78,11 +79,12 @@ public sealed class ElArcaWrappedController : ControllerBase
     public async Task<ActionResult<WrappedReportData>> PreviewAsync(
         [FromQuery, Required] Guid userId,
         [FromQuery, Range(1900, 9998)] int year,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [FromQuery, StringLength(256)] string? displayName = null)
     {
         try
         {
-            var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+            var report = await CreateReportAsync(userId, year, displayName, cancellationToken).ConfigureAwait(false);
             if (report is null)
             {
                 return NotFound();
@@ -103,11 +105,12 @@ public sealed class ElArcaWrappedController : ControllerBase
         [FromQuery, Required] Guid userId,
         [FromQuery, Range(1900, 9998)] int year,
         CancellationToken cancellationToken,
-        [FromQuery] string? preset = null)
+        [FromQuery] string? preset = null,
+        [FromQuery, StringLength(256)] string? displayName = null)
     {
         try
         {
-            var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+            var report = await CreateReportAsync(userId, year, displayName, cancellationToken).ConfigureAwait(false);
             if (report is null)
             {
                 return NotFound();
@@ -119,7 +122,7 @@ public sealed class ElArcaWrappedController : ControllerBase
                 ? Plugin.Instance?.Configuration.DefaultPreset
                 : preset;
             var html = _renderer.Render(report, serverLogoDataUri, selectedPreset);
-            var filename = $"El-Arca-Wrapped-{year}-{SafeFilename(report.DisplayName)}.html";
+            var filename = BuildExportFilename(report.DisplayName, year);
             return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", filename);
         }
         catch (JellystatApiException exception)
@@ -131,6 +134,7 @@ public sealed class ElArcaWrappedController : ControllerBase
     private async Task<WrappedReportData?> CreateReportAsync(
         Guid userId,
         int year,
+        string? selectedDisplayName,
         CancellationToken cancellationToken)
     {
         var user = _userManager.GetUserById(userId);
@@ -166,16 +170,39 @@ public sealed class ElArcaWrappedController : ControllerBase
 
         return WrappedReportDataFactory.Create(
             statistics,
-            user.Username ?? "Usuario",
+            ResolveDisplayName(selectedDisplayName, user.Username),
             DateTimeOffset.UtcNow,
             coverageNote);
     }
 
+    private static string ResolveDisplayName(string? selectedDisplayName, string? username) =>
+        !string.IsNullOrWhiteSpace(selectedDisplayName) ? selectedDisplayName.Trim()
+        : !string.IsNullOrWhiteSpace(username) ? username.Trim()
+        : "Usuario";
+
+    private static string BuildExportFilename(string displayName, int year) =>
+        $"ElArcaWrapped_{SafeFilename(displayName)}_{year}.html";
+
     private static string SafeFilename(string name)
     {
-        var safe = string.Concat(name.Select(character =>
-            char.IsLetterOrDigit(character) || character is '-' or '_' ? character : '-'));
-        return string.IsNullOrWhiteSpace(safe) ? "usuario" : safe.Trim('-');
+        var safe = new StringBuilder(name.Length);
+        var separatorPending = false;
+        foreach (var character in name.Trim())
+        {
+            if (char.IsLetterOrDigit(character) || character is '-' or '_')
+            {
+                safe.Append(character);
+                separatorPending = false;
+            }
+            else if (!separatorPending)
+            {
+                safe.Append('-');
+                separatorPending = true;
+            }
+        }
+
+        var result = safe.ToString().Trim('-');
+        return string.IsNullOrWhiteSpace(result) ? "usuario" : result;
     }
 }
 

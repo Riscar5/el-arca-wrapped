@@ -1,3 +1,4 @@
+using System.Text;
 using Jellyfin.Plugin.ElArcaWrapped.Export;
 using Jellyfin.Plugin.ElArcaWrapped.Statistics;
 using Xunit;
@@ -32,7 +33,7 @@ public sealed class StandaloneHtmlRendererTests
         Assert.DoesNotContain("<script>alert(1)</script>", html);
         Assert.Contains("Feb", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("05 /", html);
-        Assert.Contains("Drama y romance", html);
+        Assert.DoesNotContain("Drama y romance", html, StringComparison.Ordinal);
         Assert.Contains("06 /", html);
         Assert.Contains("07 /", html);
         Assert.Contains("08 /", html);
@@ -52,10 +53,42 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("Film &lt;script&gt;alert(1)&lt;/script&gt;", html);
         Assert.Contains("poster", html);
         Assert.Contains("data:image/jpeg;base64,AA==", html);
+        Assert.Contains("data-story-experience", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-track", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-chapter", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-prev", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-next", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-dots", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-scroll", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-title", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-open-report", html, StringComparison.Ordinal);
+        Assert.Contains("data-full-report", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-back", html, StringComparison.Ordinal);
+        Assert.Contains("data-story-restart", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<section class=\"stats\">", html, StringComparison.Ordinal);
+        Assert.Contains("document.querySelector('[data-story-experience]')", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"full-report\"", html, StringComparison.Ordinal);
+        Assert.Contains("@keyframes story-enter", html, StringComparison.Ordinal);
+        Assert.Contains("ArrowRight", html, StringComparison.Ordinal);
+        Assert.Contains("ArrowLeft", html, StringComparison.Ordinal);
+        Assert.Contains("story-report-mode", html, StringComparison.Ordinal);
+        Assert.Contains("story-ready", html, StringComparison.Ordinal);
+        Assert.Contains("scroll-snap-type:x mandatory", html, StringComparison.Ordinal);
+        Assert.Contains("overflow-y:auto", html, StringComparison.Ordinal);
+        Assert.Contains("touch-action:auto", html, StringComparison.Ordinal);
+        Assert.Contains("event.shiftKey", html, StringComparison.Ordinal);
+        Assert.Contains("event.pointerType !== 'mouse'", html, StringComparison.Ordinal);
+        Assert.Contains("ARRASTRA O USA LAS FLECHAS", html, StringComparison.Ordinal);
+        Assert.Contains("DESLIZA PARA CONTINUAR", html, StringComparison.Ordinal);
+        Assert.Contains("pointerdown", html, StringComparison.Ordinal);
+        Assert.Contains("horizontalTrackpadGesture", html, StringComparison.Ordinal);
+        Assert.Contains("overscroll-behavior-x:auto", html, StringComparison.Ordinal);
+        Assert.Contains("reportDetails.open = true", html, StringComparison.Ordinal);
+        Assert.Contains("restartButtons.forEach", html, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void AddsServerLogoAndJellyfinWrappedBrandingToStandaloneHtml()
+    public void AddsServerLogoAndElArcaWrappedBrandingToStandaloneHtml()
     {
         var record = new PlaybackRecord
         {
@@ -73,9 +106,12 @@ public sealed class StandaloneHtmlRendererTests
 
         Assert.Contains("<img class=\"server-logo\"", html, StringComparison.Ordinal);
         Assert.Contains(serverLogo, html, StringComparison.Ordinal);
-        Assert.Contains("Generated with Jellyfin Wrapped. All rights reserved.", html, StringComparison.Ordinal);
-        Assert.Contains("data:image/svg+xml;base64,", html, StringComparison.Ordinal);
-        Assert.Contains("Jellyfin Wrapped", html, StringComparison.Ordinal);
+        Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
+        Assert.Contains("data:image/png;base64,", html, StringComparison.Ordinal);
+        Assert.Contains("src=\"data:image/webp;base64,", html, StringComparison.Ordinal);
+        Assert.Contains("alt=\"El Arca Wrapped\"", html, StringComparison.Ordinal);
+        Assert.Contains("El Arca Wrapped", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("logo-horizontal.svg", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -92,7 +128,7 @@ public sealed class StandaloneHtmlRendererTests
 
         Assert.DoesNotContain("<img class=\"server-logo\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("<svg onload=alert(1)>", html, StringComparison.Ordinal);
-        Assert.Contains("Generated with Jellyfin Wrapped. All rights reserved.", html, StringComparison.Ordinal);
+        Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -145,17 +181,21 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"hero-user-name\">User</div>", neon, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-year-row\"><div class=\"year\">2026</div><div class=\"hero-user-name\">User</div></div>", aura, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", aura, StringComparison.Ordinal);
-        Assert.Contains("class=\"hero-year-row\"><div class=\"year\">2026</div><div class=\"hero-user-name\">User</div></div>", constellation, StringComparison.Ordinal);
-        Assert.Contains("class=\"hero-user-name\">User</div>", constellation, StringComparison.Ordinal);
+        Assert.Contains("<div class=\"hero-year-row\"><div class=\"year\">", constellation, StringComparison.Ordinal);
+        Assert.Contains("class=\"hero-user-name\">User", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-year-row\"><div class=\"hyperloop-year\">2026</div><div class=\"hero-user-name\">User</div></div>", hyperloop, StringComparison.Ordinal);
         Assert.Contains("class=\"hero-user-name\">User</div>", hyperloop, StringComparison.Ordinal);
-        Assert.Contains(".hero-year-row{position:relative;display:inline-block", neon, StringComparison.Ordinal);
-        Assert.Contains("position:absolute;left:0;top:calc(100%", neon, StringComparison.Ordinal);
+        var longNameReport = report with { DisplayName = "MiguelOliveira" };
+        var longNameHtml = renderer.Render(longNameReport, preset: "neon");
+        Assert.Contains("class=\"hero-user-name\">MiguelOliveira</div>", longNameHtml, StringComparison.Ordinal);
+        Assert.Contains(".hero-year-row{position:relative;display:block;vertical-align:top;width:100%", neon, StringComparison.Ordinal);
+        Assert.Contains("position:relative;left:auto;top:auto;display:block;min-width:0;max-width:100%;width:100%", neon, StringComparison.Ordinal);
+        Assert.DoesNotContain("position:absolute;left:0;top:calc(100%", neon, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", neon, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", aura, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", constellation, StringComparison.Ordinal);
         Assert.Contains("font-family:'Cyber Brush'", hyperloop, StringComparison.Ordinal);
-        Assert.Contains("margin:0;text-align:left", neon, StringComparison.Ordinal);
+        Assert.Contains("margin:clamp(2px,.6vw,8px) 0 0;text-align:left", neon, StringComparison.Ordinal);
         Assert.DoesNotContain("align-self:flex-end", hyperloop, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaCaveatBrush'", neon, StringComparison.Ordinal);
         Assert.Contains("@font-face{font-family:'ArcaDancingScript'", aura, StringComparison.Ordinal);
@@ -191,8 +231,18 @@ public sealed class StandaloneHtmlRendererTests
         Assert.Contains("class=\"constellation-galaxy-stage constellation-milky-way\"", constellation, StringComparison.Ordinal);
         Assert.Contains("class=\"constellation-galaxy-canvas\"", constellation, StringComparison.Ordinal);
         Assert.Contains("const armCount = 4", constellation, StringComparison.Ordinal);
+        Assert.Contains("const STAR_FIELD_RADIUS = 226", constellation, StringComparison.Ordinal);
+        Assert.Contains("const STAR_FIELD_CLIP_RADIUS = 238", constellation, StringComparison.Ordinal);
+        Assert.Contains("ctx.clip()", constellation, StringComparison.Ordinal);
+        Assert.Contains("galaxyFallbackStarClip", constellation, StringComparison.Ordinal);
+        Assert.Contains("animation.effect?.target?.closest?.('.constellation-galaxy-stage')", constellation, StringComparison.Ordinal);
+        Assert.Contains("constellation-galaxy-orbit", constellation, StringComparison.Ordinal);
+        Assert.Contains("const rotationDuration = prefersReducedMotion ? 180000 : 48000", constellation, StringComparison.Ordinal);
+        Assert.Contains("orbit.animate(", constellation, StringComparison.Ordinal);
+        Assert.Contains("if (autoSpin) autoSpin.pause()", constellation, StringComparison.Ordinal);
+        Assert.Contains("if (autoSpin) autoSpin.play()", constellation, StringComparison.Ordinal);
         Assert.Contains("animation:none;mix-blend-mode:normal", constellation, StringComparison.Ordinal);
-        Assert.Contains("canvas.animate(", constellation, StringComparison.Ordinal);
+        Assert.DoesNotContain("canvas.animate(", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.style.rotate", constellation, StringComparison.Ordinal);
         Assert.DoesNotContain("requestAnimationFrame(frame)", constellation, StringComparison.Ordinal);
         Assert.Contains("canvas.addEventListener('pointermove'", constellation, StringComparison.Ordinal);
@@ -221,26 +271,257 @@ public sealed class StandaloneHtmlRendererTests
     }
 
     [Fact]
-    public void RendersConstellationGenreMapFromActualGenreActivity()
+    public void RendersConstellationGenreMapWithExpandableTextOnlyTitleLists()
     {
-        var record = new PlaybackRecord
+        var movie = new PlaybackRecord
         {
-            UserId = "u1", ItemId = "movie1", ItemName = "Film", ItemType = "Movie",
+            UserId = "u1", ItemId = "movie1", ItemName = "Film de prueba", ItemType = "Movie",
             StartedAtUtc = new DateTimeOffset(2026, 2, 1, 20, 0, 0, TimeSpan.Zero),
             EndedAtUtc = new DateTimeOffset(2026, 2, 1, 21, 0, 0, TimeSpan.Zero),
             RuntimeTicks = TimeSpan.FromHours(1).Ticks, WatchedTicks = TimeSpan.FromHours(1).Ticks,
             PlayedToCompletion = true, ProductionYear = 2024, Genres = ["Western"]
         };
+        var episode = new PlaybackRecord
+        {
+            UserId = "u1", ItemId = "episode1", ItemName = "Capítulo piloto", ItemType = "Episode",
+            SeriesId = "series1", SeriesName = "Serie de prueba",
+            StartedAtUtc = new DateTimeOffset(2026, 3, 1, 20, 0, 0, TimeSpan.Zero),
+            EndedAtUtc = new DateTimeOffset(2026, 3, 1, 21, 0, 0, TimeSpan.Zero),
+            RuntimeTicks = TimeSpan.FromHours(1).Ticks, WatchedTicks = TimeSpan.FromHours(1).Ticks,
+            PlayedToCompletion = true, Genres = ["Western"]
+        };
         var report = WrappedReportDataFactory.Create(
-            WrappedStatisticsCalculator.Calculate([record], "u1", 2026),
+            WrappedStatisticsCalculator.Calculate([movie, episode], "u1", 2026),
             "User",
             DateTimeOffset.UtcNow);
 
         var html = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
 
         Assert.Contains("constellation-genre-map", html, StringComparison.Ordinal);
-        Assert.Contains("Western", html, StringComparison.Ordinal);
         Assert.Contains("genre-star", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"constellation-genre-details\"", html, StringComparison.Ordinal);
+        Assert.Contains("<ul class=\"genre-title-list\">", html, StringComparison.Ordinal);
+        Assert.Contains("<li>Film de prueba</li>", html, StringComparison.Ordinal);
+        Assert.Contains("<li>Serie de prueba</li>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<li>Capítulo piloto</li>", html, StringComparison.Ordinal);
+
+        var titleListStart = html.IndexOf("<ul class=\"genre-title-list\">", StringComparison.Ordinal);
+        var titleListEnd = html.IndexOf("</ul>", titleListStart, StringComparison.Ordinal);
+        Assert.True(titleListEnd > titleListStart);
+        var titleList = html[titleListStart..titleListEnd];
+        Assert.DoesNotContain("<img", titleList, StringComparison.OrdinalIgnoreCase);
     }
+
+
+    [Theory]
+    [InlineData("neon")]
+    [InlineData("aura")]
+    [InlineData("constellation")]
+    [InlineData("hyperloop")]
+    public void RendersExpandableTextOnlyGenreListsInsideImmersiveStoriesForEveryPreset(string preset)
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            TopGenres =
+            [
+                new GenreActivity("Western", 2, 120, ["Película A", "Película B"])
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
+
+        var decodedHtml = System.Net.WebUtility.HtmlDecode(html);
+        Assert.Contains("<details class=\"story-genre-item\">", decodedHtml, StringComparison.Ordinal);
+        Assert.Contains("Película A", decodedHtml, StringComparison.Ordinal);
+        Assert.Contains("Película B", decodedHtml, StringComparison.Ordinal);
+        var listStart = decodedHtml.IndexOf("<ul class=\"story-genre-title-list\">", StringComparison.Ordinal);
+        var listEnd = decodedHtml.IndexOf("</ul>", listStart, StringComparison.Ordinal);
+        Assert.True(listStart >= 0 && listEnd > listStart);
+        Assert.DoesNotContain("<img", decodedHtml[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("neon")]
+    [InlineData("aura")]
+    [InlineData("hyperloop")]
+    public void RendersExpandableTextOnlyGenreListsInTheFullReportForNonConstellationPresets(string preset)
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            TopGenres =
+            [
+                new GenreActivity("Western", 2, 120, ["Película A", "Película B"])
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
+
+        var decodedHtml = System.Net.WebUtility.HtmlDecode(html);
+        Assert.Contains("<details class=\"genre-activity-details\">", decodedHtml, StringComparison.Ordinal);
+        Assert.Contains("<li>Película A</li>", decodedHtml, StringComparison.Ordinal);
+        var listStart = decodedHtml.IndexOf("<ul class=\"genre-title-list\">", StringComparison.Ordinal);
+        var listEnd = decodedHtml.IndexOf("</ul>", listStart, StringComparison.Ordinal);
+        Assert.True(listStart >= 0 && listEnd > listStart);
+        Assert.DoesNotContain("<img", decodedHtml[listStart..listEnd], StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void RendersEveryGenreAndExpandableMovieDecadePostersInTheFinalStory()
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            GenreDiversityCount = 4,
+            TopGenres =
+            [
+                new GenreActivity("Drama y romance", 4, 240),
+                new GenreActivity("Ciencia ficción", 3, 180),
+                new GenreActivity("Western", 2, 95),
+                new GenreActivity("Documentales", 1, 45)
+            ],
+            MovieDecades =
+            [
+                new DecadeActivity(
+                    2020,
+                    2,
+                    110,
+                    [
+                        new DecadeMovie(
+                            "La película de prueba",
+                            2021,
+                            2,
+                            110,
+                            Guid.Parse("00000000-0000-0000-0000-000000000021"),
+                            "data:image/jpeg;base64,AA==")
+                    ])
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report);
+        var signatureStart = html.IndexOf("TU FIRMA DE VISIONADO", StringComparison.Ordinal);
+        Assert.True(signatureStart >= 0);
+        var signatureEnd = html.IndexOf("FIN DE ESTE RECORRIDO", signatureStart, StringComparison.Ordinal);
+        Assert.True(signatureEnd > signatureStart);
+        var signature = System.Net.WebUtility.HtmlDecode(html[signatureStart..signatureEnd]);
+
+        Assert.Contains("Drama y romance", signature, StringComparison.Ordinal);
+        Assert.Contains("Ciencia ficción", signature, StringComparison.Ordinal);
+        Assert.Contains("Western", signature, StringComparison.Ordinal);
+        Assert.Contains("Documentales", signature, StringComparison.Ordinal);
+        Assert.Contains("story-decade-item", signature, StringComparison.Ordinal);
+        Assert.Contains("2020s", signature, StringComparison.Ordinal);
+        Assert.Contains("La película de prueba", signature, StringComparison.Ordinal);
+        Assert.Contains("2021", signature, StringComparison.Ordinal);
+        Assert.Contains("story-decade-poster", signature, StringComparison.Ordinal);
+        Assert.Contains("data:image/jpeg;base64,AA==", signature, StringComparison.Ordinal);
+
+        // The detailed report uses the same embedded decade poster data.
+        Assert.Contains("class=\"decade-poster\"", html, StringComparison.Ordinal);
+        Assert.Contains("Las épocas de tus películas.", html, StringComparison.Ordinal);
+    }
+
+
+    [Theory]
+    [InlineData("neon", "barwrap")]
+    [InlineData("aura", "radial-month-item")]
+    [InlineData("constellation", "constellation-month-item")]
+    [InlineData("hyperloop", "wave-month-item")]
+    public void MonthlyChartHighlightsHoveredMonthWithLightweightHeartbeat(string preset, string expectedTarget)
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            MonthlyActivity =
+            [
+                new MonthlyActivity(1, 2, 60),
+                new MonthlyActivity(2, 1, 30)
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var html = new StandaloneHtmlRenderer().Render(report, preset: preset);
+
+        Assert.Contains(expectedTarget, html, StringComparison.Ordinal);
+        Assert.Contains("enero: 60 minutos de visionado", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("@keyframes month-heartbeat", html, StringComparison.Ordinal);
+        Assert.Contains("animation:month-heartbeat 1.15s ease-in-out infinite", html, StringComparison.Ordinal);
+        Assert.Contains("@media(hover:hover) and (prefers-reduced-motion:no-preference)", html, StringComparison.Ordinal);
+        Assert.Contains("prefers-reduced-motion:reduce", html, StringComparison.Ordinal);
+        Assert.Contains("@media(hover:hover) and (pointer:fine)", html, StringComparison.Ordinal);
+    }
+
+
+    [Fact]
+    public void EmbedsTransparentFooterLogoAsSelfContainedWebp()
+    {
+        var assembly = typeof(StandaloneHtmlRenderer).Assembly;
+        var chunks = new List<string>();
+        for (var index = 1; index <= 6; index++)
+        {
+            var resourceName = $"Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-{index:00}.b64";
+            using var stream = assembly.GetManifestResourceStream(resourceName);
+            Assert.NotNull(stream);
+            using var reader = new StreamReader(stream!, Encoding.ASCII);
+            chunks.Add(reader.ReadToEnd());
+        }
+
+        var bytes = Convert.FromBase64String(string.Concat(chunks));
+        Assert.Equal("RIFF", Encoding.ASCII.GetString(bytes, 0, 4));
+        Assert.Equal("WEBP", Encoding.ASCII.GetString(bytes, 8, 4));
+
+        var report = WrappedReportDataFactory.Create(
+            WrappedStatisticsCalculator.Calculate([], "u1", 2026),
+            "User",
+            DateTimeOffset.UtcNow);
+        var html = new StandaloneHtmlRenderer().Render(report);
+
+        Assert.Contains("<img class=\"product-logo\"", html, StringComparison.Ordinal);
+        Assert.Contains("src=\"data:image/webp;base64,", html, StringComparison.Ordinal);
+        Assert.Contains("Generated with El Arca Wrapped. All rights reserved 2027.", html, StringComparison.Ordinal);
+    }
+
+
+    [Fact]
+    public void EmbeddedViewerGetsNativeNavigationAndStaticHeroFallbacks()
+    {
+        var stats = WrappedStatisticsCalculator.Calculate([], "u1", 2026) with
+        {
+            MonthlyActivity =
+            [
+                new MonthlyActivity(1, 2, 60),
+                new MonthlyActivity(2, 1, 30)
+            ]
+        };
+        var report = WrappedReportDataFactory.Create(stats, "User", DateTimeOffset.UtcNow);
+
+        var neonHtml = new StandaloneHtmlRenderer().Render(report, preset: "neon");
+        Assert.Contains("<details open class=\"full-report-access\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains(".full-report .story.profile{padding:38px 34px}", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("<a class=\"story-report-button\" href=\"#full-report\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("href=\"#story-experience\" data-story-back", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"story-cover\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("<svg class=\"neon-ship-fallback\"", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("let zoom = 1.7", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("canvas.addEventListener('wheel'", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("pinchStart.zoom * (distance / pinchStart.distance)", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("data-month-item", neonHtml, StringComparison.Ordinal);
+        Assert.Contains("month-touch-active", neonHtml, StringComparison.Ordinal);
+
+        var constellationHtml = new StandaloneHtmlRenderer().Render(report, preset: "constellation");
+        Assert.Contains("<svg class=\"constellation-galaxy-fallback\"", constellationHtml, StringComparison.Ordinal);
+        Assert.Contains("Math.sin(angle) * radius, size", constellationHtml, StringComparison.Ordinal);
+        Assert.Contains("galaxy-caption", constellationHtml, StringComparison.Ordinal);
+
+        var hyperloopHtml = new StandaloneHtmlRenderer().Render(report, preset: "hyperloop");
+        Assert.Contains("wave-month-label", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("width=\"960\" height=\"280\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"hyperloopBars-story\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"hyperloopBars-report\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("url(#hyperloopWave-report)", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("<details open class=\"full-report-access\"", hyperloopHtml, StringComparison.Ordinal);
+        Assert.Contains("body.theme-hyperloop .cassette-reel-left,body.theme-hyperloop .cassette-reel-right{animation-direction:normal!important}", hyperloopHtml, StringComparison.Ordinal);
+    }
+
 
 }

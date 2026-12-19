@@ -114,3 +114,11 @@ body.theme-hyperloop .theme-ambient svg{opacity:.78}
 body.theme-hyperloop .hyperloop-flow,body.theme-hyperloop .hyperloop-spectrum i{animation:none!important}
 body.theme-hyperloop .hyperloop-spectrum i{box-shadow:none!important}
 body.theme-hyperloop .hyperloop-cassette,body.theme-hyperloop .cassette-reel{will-change:auto}
+
+/* Both cassette reels turn clockwise at the same speed. */
+body.theme-hyperloop .cassette-reel-left,body.theme-hyperloop .cassette-reel-right{animation-direction:normal!important}
+
+
+/* 0.5.0.10: the full report contains its own monthly SVG alongside the story copy. */
+body.theme-hyperloop .full-report .theme-monthly-chart{min-width:0;overflow:visible}
+body.theme-hyperloop .full-report .theme-monthly-chart .monthly-waveform{display:block!important;width:100%;max-width:100%;height:auto;min-height:180px;visibility:visible;opacity:1;overflow:visible}

@@ -1,7 +1,8 @@
 (() => {
   const stage = document.querySelector('.constellation-galaxy-stage');
-  const canvas = stage?.querySelector('.constellation-galaxy-canvas');
-  if (!stage || !canvas) return;
+  const orbit = stage?.querySelector('.constellation-galaxy-orbit');
+  const canvas = orbit?.querySelector('.constellation-galaxy-canvas');
+  if (!stage || !orbit || !canvas) return;
 
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
@@ -59,9 +60,20 @@
   ctx.fill();
   ctx.restore();
 
+  // Keep the star field comfortably inside the luminous oval. The clip is
+  // applied in the same flattened coordinate space as the galaxy glow.
+  const STAR_FIELD_RADIUS = 226;
+  const STAR_FIELD_CLIP_RADIUS = 238;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, squashY);
+  ctx.beginPath();
+  ctx.arc(0, 0, STAR_FIELD_CLIP_RADIUS, 0, Math.PI * 2);
+  ctx.clip();
+
   for (let i = 0; i < totalStars; i++) {
     const u = Math.pow(rand(), 0.55);
-    const radius = u * 270;
+    const radius = u * STAR_FIELD_RADIUS;
     const armIndex = Math.floor(rand() * armCount);
     const armAngle = (armIndex / armCount) * Math.PI * 2;
     const angle = armAngle + u * 5.15 + (rand() - .5) * .82;
@@ -81,24 +93,30 @@
     ctx.fill();
   }
 
-  // A single compositor animation keeps the established automatic spin.
-  const rotationDuration = 15000;
-  const spin = typeof canvas.animate === 'function'
-    ? canvas.animate(
+  ctx.restore();
+
+  stage.classList.add('is-enhanced');
+
+  // Start rotation on the dedicated wrapper, not on the canvas itself. The
+  // wrapper's Web Animation is independent of page-level CSS animation overrides.
+  // Use a much slower orbit when the operating system requests reduced motion.
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const rotationDuration = prefersReducedMotion ? 180000 : 48000;
+  const autoSpin = typeof orbit.animate === 'function'
+    ? orbit.animate(
         [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
         { duration: rotationDuration, iterations: Infinity, easing: 'linear' }
       )
     : null;
 
-  if (!spin) {
-    canvas.style.animation = 'constellation-milky-way-spin 15s linear infinite';
+  if (!autoSpin) {
+    orbit.style.animation = 'constellation-galaxy-orbit ' + (rotationDuration / 1000) + 's linear infinite';
   }
 
   let activePointerId = null;
   let lastX = 0;
   let lastY = 0;
   let tiltAngle = -0.26;
-  let fallbackAngle = 0;
   canvas.style.rotate = tiltAngle + 'rad';
   canvas.style.cursor = 'grab';
   canvas.style.touchAction = 'none';
@@ -108,7 +126,8 @@
     activePointerId = event.pointerId;
     lastX = event.clientX;
     lastY = event.clientY;
-    if (spin) spin.pause();
+    if (autoSpin) autoSpin.pause();
+    else orbit.style.animationPlayState = 'paused';
     canvas.style.cursor = 'grabbing';
     try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
   });
@@ -120,12 +139,11 @@
     lastX = event.clientX;
     lastY = event.clientY;
 
-    if (spin) {
-      const currentTime = Number(spin.currentTime) || 0;
-      spin.currentTime = currentTime + (dx * rotationDuration * .012 / (Math.PI * 2));
+    if (autoSpin) {
+      const currentTime = Number(autoSpin.currentTime) || 0;
+      autoSpin.currentTime = currentTime + (dx * rotationDuration * .0014);
     } else {
-      fallbackAngle += dx * .6875;
-      canvas.style.transform = 'rotate(' + fallbackAngle + 'deg)';
+      orbit.style.rotate = (Number.parseFloat(orbit.style.rotate) || 0) + (dx * .35) + 'deg';
     }
 
     tiltAngle = Math.max(-.75, Math.min(.25, tiltAngle + dy * .0025));
@@ -137,7 +155,8 @@
     const pointerId = activePointerId;
     activePointerId = null;
     canvas.style.cursor = 'grab';
-    if (spin) spin.play();
+    if (autoSpin) autoSpin.play();
+    else orbit.style.animationPlayState = '';
     if (event && canvas.hasPointerCapture?.(pointerId)) {
       try { canvas.releasePointerCapture(pointerId); } catch (_) {}
     }
@@ -148,6 +167,7 @@
   canvas.addEventListener('lostpointercapture', () => {
     activePointerId = null;
     canvas.style.cursor = 'grab';
-    if (spin) spin.play();
+    if (autoSpin) autoSpin.play();
+    else orbit.style.animationPlayState = '';
   });
 })();

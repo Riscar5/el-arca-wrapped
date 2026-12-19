@@ -52,7 +52,7 @@ public sealed class WrappedStatisticsCalculatorTests
         var topMovie = Assert.Single(result.TopMovies);
         Assert.Equal("Film A", topMovie.Name);
         Assert.Equal(1d, topMovie.EquivalentFullViews.GetValueOrDefault(), 1);
-        Assert.Equal("Drama y romance", result.TopGenres[0].Genre);
+        Assert.Equal("Comedia", result.TopGenres[0].Genre);
         Assert.Equal(185d / 3, result.AverageMinutesPerPlay, 1);
         Assert.Equal(0, result.RepeatPlays);
         Assert.Equal(1, result.CompletedPlays);
@@ -279,8 +279,8 @@ public sealed class WrappedStatisticsCalculatorTests
 
         var result = WrappedStatisticsCalculator.Calculate(action.Append(drama), "u1", 2026);
 
-        Assert.Equal("Drama y romance", result.TopGenres[0].Genre);
-        Assert.Equal(150, result.TopGenres[0].MinutesWatched, 1);
+        Assert.Equal("Acción", result.TopGenres[0].Genre);
+        Assert.Equal(80, result.TopGenres[0].MinutesWatched, 1);
     }
 
     [Fact]

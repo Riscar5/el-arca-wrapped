@@ -62,12 +62,24 @@ body.theme-constellation .constellation-milky-way{transform-box:fill-box;transfo
 /* 0.4.0 motion pass: real spiral Milky Way rendered on a transparent canvas. */
 body.theme-constellation .constellation-hero-map{display:none}
 body.theme-constellation .constellation-galaxy-stage{position:absolute;right:-3%;top:3%;z-index:1;width:min(68%,650px);height:90%;display:grid;place-items:center;overflow:visible;opacity:.98;pointer-events:none;mask-image:radial-gradient(ellipse at center,#000 48%,transparent 80%)}
-body.theme-constellation .constellation-galaxy-canvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:1;cursor:grab;touch-action:none;mix-blend-mode:screen;pointer-events:auto;transform-origin:center;animation:constellation-milky-way-spin 82s linear infinite}
+body.theme-constellation .constellation-galaxy-canvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:1;cursor:grab;touch-action:none;mix-blend-mode:screen;pointer-events:auto;transform-origin:center;animation:constellation-milky-way-spin 48s linear infinite}
 body.theme-constellation .galaxy-caption{position:absolute;right:2%;bottom:3%;color:#a8e4ff;font-size:.58rem;font-weight:850;letter-spacing:.22em;text-shadow:0 0 16px rgba(130,206,255,.4);pointer-events:none}
 @keyframes constellation-milky-way-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media(max-width:680px){body.theme-constellation .constellation-galaxy-stage{right:-13%;top:18%;width:92%;height:74%;opacity:.72}body.theme-constellation .galaxy-caption{bottom:1%;font-size:.48rem}}
-@media(prefers-reduced-motion:reduce){body.theme-constellation .constellation-galaxy-canvas{animation-duration:82s!important;animation-iteration-count:infinite!important}}
+@media(prefers-reduced-motion:reduce){body.theme-constellation .constellation-galaxy-canvas{animation-duration:48s!important;animation-iteration-count:infinite!important}}
 
+
+
+/* CSS-only Milky Way fallback for viewers that block inline JavaScript. */
+body.theme-constellation .constellation-galaxy-stage{mask-image:none;-webkit-mask-image:none}
+body.theme-constellation .constellation-galaxy-orbit{position:absolute;inset:0;z-index:0;display:grid;place-items:center;transform-origin:center;animation:none;will-change:transform;pointer-events:none}
+body.theme-constellation .constellation-galaxy-fallback{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;overflow:visible;transform-origin:center;animation:none;pointer-events:none}
+body.theme-constellation .constellation-galaxy-stage.is-enhanced .constellation-galaxy-fallback{display:none!important}
+body.theme-constellation .constellation-galaxy-canvas{position:relative;z-index:1;animation:none;mix-blend-mode:normal;will-change:transform}
+body.theme-constellation .galaxy-caption{left:50%;right:auto;bottom:2%;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%);white-space:normal;text-align:center;line-height:1.3;letter-spacing:.12em;font-size:clamp(.42rem,.7vw,.58rem);z-index:2}
+@media(max-width:680px){body.theme-constellation .constellation-galaxy-stage{right:-13%;top:18%;width:92%;height:74%;opacity:.82}body.theme-constellation .galaxy-caption{bottom:2%;font-size:.44rem;max-width:92%}}
+@keyframes constellation-galaxy-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+/* Automatic orbit is driven by MilkyWay.js so reduced-motion users get a slower 180-second cycle instead of a static galaxy. */
 
 /* 0.4.0 performance tuning: the canvas owns galaxy rotation; no second CSS spin or blend pass. */
 body.theme-constellation{background-attachment:scroll}
@@ -78,3 +90,15 @@ body.theme-constellation .constellation-galaxy-canvas{animation:none;mix-blend-m
 /* Performance pass: one compositor spin on the pre-rendered canvas; no second spin/filter on its wrapper. */
 body.theme-constellation .constellation-milky-way{animation:none!important;filter:none!important}
 body.theme-constellation .constellation-galaxy-canvas{animation:none;mix-blend-mode:normal;will-change:transform}
+
+/* Expandable genre affinity nodes: text-only title lists, no poster artwork. */
+body.theme-constellation .constellation-genre-details{flex:1;min-width:0}
+body.theme-constellation .constellation-genre-details>summary{display:flex;align-items:center;gap:13px;min-width:0;cursor:pointer;list-style:none;outline-offset:5px}
+body.theme-constellation .constellation-genre-details>summary::-webkit-details-marker{display:none}
+body.theme-constellation .constellation-genre-details>summary::after{content:"+";flex:0 0 auto;margin-left:auto;color:#a8e4ff;font-size:1.15rem;font-weight:800;opacity:.8}
+body.theme-constellation .constellation-genre-details[open]>summary::after{content:"−"}
+body.theme-constellation .genre-node-copy{display:block;flex:1;min-width:0}
+body.theme-constellation .genre-title-list{display:grid;gap:7px;max-height:min(38vh,320px);overflow-y:auto;margin:12px 0 4px;padding:12px 12px 12px 30px;border-left:1px solid rgba(139,210,255,.28);color:#c6dced;background:rgba(5,14,24,.34);border-radius:0 10px 10px 0;font-size:.86rem;line-height:1.45;overscroll-behavior:contain}
+body.theme-constellation .genre-title-list li{padding:1px 0}
+body.theme-constellation .genre-title-list .genre-title-empty{color:#92abc0;list-style:none;margin-left:-18px}
+@media(max-width:680px){body.theme-constellation .constellation-genre-node{padding:12px 4px}body.theme-constellation .genre-title-list{max-height:34vh;font-size:.84rem}}

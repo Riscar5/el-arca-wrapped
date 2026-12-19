@@ -34,17 +34,25 @@ Implemented:
 
 The visual presets change presentation only. They must not alter source history, statistics calculations, user isolation or report data.
 
-## Version 0.5.0 — interactive stories and navigation
+## Version 0.5.0 — interactive stories and navigation (in development)
+
+The 0.5.0.4 validation iteration keeps the catalogue PNG unchanged and uses a compact transparent WebP rendition of the supplied logo for the standalone HTML footer. Monthly activity chart marks receive a small double-beat hover/focus response across Neon bars, Aura radial segments, Constellation points and Hyperloop waveform bars; the effect is hover-only and disabled for reduced-motion preferences.
+
+The 0.5.0.5 validation iteration adds progressive-enhancement links and an initially open native details fallback for embedded HTML viewers, plus static SVG ship/Milky Way fallbacks if inline scripts are blocked. The Neon canvas ship starts 70% larger and supports mouse-wheel zoom and two-pointer pinch. Constellation's star distribution now shares the galaxy glow's elliptical squash and the fallback Milky Way rotates in CSS. Touch taps trigger the same short monthly chart heartbeat in every theme, and both Hyperloop cassette reels rotate clockwise together.
+
+The 0.5.0.3 validation iteration restores the complete genre list and expandable movie-decade galleries with compact embedded artwork in the final story. Subtle entrance, bar-fill and hover effects use CSS transforms and opacity only and respect reduced-motion preferences.
+
+Initial implementation is underway on `feature/v0.5.0-interactive-stories`. The initial slice added five chapters before the detailed report. User feedback identified duplicate summaries and an unclear nested navigation model; the current UX iteration turns the visual cover into the opening screen and moves the full report behind an explicit secondary action.
 
 ### Product outcome
 
-Turn the existing annual report into a guided, story-like experience without removing the detailed report or offline HTML export. The reader should be able to move through key moments of the year in a clear, cinematic sequence.
+Make the annual recap feel like an immersive, polished Spotify-Wrapped-style experience. The primary journey is a full-screen horizontal sequence: swipe or navigate laterally between stories, then scroll vertically inside the active story when it contains more detail. Avoid presenting repeated summaries in consecutive blocks. Keep the exhaustive report available as a separate, explicit secondary view and preserve offline HTML export.
 
 ### Planned experience
 
 1. **Story chapters:** Present selected highlights as individual chapters with a clear title, one main statistic or insight, supporting context and relevant artwork/visualization.
-2. **Horizontal navigation:** Use horizontal progression for the story chapters where it improves the presentation. Keep vertical scrolling for content-heavy detail areas and the complete report.
-3. **Progress and controls:** Show the reader's position in the story and provide intuitive next/previous controls, keyboard navigation and touch/swipe support.
+2. **Two-axis navigation:** The main story deck moves horizontally between full-screen sections. Each section owns an independent vertical scroll area; ordinary vertical wheel/touch scrolling must not accidentally change the story. Native horizontal touch swipes on mobile, mouse drag, horizontal trackpad movement, Shift+wheel, keyboard arrows and visible next/previous controls all provide clear ways to move between sections. Vertical scrolling remains inside the active chapter.
+3. **Progress and controls:** Show the reader's position in the story and provide intuitive next/previous controls, keyboard navigation, mouse drag, trackpad and native touch/swipe support.
 4. **Data-driven motion:** Animate counters, poster reveals, chart growth and chapter transitions using values already present in the report model. No fabricated numbers or narratives.
 5. **Graceful fallbacks:** Missing artwork, empty datasets, reduced motion preferences, narrow screens and browsers with limited animation support must not block reading the report.
 6. **Theme continuity:** Preserve the identity of Neon, Aura, Constellation and Hyperloop. Each theme may style the story controls and transitions, but story content and navigation behavior remain consistent.
@@ -61,7 +69,7 @@ The exact chapter list will be driven by available data and may omit chapters wi
 - Monthly rhythm and activity timeline.
 - Personal records or closing summary.
 
-The detailed report remains available after or alongside the story, so a reader can inspect full rankings, tables, calendar and supporting metrics.
+The detailed report is not shown immediately after the story deck. It is opened deliberately from the persistent top bar and offers a clear return action. This prevents the primary viewing experience from repeating the same headline metrics in a second long report.
 
 ### Implementation sequence
 

@@ -7,9 +7,9 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <AssemblyName>Jellyfin.Plugin.ElArcaWrapped</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.ElArcaWrapped</RootNamespace>
-    <Version>0.4.0.0</Version>
-    <AssemblyVersion>0.4.0.0</AssemblyVersion>
-    <FileVersion>0.4.0.0</FileVersion>
+    <Version>0.5.0.13</Version>
+    <AssemblyVersion>0.5.0.13</AssemblyVersion>
+    <FileVersion>0.5.0.13</FileVersion>
     <Description>Personalized annual viewing recaps powered by Jellystat history.</Description>
   </PropertyGroup>
 
@@ -29,6 +29,24 @@
     <None Remove="Configuration/configPage.html" />
     <EmbeddedResource Include="Configuration/configPage.html" />
     <EmbeddedResource Include="Assets/logo-horizontal.svg" />
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-01.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-01.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-02.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-02.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-03.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-03.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-04.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-04.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-05.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-05.b64</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets/FooterLogo/footer-logo-06.b64">
+      <LogicalName>Jellyfin.Plugin.ElArcaWrapped.Assets.FooterLogo.footer-logo-06.b64</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Assets/Themes/*.css" />
     <EmbeddedResource Include="Assets/Animations/*.js" />
     <EmbeddedResource Include="Assets/Fonts/CaveatBrush-Regular.ttf">

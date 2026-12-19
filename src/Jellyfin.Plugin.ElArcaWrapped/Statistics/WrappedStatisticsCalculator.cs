@@ -48,15 +48,31 @@ public static class WrappedStatisticsCalculator
         }).ToArray();
 
         var genreCounts = new Dictionary<string, (int Plays, double Minutes)>(StringComparer.OrdinalIgnoreCase);
+        var genreTitles = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in indexed)
         {
-            foreach (var genre in item.Record.Genres
-                         .Where(value => !string.IsNullOrWhiteSpace(value))
-                         .Select(NormalizeGenre)
-                         .Distinct(StringComparer.OrdinalIgnoreCase))
+            var normalizedGenres = item.Record.Genres
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Select(NormalizeGenre)
+                .OfType<string>()
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var genre in normalizedGenres)
             {
                 var current = genreCounts.GetValueOrDefault(genre);
                 genreCounts[genre] = (current.Plays + 1, current.Minutes + item.Minutes);
+
+                if (!genreTitles.TryGetValue(genre, out var titles))
+                {
+                    titles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    genreTitles.Add(genre, titles);
+                }
+
+                var (titleKey, title) = GetGenreTitle(item.Record);
+                if (!string.IsNullOrWhiteSpace(title))
+                {
+                    titles[titleKey] = title;
+                }
             }
         }
 
@@ -74,7 +90,8 @@ public static class WrappedStatisticsCalculator
                             first.ItemName,
                             first.ProductionYear ?? 0,
                             movieGroup.Count(),
-                            movieGroup.Sum(item => item.Minutes));
+                            movieGroup.Sum(item => item.Minutes),
+                            ParseArtworkId(first.ItemId));
                     })
                     .OrderByDescending(item => item.MinutesWatched)
                     .ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
@@ -97,7 +114,13 @@ public static class WrappedStatisticsCalculator
             .OrderByDescending(pair => pair.Value.Minutes)
             .ThenByDescending(pair => pair.Value.Plays)
             .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(pair => new GenreActivity(pair.Key, pair.Value.Plays, pair.Value.Minutes))
+            .Select(pair => new GenreActivity(
+                pair.Key,
+                pair.Value.Plays,
+                pair.Value.Minutes,
+                genreTitles.TryGetValue(pair.Key, out var titles)
+                    ? titles.Values.OrderBy(title => title, StringComparer.CurrentCultureIgnoreCase).ToArray()
+                    : Array.Empty<string>()))
             .ToArray();
 
         var firstDate = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -261,6 +284,20 @@ public static class WrappedStatisticsCalculator
     private static bool IsEpisode(PlaybackRecord record) =>
         record.ItemType.Contains("Episode", StringComparison.OrdinalIgnoreCase);
 
+    private static (string Key, string Title) GetGenreTitle(PlaybackRecord record)
+    {
+        if (IsEpisode(record) && !string.IsNullOrWhiteSpace(record.SeriesName))
+        {
+            var seriesName = record.SeriesName.Trim();
+            var seriesKey = !string.IsNullOrWhiteSpace(record.SeriesId)
+                ? "series:" + record.SeriesId.Trim()
+                : "series-name:" + seriesName;
+            return (seriesKey, seriesName);
+        }
+
+        return ("item:" + record.ItemId, record.ItemName.Trim());
+    }
+
     private static string GetSeriesKey(PlaybackRecord record)
     {
         return !string.IsNullOrWhiteSpace(record.SeriesId)
@@ -268,12 +305,12 @@ public static class WrappedStatisticsCalculator
             : "name:" + (record.SeriesName ?? string.Empty).Trim();
     }
 
-    private static string NormalizeGenre(string value)
+    private static string? NormalizeGenre(string value)
     {
         var trimmed = value.Trim();
         return trimmed.ToLowerInvariant() switch
         {
-            "drama" or "romance" => "Drama y romance",
+            "drama" or "romance" => null,
             "crime" or "crimen" => "Crimen",
             "war" or "bélico" or "belico" or "bélica" or "belica" or "guerra" => "Bélico",
             "documentary" or "documentaries" or "documental" or "documentales" => "Documentales",
