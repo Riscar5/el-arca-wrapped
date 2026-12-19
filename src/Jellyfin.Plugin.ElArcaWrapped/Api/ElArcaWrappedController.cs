@@ -43,8 +43,8 @@ public sealed class ElArcaWrappedController : ControllerBase
     public ActionResult<IReadOnlyList<WrappedUserOption>> GetUsers()
     {
         return _userManager.GetUsers()
-            .OrderBy(user => user.Username, StringComparer.OrdinalIgnoreCase)
-            .Select(user => new WrappedUserOption(user.Id, user.Username ?? string.Empty))
+            .OrderBy(user => GetUserDisplayName(user.Name, user.Username), StringComparer.OrdinalIgnoreCase)
+            .Select(user => new WrappedUserOption(user.Id, GetUserDisplayName(user.Name, user.Username)))
             .ToArray();
     }
 
@@ -167,10 +167,15 @@ public sealed class ElArcaWrappedController : ControllerBase
 
         return WrappedReportDataFactory.Create(
             statistics,
-            user.Username ?? "Usuario",
+            GetUserDisplayName(user.Name, user.Username),
             DateTimeOffset.UtcNow,
             coverageNote);
     }
+
+    private static string GetUserDisplayName(string? name, string? username) =>
+        !string.IsNullOrWhiteSpace(name) ? name.Trim()
+        : !string.IsNullOrWhiteSpace(username) ? username.Trim()
+        : "Usuario";
 
     private static string BuildExportFilename(string displayName, int year) =>
         $"ElArcaWrapped_{SafeFilename(displayName)}_{year}.html";

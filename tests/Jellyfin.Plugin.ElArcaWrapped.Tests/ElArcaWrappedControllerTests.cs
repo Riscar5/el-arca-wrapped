@@ -7,6 +7,21 @@ namespace Jellyfin.Plugin.ElArcaWrapped.Tests;
 public sealed class ElArcaWrappedControllerTests
 {
     [Theory]
+    [InlineData("Mancebo", "Liam", "Mancebo")]
+    [InlineData(null, "Liam", "Liam")]
+    [InlineData("  ", "Liam", "Liam")]
+    [InlineData(null, null, "Usuario")]
+    public void PrefersJellyfinVisibleNameOverAccountUsername(string? name, string? username, string expected)
+    {
+        var method = typeof(ElArcaWrappedController).GetMethod(
+            "GetUserDisplayName",
+            BindingFlags.NonPublic | BindingFlags.Static);
+
+        Assert.NotNull(method);
+        Assert.Equal(expected, method!.Invoke(null, new object?[] { name, username }));
+    }
+
+    [Theory]
     [InlineData("Ana María", 2026, "ElArcaWrapped_Ana-María_2026.html")]
     [InlineData("User/Name", 2025, "ElArcaWrapped_User-Name_2025.html")]
     [InlineData("User / Name", 2024, "ElArcaWrapped_User-Name_2024.html")]

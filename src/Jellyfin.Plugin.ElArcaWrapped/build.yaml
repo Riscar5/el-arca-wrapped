@@ -1,6 +1,6 @@
 name: "El Arca Wrapped"
 guid: "9f5b2d8e-4c31-4a76-9d12-6b8e0f3a51c7"
-version: "0.5.0.11"
+version: "0.5.0.12"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Personal annual viewing recap using Jellystat history and Jellyfin metadata."
@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.11 starts Constellation's autonomous galaxy spin on a dedicated Web Animations API layer, keeps manual drag control, slows the orbit for reduced-motion preferences, and names exported HTML files ElArcaWrapped_User_Year.html in both the configuration download and export endpoint.
+  0.5.0.12 fixes user identity labels by prioritizing Jellyfin's visible Name over the account Username in reports, user selection endpoint, and exported HTML filenames. Username is retained only as a fallback.
