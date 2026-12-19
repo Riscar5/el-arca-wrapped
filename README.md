@@ -1,17 +1,21 @@
 # El Arca Wrapped
 
-**Stable release: 0.4.0.0** · Jellyfin Server 12.4 · .NET 10
+**Stable release: 0.5.0.13** · Jellyfin Server 12.4 · .NET 10
 
-El Arca Wrapped turns the playback history of each Jellyfin user into an annual visual recap. An administrator selects a user and year, previews the report and exports a self-contained HTML file that can be opened offline or shared.
+El Arca Wrapped turns each Jellyfin user's playback history into an annual, story-driven visual recap. An administrator selects a user and year, previews the experience and exports a self-contained HTML report that can be opened offline or shared.
 
-## What's included in 0.4.0.0
+## What's included in 0.5.0.13
 
-- Four distinct visual presets: **Neon**, **Aura**, **Constellation** and **Hyperloop**.
-- A global default preset and an independent preset override for each generated report. Presets are not tied to calendar years.
-- Animated hero compositions, with mouse and touch interaction where supported.
-- Optimized canvas rendering and visibility-aware animation to reduce unnecessary work when animated elements are off screen.
-- Monthly activity visualizations, rankings, genres, records and the existing annual statistics.
-- Standalone HTML export with embedded styles, scripts, fonts and available artwork.
+- **Interactive story mode:** a horizontal sequence of chapters with progress feedback and keyboard, pointer, trackpad and touch navigation.
+- **Independent reading inside each chapter:** vertical scrolling stays within the active story instead of changing chapters.
+- **Full detailed report:** available separately from the story experience, with a clear way to return to the stories.
+- **Four visual presets:** **Neon**, **Aura**, **Constellation** and **Hyperloop**.
+- A global default preset and an independent override for each report. Presets are not tied to calendar years.
+- Theme-specific animated compositions and visualizations, with performance and reduced-motion considerations.
+- Standalone HTML export with embedded styles, scripts, fonts and available artwork for offline use.
+- Exported report filenames use the format `ElArcaWrapped_User_Year.html`; Unicode letters in user names are preserved.
+- Correct display of the selected Jellyfin user and responsive layout for long user names.
+- Autonomous rotation of the Milky Way scene in the **Constellation** theme, with manual interaction retained.
 
 ## Data architecture and privacy
 
@@ -30,16 +34,16 @@ El Arca Wrapped turns the playback history of each Jellyfin user into an annual 
 
 ## Install from the Jellyfin plugin repository
 
-Add this repository once in **Dashboard → Plugins → Repositories**:
+Add this repository in **Dashboard → Plugins → Repositories**:
 
 Name: El Arca Wrapped
 
 Manifest URL:
 https://raw.githubusercontent.com/Riscar5/el-arca-wrapped/main/manifest.json
 
-Then open **Dashboard → Plugins → Catalog**, refresh the catalog if needed, select **El Arca Wrapped 0.4.0.0**, install and restart Jellyfin.
+Then open **Dashboard → Plugins → Catalog**, refresh the catalog and install the latest stable **El Arca Wrapped** version. Restart Jellyfin when installation finishes.
 
-The release workflow publishes the package and updates the manifest automatically. Existing plugin configuration is stored by Jellyfin and is not included in the ZIP. Keep a backup before major updates.
+The release workflow publishes the package and updates the manifest. Existing plugin configuration is stored by Jellyfin and is not included in the ZIP. Keep a backup before major updates.
 
 ## Configure and generate a report
 
@@ -48,8 +52,8 @@ The release workflow publishes the package and updates the manifest automaticall
 3. Enter the dedicated Jellystat API key.
 4. Use **Probar conexión** and save the settings after it succeeds.
 5. Select the Jellyfin user and report year.
-6. Choose the global default visual preset in the plugin configuration. A report can override it without changing the global default; the preset is independent of the report year.
-7. Preview the report and export its standalone HTML.
+6. Choose the global default visual preset. A report can override it without changing the global default; the preset is independent of the report year.
+7. Preview the stories, open the detailed report when needed, and export the standalone HTML.
 
 The Jellystat token and the Jellyfin API key used by Jellystat are different credentials. This plugin needs the **Jellystat API key**.
 
@@ -62,21 +66,17 @@ The Jellystat token and the Jellyfin API key used by Jellystat are different cre
 - Metadata and artwork come from the current Jellyfin library. Deleted or unresolved media may have incomplete details or be omitted when its type cannot be established.
 - Calendar grouping currently uses UTC.
 
-## Roadmap
+## Future improvements
 
-### 0.5.0 — Interactive stories
-A story-led presentation with guided chapters, horizontal navigation where it improves the experience, progress feedback, keyboard/touch controls and data-driven transitions. The detailed report and offline HTML export remain available.
-
-### Later
 Timezone configuration and multi-year comparisons may be considered separately, when source-history coverage is reliable and comparable.
 
 ## Development and validation
 
 The GitHub Actions build restores, compiles, runs automated tests and creates a validation package. A CI pass does not replace visual testing in a real browser or installation testing on a Jellyfin server.
 
-- Project plan: docs/PROJECT_PLAN.md
-- Live-server verification and rollback: docs/REAL_SERVER_VALIDATION.md
-- Plugin repository and release process: docs/PLUGIN_REPOSITORY.md
+- Project plan: `docs/PROJECT_PLAN.md`
+- Live-server verification and rollback: `docs/REAL_SERVER_VALIDATION.md`
+- Plugin repository and release process: `docs/PLUGIN_REPOSITORY.md`
 
 ## License and independence
 
@@ -86,42 +86,80 @@ El Arca Wrapped is an independent community project. It is not an official Jelly
 
 # El Arca Wrapped — información en español
 
-**Versión estable: 0.4.0.0** · Jellyfin Server 12.4 · .NET 10
+**Versión estable: 0.5.0.13** · Jellyfin Server 12.4 · .NET 10
 
-El Arca Wrapped convierte el historial de reproducción de cada usuario de Jellyfin en un resumen visual anual. El administrador selecciona un usuario y un año, previsualiza el informe y exporta un HTML independiente que puede abrirse sin conexión o compartirse.
+El Arca Wrapped convierte el historial de reproducción de cada usuario de Jellyfin en un resumen visual anual con formato de historias interactivas. El administrador selecciona un usuario y un año, puede recorrer las historias, consultar el informe detallado y exportarlo como un HTML autónomo que se puede abrir sin conexión o compartir.
 
-### Novedades de la 0.4.0.0
+## Novedades de la versión 0.5.0.13
 
-- Cuatro diseños visuales: **Neon**, **Aura**, **Constellation** e **Hyperloop**.
+- **Historias interactivas:** capítulos en navegación horizontal, con indicador de progreso y controles de teclado, ratón, trackpad y pantalla táctil.
+- **Lectura vertical independiente:** cada capítulo puede tener su propio desplazamiento vertical sin cambiar accidentalmente de historia.
+- **Informe detallado:** se mantiene como una vista independiente, accesible desde las historias y con opción para regresar a ellas.
+- **Cuatro diseños visuales:** **Neon**, **Aura**, **Constellation** e **Hyperloop**.
 - Un preset predeterminado global y la posibilidad de elegir otro para cada informe, sin asociarlo al año.
-- Cabeceras animadas e interacción con ratón y pantalla táctil donde está disponible.
-- Renderizado Canvas optimizado y pausa de animaciones fuera de pantalla.
-- Gráficos mensuales, clasificaciones, géneros, récords y estadísticas anuales.
-- Exportación HTML autónoma con estilos, scripts, fuentes y carátulas disponibles integrados.
+- Composiciones y gráficos animados propios de cada tema, con mejoras de rendimiento y consideración de las preferencias de movimiento reducido.
+- Exportación HTML autónoma con estilos, scripts, fuentes y carátulas disponibles integrados para su uso sin conexión.
+- Los archivos exportados siguen el formato `ElArcaWrapped_Usuario_Año.html` y conservan las letras Unicode de los nombres.
+- Corregida la identificación visual del usuario seleccionado y mejorada la adaptación de nombres largos en la portada.
+- La Vía Láctea del tema **Constellation** gira automáticamente y mantiene la interacción manual.
 
-### Arquitectura y privacidad
+## Arquitectura y privacidad
 
-Jellystat proporciona el historial mediante su API HTTP y Jellyfin aporta usuarios, biblioteca, metadatos y carátulas. El plugin no mantiene una base de datos propia, no accede directamente a PostgreSQL y no captura eventos de reproducción. Las peticiones a Jellystat son de solo lectura y utilizan la cabecera X-API-Token.
+Jellystat proporciona el historial mediante su API HTTP y Jellyfin aporta usuarios, biblioteca, metadatos y carátulas. El plugin no mantiene una base de datos propia, no accede directamente a PostgreSQL y no captura eventos de reproducción. Las peticiones a Jellystat son de solo lectura y utilizan la cabecera X-API-Token. La clave API no se incluye en los informes exportados.
 
-### Instalación
+## Requisitos
+
+- Jellyfin Server **12.4.0** (ABI 12.4.0.0).
+- Runtime .NET 10, según los requisitos del paquete.
+- Jellystat instalado, accesible desde el servidor Jellyfin y con historial de reproducción.
+- Una clave API de Jellystat dedicada.
+
+## Instalación desde el repositorio de complementos de Jellyfin
 
 En **Panel de administración → Complementos → Repositorios**, añade:
 
 - Nombre: El Arca Wrapped
 - URL del manifiesto: https://raw.githubusercontent.com/Riscar5/el-arca-wrapped/main/manifest.json
 
-Después actualiza el catálogo, instala **El Arca Wrapped 0.4.0.0** y reinicia Jellyfin.
+Después, abre **Panel de administración → Complementos → Catálogo**, actualiza el catálogo e instala la última versión estable de **El Arca Wrapped**. Reinicia Jellyfin al terminar.
 
-### Configuración
+El flujo de publicación genera el paquete y actualiza el manifiesto. La configuración existente se conserva en Jellyfin y no se incluye en el ZIP. Conviene realizar una copia de seguridad antes de las actualizaciones importantes.
 
-Introduce la URL de Jellystat accesible desde el contenedor Jellyfin y una clave API de Jellystat dedicada. Comprueba la conexión, guarda, elige usuario y año, selecciona el preset global y genera la vista previa. Cada informe puede utilizar un preset diferente sin modificar el predeterminado global.
+## Configuración y generación de informes
 
-### Limitaciones de los datos
+1. Abre **Panel de administración → Complementos → El Arca Wrapped → Configuración**.
+2. Introduce la URL base de Jellystat accesible desde el contenedor Jellyfin.
+3. Introduce una clave API dedicada de Jellystat.
+4. Pulsa **Probar conexión** y guarda la configuración cuando la prueba termine correctamente.
+5. Selecciona el usuario de Jellyfin y el año del informe.
+6. Elige el preset visual predeterminado. Cada informe puede utilizar otro sin modificar el valor global y sin depender del año.
+7. Previsualiza las historias, abre el informe detallado cuando lo necesites y exporta el HTML autónomo.
 
-El informe depende del historial que Jellystat conserve y sincronice. La hora de inicio se estima a partir de la fecha de actividad y la duración registrada; la finalización también es una estimación basada en la duración actual del elemento en Jellyfin. Los datos de calendario se agrupan en UTC. Los contenidos eliminados o no resolubles pueden carecer de metadatos o carátula.
+El token de Jellystat y la clave API de Jellyfin que utiliza Jellystat son credenciales distintas. Este plugin necesita la **clave API de Jellystat**.
 
-### Próxima versión: 0.5.0
+## Limitaciones de los datos
 
-La siguiente etapa se centrará en historias interactivas: capítulos visuales, navegación horizontal cuando aporte valor, progreso, controles táctiles y de teclado y transiciones basadas en estadísticas reales. Se conservarán el informe detallado y la exportación HTML sin conexión.
+- El informe depende del historial que Jellystat conserve y sincronice.
+- Se procesan las filas de actividad devueltas por Jellystat; no se fusionan para inventar sesiones de visionado.
+- La hora de inicio se estima a partir de la fecha de actividad y la duración registrada.
+- La finalización es una estimación basada en la duración actual del elemento en Jellyfin; no es un indicador definitivo de Jellystat.
+- Los metadatos y las carátulas proceden de la biblioteca actual de Jellyfin. Los contenidos eliminados o no resolubles pueden carecer de información y omitirse si no se puede determinar su tipo.
+- Los datos de calendario se agrupan en UTC.
+
+## Mejoras futuras
+
+La configuración de zona horaria y las comparativas entre varios años podrán estudiarse por separado cuando la cobertura del historial de origen sea suficientemente fiable y comparable.
+
+## Desarrollo y validación
+
+GitHub Actions restaura dependencias, compila, ejecuta las pruebas automatizadas y genera un paquete de validación. Superar CI no sustituye las pruebas visuales en un navegador real ni la instalación de prueba en un servidor Jellyfin.
+
+- Plan del proyecto: `docs/PROJECT_PLAN.md`
+- Verificación en servidor real y reversión: `docs/REAL_SERVER_VALIDATION.md`
+- Repositorio de complementos y proceso de publicación: `docs/PLUGIN_REPOSITORY.md`
+
+## Licencia e independencia
+
+El Arca Wrapped es un proyecto independiente de la comunidad. No es un producto oficial de Jellyfin ni de Jellystat y no está afiliado a ninguno de los dos proyectos.
 
 **Generated with Jellyfin Wrapped.**
