@@ -133,7 +133,7 @@
 
                 function safeFilenamePart(value) {
                     var safe = String(value || '').trim()
-                        .replace(/[^\\p{L}\\p{N}_-]/gu, '-')
+                        .replace(/[^\p{L}\p{N}_-]/gu, '-')
                         .replace(/^-+|-+$/g, '');
                     return safe || 'usuario';
                 }
