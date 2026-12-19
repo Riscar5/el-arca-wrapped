@@ -8,17 +8,18 @@ public sealed class ElArcaWrappedControllerTests
 {
     [Theory]
     [InlineData("Mancebo", "Liam", "Mancebo")]
+    [InlineData("  Mancebo  ", "Liam", "Mancebo")]
     [InlineData(null, "Liam", "Liam")]
     [InlineData("  ", "Liam", "Liam")]
     [InlineData(null, null, "Usuario")]
-    public void PrefersJellyfinVisibleNameOverAccountUsername(string? name, string? username, string expected)
+    public void PrefersSelectedDisplayNameOverInternalUsername(string? selectedDisplayName, string? username, string expected)
     {
         var method = typeof(ElArcaWrappedController).GetMethod(
-            "GetUserDisplayName",
+            "ResolveDisplayName",
             BindingFlags.NonPublic | BindingFlags.Static);
 
         Assert.NotNull(method);
-        Assert.Equal(expected, method!.Invoke(null, new object?[] { name, username }));
+        Assert.Equal(expected, method!.Invoke(null, new object?[] { selectedDisplayName, username }));
     }
 
     [Theory]

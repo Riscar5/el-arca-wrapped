@@ -43,8 +43,8 @@ public sealed class ElArcaWrappedController : ControllerBase
     public ActionResult<IReadOnlyList<WrappedUserOption>> GetUsers()
     {
         return _userManager.GetUsers()
-            .OrderBy(user => GetUserDisplayName(user.Name, user.Username), StringComparer.OrdinalIgnoreCase)
-            .Select(user => new WrappedUserOption(user.Id, GetUserDisplayName(user.Name, user.Username)))
+            .OrderBy(user => user.Username, StringComparer.OrdinalIgnoreCase)
+            .Select(user => new WrappedUserOption(user.Id, user.Username ?? string.Empty))
             .ToArray();
     }
 
@@ -79,11 +79,12 @@ public sealed class ElArcaWrappedController : ControllerBase
     public async Task<ActionResult<WrappedReportData>> PreviewAsync(
         [FromQuery, Required] Guid userId,
         [FromQuery, Range(1900, 9998)] int year,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [FromQuery, StringLength(256)] string? displayName = null)
     {
         try
         {
-            var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+            var report = await CreateReportAsync(userId, year, displayName, cancellationToken).ConfigureAwait(false);
             if (report is null)
             {
                 return NotFound();
@@ -104,11 +105,12 @@ public sealed class ElArcaWrappedController : ControllerBase
         [FromQuery, Required] Guid userId,
         [FromQuery, Range(1900, 9998)] int year,
         CancellationToken cancellationToken,
-        [FromQuery] string? preset = null)
+        [FromQuery] string? preset = null,
+        [FromQuery, StringLength(256)] string? displayName = null)
     {
         try
         {
-            var report = await CreateReportAsync(userId, year, cancellationToken).ConfigureAwait(false);
+            var report = await CreateReportAsync(userId, year, displayName, cancellationToken).ConfigureAwait(false);
             if (report is null)
             {
                 return NotFound();
@@ -132,6 +134,7 @@ public sealed class ElArcaWrappedController : ControllerBase
     private async Task<WrappedReportData?> CreateReportAsync(
         Guid userId,
         int year,
+        string? selectedDisplayName,
         CancellationToken cancellationToken)
     {
         var user = _userManager.GetUserById(userId);
@@ -167,13 +170,13 @@ public sealed class ElArcaWrappedController : ControllerBase
 
         return WrappedReportDataFactory.Create(
             statistics,
-            GetUserDisplayName(user.Name, user.Username),
+            ResolveDisplayName(selectedDisplayName, user.Username),
             DateTimeOffset.UtcNow,
             coverageNote);
     }
 
-    private static string GetUserDisplayName(string? name, string? username) =>
-        !string.IsNullOrWhiteSpace(name) ? name.Trim()
+    private static string ResolveDisplayName(string? selectedDisplayName, string? username) =>
+        !string.IsNullOrWhiteSpace(selectedDisplayName) ? selectedDisplayName.Trim()
         : !string.IsNullOrWhiteSpace(username) ? username.Trim()
         : "Usuario";
 

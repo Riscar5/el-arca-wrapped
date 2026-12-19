@@ -13,4 +13,4 @@ image: "image.png"
 artifacts:
 - "Jellyfin.Plugin.ElArcaWrapped.dll"
 changelog: >
-  0.5.0.12 fixes user identity labels by prioritizing Jellyfin's visible Name over the account Username in reports, user selection endpoint, and exported HTML filenames. Username is retained only as a fallback.
+  0.5.0.12 carries the exact selected Jellyfin display label into the generated report and exported filename while keeping the selected user ID unchanged for Jellystat history lookup.

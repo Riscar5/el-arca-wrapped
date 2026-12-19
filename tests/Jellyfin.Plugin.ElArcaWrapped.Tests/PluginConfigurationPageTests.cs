@@ -40,6 +40,8 @@ public sealed class PluginConfigurationPageTests
         Assert.Contains("function safeFilenamePart(value)", html);
         Assert.Contains("ElArcaWrapped_", html);
         Assert.Contains("safeFilenamePart(userName)", html);
+        Assert.Contains("displayName: displayName", html);
+        Assert.Contains("selectedUser.textContent", html);
         Assert.Contains("loadWrappedUsers", html);
         Assert.Contains("pageshow", html);
     }

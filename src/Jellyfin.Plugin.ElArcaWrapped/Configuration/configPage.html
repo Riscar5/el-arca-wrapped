@@ -243,8 +243,12 @@
                     if (!userId || !Number.isInteger(year) || year < 1900 || year > 9998) {
                         throw new Error('Selecciona un usuario y un año válido.');
                     }
+                    var userSelect = byId('ReportUser');
+                    var selectedUser = userSelect && userSelect.options[userSelect.selectedIndex];
+                    var displayName = selectedUser ? String(selectedUser.textContent || '').trim() : '';
                     return ApiClient.getUrl('ElArcaWrapped/Export', {
                         userId: userId,
+                        displayName: displayName,
                         year: year,
                         preset: normalizePresetValue(byId('ReportPreset').value)
                     });
