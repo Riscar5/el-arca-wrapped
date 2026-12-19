@@ -2,6 +2,8 @@ name: Publish Jellyfin plugin
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -9,27 +11,19 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-el-arca-wrapped-${{ github.ref }}
+  group: publish-el-arca-wrapped-\${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   publish:
+    if: startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[publish-jellyfin-release]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout tagged source
+      - name: Checkout repository
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-
-      - name: Verify that the tagged commit is on main
-        shell: bash
-        run: |
-          git fetch origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::Release tags must point to a commit already merged into main. No release was published."
-            exit 1
-          fi
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -39,17 +33,34 @@ jobs:
       - name: Install manifest metadata parser
         run: python3 -m pip install --user 'PyYAML>=5.4,<7'
 
-      - name: Verify release tag matches plugin version
+      - name: Verify release tag and check out its source
         shell: bash
         run: |
           VERSION="$(python3 -c 'import yaml; print(yaml.safe_load(open("src/Jellyfin.Plugin.ElArcaWrapped/build.yaml", encoding="utf-8"))["version"])')"
-          EXPECTED_TAG="v${VERSION}"
-          if [[ "$GITHUB_REF_NAME" != "$EXPECTED_TAG" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match build.yaml version $VERSION (expected $EXPECTED_TAG)."
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            RELEASE_TAG="$GITHUB_REF_NAME"
+          else
+            RELEASE_TAG="v\${VERSION}"
+          fi
+          EXPECTED_TAG="v\${VERSION}"
+          if [[ "$RELEASE_TAG" != "$EXPECTED_TAG" ]]; then
+            echo "::error::Release tag $RELEASE_TAG does not match build.yaml version $VERSION (expected $EXPECTED_TAG)."
             exit 1
           fi
+
+          git fetch origin main --tags
+          if ! TAG_COMMIT="$(git rev-parse --verify "\${RELEASE_TAG}^{commit}" 2>/dev/null)"; then
+            echo "::error::Release tag $RELEASE_TAG does not exist."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$TAG_COMMIT" origin/main; then
+            echo "::error::Release tag $RELEASE_TAG must point to a commit already merged into main."
+            exit 1
+          fi
+
+          git checkout "$RELEASE_TAG"
           echo "PLUGIN_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "RELEASE_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
 
       - name: Restore
         run: dotnet restore tests/Jellyfin.Plugin.ElArcaWrapped.Tests/Jellyfin.Plugin.ElArcaWrapped.Tests.csproj
@@ -74,7 +85,7 @@ jobs:
       - name: Validate package file
         shell: bash
         env:
-          PACKAGE_PATH: ${{ steps.package.outputs.artifact }}
+          PACKAGE_PATH: \${{ steps.package.outputs.artifact }}
         run: |
           if [[ -z "$PACKAGE_PATH" || ! -s "$PACKAGE_PATH" ]]; then
             echo "::error::JPRM did not produce a plugin ZIP package."
@@ -86,7 +97,7 @@ jobs:
 
       - name: Create or update GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
@@ -103,7 +114,7 @@ jobs:
         with:
           ref: main
           path: manifest-repo
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: \${{ secrets.GITHUB_TOKEN }}
 
       - name: Update Jellyfin plugin manifest
         shell: bash
