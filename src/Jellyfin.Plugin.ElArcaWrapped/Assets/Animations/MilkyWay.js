@@ -97,14 +97,26 @@
 
   stage.classList.add('is-enhanced');
 
-  // CSS rotates a dedicated galaxy layer, independent from the JS canvas renderer.
-  // The caption remains outside the orbit and stays level and readable.
+  // Start rotation on the dedicated wrapper, not on the canvas itself. The
+  // wrapper's Web Animation is independent of page-level CSS animation overrides.
+  // Use a much slower orbit when the operating system requests reduced motion.
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const rotationDuration = prefersReducedMotion ? 180000 : 48000;
+  const autoSpin = typeof orbit.animate === 'function'
+    ? orbit.animate(
+        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+        { duration: rotationDuration, iterations: Infinity, easing: 'linear' }
+      )
+    : null;
+
+  if (!autoSpin) {
+    orbit.style.animation = 'constellation-galaxy-orbit ' + (rotationDuration / 1000) + 's linear infinite';
+  }
 
   let activePointerId = null;
   let lastX = 0;
   let lastY = 0;
   let tiltAngle = -0.26;
-  let rotationOffset = 0;
   canvas.style.rotate = tiltAngle + 'rad';
   canvas.style.cursor = 'grab';
   canvas.style.touchAction = 'none';
@@ -114,7 +126,8 @@
     activePointerId = event.pointerId;
     lastX = event.clientX;
     lastY = event.clientY;
-    orbit.style.animationPlayState = 'paused';
+    if (autoSpin) autoSpin.pause();
+    else orbit.style.animationPlayState = 'paused';
     canvas.style.cursor = 'grabbing';
     try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
   });
@@ -126,8 +139,12 @@
     lastX = event.clientX;
     lastY = event.clientY;
 
-    rotationOffset += dx * .35;
-    orbit.style.rotate = rotationOffset + 'deg';
+    if (autoSpin) {
+      const currentTime = Number(autoSpin.currentTime) || 0;
+      autoSpin.currentTime = currentTime + (dx * rotationDuration * .0014);
+    } else {
+      orbit.style.rotate = (Number.parseFloat(orbit.style.rotate) || 0) + (dx * .35) + 'deg';
+    }
 
     tiltAngle = Math.max(-.75, Math.min(.25, tiltAngle + dy * .0025));
     canvas.style.rotate = tiltAngle + 'rad';
@@ -138,7 +155,8 @@
     const pointerId = activePointerId;
     activePointerId = null;
     canvas.style.cursor = 'grab';
-    orbit.style.animationPlayState = '';
+    if (autoSpin) autoSpin.play();
+    else orbit.style.animationPlayState = '';
     if (event && canvas.hasPointerCapture?.(pointerId)) {
       try { canvas.releasePointerCapture(pointerId); } catch (_) {}
     }
@@ -149,6 +167,7 @@
   canvas.addEventListener('lostpointercapture', () => {
     activePointerId = null;
     canvas.style.cursor = 'grab';
-    orbit.style.animationPlayState = '';
+    if (autoSpin) autoSpin.play();
+    else orbit.style.animationPlayState = '';
   });
 })();
